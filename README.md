@@ -43,9 +43,25 @@ freecadcmd scripts/build_placon.py                                    # cả 19 
 PLACON_LENGTH=2000 PLACON_CODES=PL-401F_WM freecadcmd scripts/build_placon.py
 ```
 
+## 4. Đầu đỡ / đầu nối Placon (PM) khổ 40 & 80 và nắp bịt khổ 40 — 32 mã
+
+![Đầu đỡ Placon](docs/images/placon_mounts.png)
+
+30 mã đầu đỡ `PM-4010*`, `PM-4011*`, `PM-4012*` (ống Ø32), `PM-4020*` (Placon nhôm) và `PM-8010*`, cùng 2 nắp bịt `PJ-140ST`, `PJ-140AL`. Ảnh trên ghép kèm đoạn Placon và ống Ø28 chỉ để minh họa; file `STEP` chỉ chứa riêng chi tiết.
+
+- Gốc tọa độ: trục ống nằm theo `Y` qua `(0, 0, 0)`, Placon chạy theo `+X` (loại đôi chạy cả hai phía). Loại nối máng (`C`, `D`) đặt giữa tại `X = 0`, mặt dưới đáy tại `Z = 0`.
+- Kiểu dựng: `hook` (kẹp trên ống + máng đỡ, `B` thêm tấm chặn, `BP` thêm ống nối), `hang` (treo dưới ống, `BR`), `double` (đỡ 2 đầu máng qua ống, `BS`/`DA`), `splice` / `splice_tab` (nối máng, `C`/`D`), `saddle` (đỡ giữa trên ống, `E`), `endstop` (chặn cuối, `X`).
+- **Chỉ đúng kích thước bao theo catalogue** (bề rộng, khe kẹp `27.6`/`31`/`32.8`, chiều cao, chiều dài máng đỡ). Độ dày tôn, chiều cao vách máng, vị trí lỗ là giả định; khối lượng model bằng khoảng 68–105 % catalogue (`models/placon/mounts/specs.json`). Sẽ chỉnh khi có bản vẽ.
+- Khe kẹp `27.6 mm` nhỏ hơn ống Ø28 (kẹp ép), nên không tính là va chạm khi kiểm tra.
+
+```bash
+freecadcmd scripts/build_placon_mounts.py
+MOUNT_CODES=PM-4010A,PM-8010A freecadcmd scripts/build_placon_mounts.py
+```
+
 Tiến độ toàn bộ danh mục: [`docs/catalogue_progress.md`](docs/catalogue_progress.md).
 
-## 4. Cấu trúc thư mục
+## 5. Cấu trúc thư mục
 
 ```text
 ├── lib/
@@ -53,20 +69,25 @@ Tiến độ toàn bộ danh mục: [`docs/catalogue_progress.md`](docs/catalogu
 │   ├── fasteners.py       # Bu-lông WB-0625 (M6×25) & đai ốc Nu-0600 (M6)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
+│   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
 │   ├── export_utils.py    # Kiểm tra B-Rep/va chạm, xuất FCStd/STEP/STL, render PNG
 │   └── joints/
 │       └── hj2.py         # Dựng hình H-2, H-3 và cụm lắp HJ-2
 ├── scripts/
 │   ├── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh
-│   └── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
+│   ├── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
+│   └── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
+├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
+├── models/placon/caps/    # Nắp bịt PJ-140ST, PJ-140AL
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
-    └── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
+    ├── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
+    └── placon_mounts.png  # Ảnh tổng hợp đầu đỡ PM
 ```
 
-## 5. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 6. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 
