@@ -23,17 +23,15 @@ from lib.fasteners import make_bolt_wb0625, make_nut_nu0600
 from lib.joints.hj2 import build_hj2_assembly_components
 
 
-ARTIFACT_DIR = (
-    "/home/antigravity/.gemini/jetski/brain/v1/default/"
-    "jetski_remote_agents_3p_devbox/88b3bf81-58f1-4000-bc3e-40e6d8f7f8d9"
-)
+# WebGL preview mesh goes to a git-ignored folder; override with HJ2_PREVIEW_DIR.
+PREVIEW_DIR = os.environ.get("HJ2_PREVIEW_DIR", os.path.join(REPO_ROOT, "scratch"))
 
 
 def main() -> None:
     cfg = LeanPipeConfig.from_env()
     out_models = os.path.join(REPO_ROOT, "models", "hj2")
     out_img = os.path.join(REPO_ROOT, "docs", "images", "hj2_views.png")
-    out_webgl_json = os.path.join(ARTIFACT_DIR, "scratch", "hj2_preview_mesh.json")
+    out_webgl_json = os.path.join(PREVIEW_DIR, "hj2_preview_mesh.json")
 
     print("=== Building HJ-2 Assembly Components ===", flush=True)
     print(
@@ -121,5 +119,15 @@ def main() -> None:
     )
 
 
-if __name__ in ("__main__", "build_hj2"):
-    main()
+# freecadcmd both imports this file (as "build_hj2") and runs it as __main__,
+# so guard against building everything twice.
+if __name__ in ("__main__", "build_hj2") and not getattr(sys, "_hj2_build_done", False):
+    sys._hj2_build_done = True
+    try:
+        main()
+    except Exception:
+        # freecadcmd silently swallows errors raised while importing the script.
+        import traceback
+
+        traceback.print_exc()
+        sys.exit(1)

@@ -4,7 +4,7 @@ from FreeCAD import Vector
 import Part
 
 
-def make_lean_pipe(length: float, od: float = 28.0, wall: float = 1.6) -> Part.Shape:
+def make_lean_pipe(length: float, od: float = 28.0, wall: float = 1.0) -> Part.Shape:
     """Create a hollow Ø28 mm lean pipe along local +Z from z = 0 to z = length."""
     r_out = od / 2.0
     r_in = r_out - wall

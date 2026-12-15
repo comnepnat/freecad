@@ -16,8 +16,8 @@ class LeanPipeConfig:
     """
 
     pipe_od: float = 28.0
-    pipe_wall: float = 1.6
-    wall_thickness: float = 2.3  # SPCC-1 stamped steel (< 2.5 mm)
+    pipe_wall: float = 1.0  # Logiform LP-1100 (1.0t); LP-1140 = 1.4t, LP-1200 = 2.0t
+    wall_thickness: float = 2.5  # stamped steel; gives Ø33 joint OD as in Logiform catalogue
     arm_length: float = 65.0
     insertion_depth: float = 30.0
     split_gap: float = 2.4
@@ -33,12 +33,14 @@ class LeanPipeConfig:
 
     @classmethod
     def from_env(cls) -> "LeanPipeConfig":
-        """Create config with optional WALL_THICKNESS and PIPE_OD env overrides."""
+        """Create config with optional WALL_THICKNESS, PIPE_OD and PIPE_WALL env overrides."""
         kwargs = {}
         if os.environ.get("WALL_THICKNESS"):
             kwargs["wall_thickness"] = float(os.environ["WALL_THICKNESS"])
         if os.environ.get("PIPE_OD"):
             kwargs["pipe_od"] = float(os.environ["PIPE_OD"])
+        if os.environ.get("PIPE_WALL"):
+            kwargs["pipe_wall"] = float(os.environ["PIPE_WALL"])
         return cls(**kwargs)
 
     @property
