@@ -29,24 +29,44 @@ Bộ **HJ-2** gồm 6 chi tiết thành phần được lắp sẵn theo đúng 
 - **Chưa có trong catalogue (cần đo hàng thật):** vị trí bulông `22 mm` từ tâm, khe siết `2.4 mm`, lỗ gia cường `Ø4.2 mm`.
 - **Lỗ gia cường:** Khoan sẵn lỗ `Ø4.2 mm` tại `x / y = 50 mm` và mặt lưng `225°` của `H-3` để bắt vít tự khoan tăng cứng khi cần.
 
-## 3. Cấu trúc thư mục
+## 3. Placon thép (con lăn) — 19 mã
+
+![Placon thép](docs/images/placon_steel.png)
+
+Dựng theo bản vẽ mặt cắt trong catalogue Logiform: bề rộng máng, chiều cao thành, chiều cao trục, đỉnh con lăn, đường kính × chiều dài con lăn, bước con lăn. Mỗi mã xuất `FCStd` + `STEP` dạng cụm 3 thành phần (`Channel`, `Rollers`, `Axles`), dài mặc định `1000 mm`, gốc tọa độ ở đầu máng, giữa bề rộng, mặt đáy máng (`X` dọc máng, `Z` hướng lên).
+
+- Thông số từng mã: `models/placon/steel/specs.json`; bảng dữ liệu nằm trong `lib/placon.py` (`STEEL_SPECS`).
+- **Giả định (chưa có trong catalogue, sẽ sửa khi có bản vẽ):** tôn máng dày `1.2 mm`, gờ mép trên `4 mm`, gân giữa đáy, trục `Ø6` (`Ø5`/`Ø4` khi không đủ chỗ), con lăn có lỗ và hốc hai đầu; chưa có lỗ bắt vít trên thành máng. Chiều cao thành của `PL-351G`, `PL-351M`, `PL-801F_WX`, `PL-801M` và cách chia bánh của các mã `M` là ước lượng.
+
+```bash
+freecadcmd scripts/build_placon.py                                    # cả 19 mã, dài 1000 mm
+PLACON_LENGTH=2000 PLACON_CODES=PL-401F_WM freecadcmd scripts/build_placon.py
+```
+
+Tiến độ toàn bộ danh mục: [`docs/catalogue_progress.md`](docs/catalogue_progress.md).
+
+## 4. Cấu trúc thư mục
 
 ```text
 ├── lib/
 │   ├── config.py          # Tham số ống Ø28, độ dày tôn t, khe siết, điểm chặn
 │   ├── fasteners.py       # Bu-lông WB-0625 (M6×25) & đai ốc Nu-0600 (M6)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
+│   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── export_utils.py    # Kiểm tra B-Rep/va chạm, xuất FCStd/STEP/STL, render PNG
 │   └── joints/
 │       └── hj2.py         # Dựng hình H-2, H-3 và cụm lắp HJ-2
 ├── scripts/
-│   └── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh
+│   ├── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh
+│   └── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
+├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 └── docs/images/
-    └── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
+    ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
+    └── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
 ```
 
-## 4. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 5. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 
