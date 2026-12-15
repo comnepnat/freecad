@@ -73,6 +73,7 @@ Toàn bộ khớp kim loại trên logiform.com.vn: 31 chi tiết lẻ (`models/
 - Khối lượng model so với catalogue: phần lớn trong khoảng ±12 %. Lệch nhiều: `H-6B` (+34 %), `H-7`/`H-7B` (+28 %), `H-12` (−26 %), `H-5` (−13 %). Số liệu từng mã trong `models/joints/specs.json`.
 - Mã đoán nhiều nhất, cần bản vẽ: `H-7`, `H-7B`, `H-14` (kẹp ống chéo lệch tâm, dựng dạng đai + đế bắt bulông), `H-15A/B`, `H-19`, `H-22`/`H-23` (ý nghĩa `Ø27.6`/`Ø28.6`), "oversized" của `H-17`/`H-21` (hiểu là cổ ôm `Ø32`).
 - Bạc nhựa `PJ-140A` trong `HJ-10`, `HJ-11`, `HJ-11B`, `HJ-20` chỉ là ống trơn `Ø32/Ø28` để minh họa.
+- Bổ sung 3 bộ của **Vimetco** không có bên Logiform (mã có tiền tố `VMC-`): `VMC-HJ-90W` (cút 90°, 81.5 × 81.5), `VMC-HJ-12W` (đế chân ống đứng, rộng 91.5, cao 65), `VMC-HJ-11W` (đai ôm ống + tấm đế 67.5). Dựng theo ảnh trên vimetco.com.vn, cùng quy cách tay ống như trên. Khối lượng model so với trang: `HJ-90W` 244/192 g, `HJ-12W` 161/140 g, `HJ-11W` 152/220 g.
 - Kiểm tra khi build: mọi chi tiết là 1 khối đặc hợp lệ; trong mỗi bộ không có chi tiết, bulông, đai ốc nào chồng lấn nhau. Bộ bản lề (`HJ-7`, `HJ-7B`, `HJ-12`) dựng ở một góc mẫu.
 
 ```bash
@@ -80,13 +81,35 @@ freecadcmd scripts/build_metal_joints.py
 JOINT_CODES=H-1,HJ-1 freecadcmd scripts/build_metal_joints.py
 ```
 
-## 6. Cấu trúc thư mục
+## 6. Phụ kiện thép, chân tăng chỉnh và phụ kiện bổ sung từ Vimetco — 54 mã
+
+![Phụ kiện](docs/images/accessories.png)
+
+![Chân tăng chỉnh, nắp, bích ren](docs/images/adjusters.png)
+
+![Bổ sung từ Vimetco](docs/images/vimetco_extras.png)
+
+- `models/accessories/accessories/`: 39 mã mục ACCESSORIES của Logiform (MT-5xxx, MS-4018SV, MS-7318SV, CG-0150BK, WG-0230). Các mã nhôm định hình, nhựa và hàng mua ngoài có cơ cấu (lò xo khí, ray trượt, khóa sàn, giá gập) không làm; danh sách và lý do trong `docs/catalogue_progress.md`.
+- `models/accessories/adjusters/`: 10 mã mục ADJUSTERS (nắp ren CN-3010, chụp cao su AC-38xx, chân tăng chỉnh AD-3012SS và M10, bích ren IN-1000, nắp thép SC-3028SV).
+- `models/accessories/vimetco/`: 5 phụ kiện ống D28 của Vimetco không có bên Logiform (`VMC-CMB-100C`, `VMC-BS-2820-M12`, `VMC-EC-D28`, `VMC-EC-D28N`, `VMC-CL-28P`).
+- Mỗi mã có `FCStd` + `STEP`, là 1 chi tiết đơn (riêng `MT-5321` gồm 2 tấm chặn). Ống chạy theo trục X qua gốc tọa độ, trừ các chi tiết lắp đầu ống (trục Z).
+- **Mức độ chính xác: model đơn giản hóa.** Kích thước bao lấy từ bản vẽ trên ảnh catalogue; độ dày tôn, lỗ, gân là giả định (ghi ở trường `assumed` trong `models/accessories/specs.json`). Không có ren, không có cơ cấu khóa.
+- Khối lượng model so với catalogue phần lớn trong khoảng ±25 %. Lệch nhiều: `MT-5151` (−36 %, catalogue có thể ghi nhầm vì trùng số với `MT-5139`), `MT-5311` (+34 %), `MT-5116` (−30 %), `CN-3010MP` (−30 %), `MT-5125` (−26 %). Bích ren `IN-1000*` tính lõi thép + vỏ nhựa riêng. Vimetco không ghi khối lượng thật (chỉ có số mẫu `0.01 kg/m`).
+- 23 ảnh trên logiform.com.vn không tải được; các mã đó dựng theo ảnh nhỏ / mô tả nên đoán nhiều hơn.
+
+```bash
+freecadcmd scripts/build_accessories.py
+ACC_CODES=MT-5109,M10 freecadcmd scripts/build_accessories.py
+```
+
+## 7. Cấu trúc thư mục
 
 ```text
 ├── lib/
 │   ├── config.py          # Tham số ống Ø28, độ dày tôn t, khe siết, điểm chặn
 │   ├── fasteners.py       # Bu-lông WB-0625 (M6×25), vít lục giác chìm M6/M4, đai ốc Nu-0600 (M6)
-│   ├── metal_joints.py    # Khớp kim loại H-xx và bộ HJ-xx
+│   ├── metal_joints.py    # Khớp kim loại H-xx và bộ HJ-xx (+ bộ VMC-HJ của Vimetco)
+│   ├── accessories.py     # Phụ kiện MT-5xxx, chân tăng chỉnh, phụ kiện Vimetco
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -97,22 +120,27 @@ JOINT_CODES=H-1,HJ-1 freecadcmd scripts/build_metal_joints.py
 │   ├── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh
 │   ├── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
 │   ├── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
-│   └── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
+│   ├── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
+│   └── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
 ├── models/placon/caps/    # Nắp bịt PJ-140ST, PJ-140AL
-├── models/joints/parts/   # 31 chi tiết khớp kim loại H-xx (FCStd + STEP)
-├── models/joints/sets/    # 30 bộ HJ-xx kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
+├── models/joints/parts/   # 31 chi tiết H-xx + 4 chi tiết VMC-H (FCStd + STEP)
+├── models/joints/sets/    # 30 bộ HJ-xx + 3 bộ VMC-HJ kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
+├── models/accessories/    # accessories/ (39), adjusters/ (10), vimetco/ (5) + specs.json
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
     ├── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
     ├── placon_mounts.png  # Ảnh tổng hợp đầu đỡ PM
     ├── metal_joint_parts.png  # Ảnh tổng hợp chi tiết H-xx
-    └── metal_joint_sets.png   # Ảnh tổng hợp bộ HJ-xx
+    ├── metal_joint_sets.png   # Ảnh tổng hợp bộ HJ-xx
+    ├── accessories.png    # Ảnh tổng hợp phụ kiện
+    ├── adjusters.png      # Ảnh tổng hợp chân tăng chỉnh / nắp / bích ren
+    └── vimetco_extras.png # Ảnh tổng hợp phụ kiện bổ sung từ Vimetco
 ```
 
-## 7. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 8. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 

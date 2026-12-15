@@ -462,6 +462,49 @@ class MountClamp(Env):
         return s
 
 
+class PlateClamp(Env):
+    """VMC-HJ-11W (vimetco): base plate H-11W-02 (+1) and strap H-11W-01 (-1) on a pipe along Y."""
+
+    TP = 4.0  # plate thickness (assumed)
+
+    def __init__(self):
+        super().__init__("VMC-H-11W", 0.0, "Pipe-to-plate clamp: strap H-11W-01 + plate H-11W-02, 1 bolt M6x12",
+                         "chỉ có ảnh: đai rộng 33, tấm 67.5 x 40 x 4, lỗ Ø9 ở đầu tấm, vít M6 ren vào tấm",
+                         codes={+1: "VMC-H-11W-02", -1: "VMC-H-11W-01"}, weights={+1: 0.0, -1: 0.0})
+        self.ZA = self.TP + R_I
+        self.bolts.append(Bolt((22.0, 0, self.TP + T), axis="-z", seat=0.0, kind="WB-0610", nut=False))
+
+    def piece(self, side: int) -> Part.Shape:
+        if side in self._cache:
+            return self._cache[side]
+        tp = self.TP
+        if side > 0:  # plate
+            s = _box(-27.5, 40.0, -20.0, 20.0, 0.0, tp)
+            s = s.cut([Part.makeCylinder(3.0, 20, Vector(22.0, 0, -5), Vector(0, 0, 1)),
+                       Part.makeCylinder(4.5, 20, Vector(-18.0, 0, -5), Vector(0, 0, 1))])
+        else:  # strap
+            za, w = self.ZA, 16.5
+            ring = Part.makeCylinder(R_O, 2 * w, Vector(0, -w, za), Vector(0, 1, 0)).cut(
+                Part.makeCylinder(R_I, 2 * w + 2, Vector(0, -w - 1, za), Vector(0, 1, 0)))
+            s = ring.common(_box(-B, B, -w, w, za, B))
+            s = s.fuse([_box(R_I, R_O, -w, w, tp, za), _box(-R_O, -R_I, -w, w, tp, za),
+                        _box(R_I, 30.0, -w, w, tp, tp + T), _box(-27.5, -R_I, -w, w, tp, tp + T)])
+            s = s.cut([Part.makeCylinder(HOLE_R, 20, Vector(22.0, 0, -5), Vector(0, 0, 1))])
+        s = _clean(s)
+        self._cache[side] = s
+        return s
+
+
+def base_foot(code, weight, note, assumed="") -> Env:
+    """Socket pointing up (+Z) with a flat foot on each half, bent out along ±Y (VMC-H-12W)."""
+    e = Env(code, weight, note, assumed)
+    _arm(e, 90.0)  # arm along +Z, neck at the bottom, bolt at z = 22
+    w = 91.5 / 2.0
+    foot = _box(-12.0, 12.0, G2, w, 0.0, T).cut(Part.makeCylinder(3.25, 20, Vector(0, w - 9.0, -5), Vector(0, 0, 1)))
+    e.adds.append(foot)
+    return e
+
+
 # --------------------------------------------------------------------------- catalogue
 
 
@@ -520,6 +563,14 @@ def _build_envs() -> Dict[str, Env]:
     h45.codes = {+1: "H-45A", -1: "H-45B"}
     h45.weights = {+1: 64.0, -1: 64.0}
     envs.append(h45)
+    # vimetco.com.vn sets with no Logiform equivalent (white zinc)
+    V = "theo ảnh vimetco, cùng quy cách tay ống với HJ-2 (cổ 18, bulông cách 22, tôn 2.5); KL = 1/2 bộ"
+    envs += [
+        elbow("VMC-H-90W", 96, "Vimetco 90° elbow joint (set W81.5 x L81.5, 192 g)", 90.0, assumed=V),
+        base_foot("VMC-H-12W", 70, "Vimetco base foot for vertical pipe (set W91.5 x L65, 140 g)",
+                  assumed=V + "; chân rộng 24, lỗ Ø6.5 cách mép 9"),
+        PlateClamp(),
+    ]
     return {e.code: e for e in envs}
 
 
@@ -532,7 +583,7 @@ for _e in ENVS.values():
     PARTS.setdefault(_e.codes[-1], (_e.code, -1))
 
 # Parts listed only inside sets on logiform.com.vn (no individual page / weight)
-SET_ONLY_PARTS = {"H-1B", "H-8", "H-9"}
+SET_ONLY_PARTS = {"H-1B", "H-8", "H-9", "VMC-H-90W", "VMC-H-12W", "VMC-H-11W-01", "VMC-H-11W-02"}
 
 
 def part_shape(code: str) -> Part.Shape:
@@ -584,6 +635,10 @@ SETS: Dict[str, Dict] = {
     "HJ-45": {"groups": [("H-45", None)], "note": "H-45A + H-45B, 1 bolt"},
     "HJ-108": {"groups": [("H-108", None)], "note": "2× H-108, 2 bolts"},
     "HJ-162": {"groups": [("H-162", None)], "note": "2× H-162, 2 bolts"},
+    # vimetco.com.vn
+    "VMC-HJ-90W": {"groups": [("VMC-H-90W", None)], "note": "Vimetco: 2× H-90W, 2 bolts M6x25 (192 g)"},
+    "VMC-HJ-12W": {"groups": [("VMC-H-12W", None)], "note": "Vimetco: 2× H-12W, 1 bolt M6x25 (140 g)"},
+    "VMC-HJ-11W": {"groups": [("VMC-H-11W", None)], "note": "Vimetco: H-11W-01 + H-11W-02, 1 bolt M6x12 (220 g)"},
 }
 
 JOINT_COLORS = ((0.19, 0.21, 0.25), (0.30, 0.32, 0.37))

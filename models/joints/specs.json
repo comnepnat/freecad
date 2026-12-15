@@ -183,6 +183,19 @@
    "assumed": "tai bản lề dày 2.5 ở y = 4..6.5"
   },
   {
+   "code": "VMC-H-12W",
+   "mass_g": 74.8,
+   "catalogue_g": 70,
+   "bbox": [
+    32.9,
+    44.6,
+    65.0
+   ],
+   "set_only": true,
+   "note": "Vimetco base foot for vertical pipe (set W91.5 x L65, 140 g)",
+   "assumed": "theo ảnh vimetco, cùng quy cách tay ống với HJ-2 (cổ 18, bulông cách 22, tôn 2.5); KL = 1/2 bộ; chân rộng 24, lỗ Ø6.5 cách mép 9"
+  },
+  {
    "code": "H-13",
    "mass_g": 104.5,
    "catalogue_g": 97,
@@ -378,6 +391,19 @@
    "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; tay 45° xuất phát từ tâm ống đứng"
   },
   {
+   "code": "VMC-H-90W",
+   "mass_g": 111.0,
+   "catalogue_g": 96,
+   "bbox": [
+    81.5,
+    15.3,
+    81.5
+   ],
+   "set_only": true,
+   "note": "Vimetco 90° elbow joint (set W81.5 x L81.5, 192 g)",
+   "assumed": "theo ảnh vimetco, cùng quy cách tay ống với HJ-2 (cổ 18, bulông cách 22, tôn 2.5); KL = 1/2 bộ"
+  },
+  {
    "code": "H-108",
    "mass_g": 111.7,
    "catalogue_g": 106,
@@ -402,6 +428,32 @@
    "set_only": false,
    "note": "162° joint to connect pipe",
    "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "VMC-H-11W-01",
+   "mass_g": 64.4,
+   "catalogue_g": null,
+   "bbox": [
+    57.5,
+    33.0,
+    30.5
+   ],
+   "set_only": true,
+   "note": "Pipe-to-plate clamp: strap H-11W-01 + plate H-11W-02, 1 bolt M6x12",
+   "assumed": "chỉ có ảnh: đai rộng 33, tấm 67.5 x 40 x 4, lỗ Ø9 ở đầu tấm, vít M6 ren vào tấm"
+  },
+  {
+   "code": "VMC-H-11W-02",
+   "mass_g": 81.9,
+   "catalogue_g": null,
+   "bbox": [
+    67.5,
+    40.0,
+    4.0
+   ],
+   "set_only": true,
+   "note": "Pipe-to-plate clamp: strap H-11W-01 + plate H-11W-02, 1 bolt M6x12",
+   "assumed": "chỉ có ảnh: đai rộng 33, tấm 67.5 x 40 x 4, lỗ Ø9 ở đầu tấm, vít M6 ren vào tấm"
   }
  ],
  "sets": [
@@ -710,6 +762,36 @@
    },
    "steel_mass_g": 245.9,
    "note": "2× H-162, 2 bolts"
+  },
+  {
+   "code": "VMC-HJ-90W",
+   "bom": {
+    "VMC-H-90W": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 243.9,
+   "note": "Vimetco: 2× H-90W, 2 bolts M6x25 (192 g)"
+  },
+  {
+   "code": "VMC-HJ-12W",
+   "bom": {
+    "VMC-H-12W": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 160.5,
+   "note": "Vimetco: 2× H-12W, 1 bolt M6x25 (140 g)"
+  },
+  {
+   "code": "VMC-HJ-11W",
+   "bom": {
+    "VMC-H-11W-02": 1,
+    "VMC-H-11W-01": 1,
+    "WB-0610": 1
+   },
+   "steel_mass_g": 151.6,
+   "note": "Vimetco: H-11W-01 + H-11W-02, 1 bolt M6x12 (220 g)"
   }
  ]
 }
