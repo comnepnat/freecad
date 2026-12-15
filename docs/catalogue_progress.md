@@ -2,7 +2,7 @@
 
 Danh mục lấy từ logiform.com.vn (tháng 12/2026). ✅ = đã có model trong repo, ⬜ = chưa làm.
 
-**Tổng: 160/232 mã** (chưa tính 8 mã bổ sung từ Vimetco).
+**Tổng: 185/232 mã** (chưa tính 8 mã bổ sung từ Vimetco).
 
 Khớp kim loại là model đơn giản hóa (hình dáng theo ảnh catalogue, kích thước bao Ø33/65/30 và khối lượng làm mốc); chi tiết sẽ chỉnh khi có bản vẽ. Ngoài danh sách trên còn dựng thêm `H-1B`, `H-8`, `H-9`: trên trang chỉ có bộ `HJ-1B`, `HJ-8`, `HJ-9`, không có trang chi tiết lẻ.
 
@@ -43,9 +43,11 @@ Thêm `MT-5138L`: trên trang ghi là `MT-5318L` (gõ nhầm số). Không làm 
 
 Các mã phụ kiện ống D28 khác của Vimetco trùng với Logiform: `HJ-1`…`HJ-10`, `HJ-45W` → bộ HJ; `CMB-100M` → `MT-5109`; `CMB-100DL` → `CG-0150BK`; `LFR-32-10-70T` → `AD-3012SS`; `BS-2820-M10` → `IN-1000LM`; `RMB-40B` → `PM-4010B`; `MT-5111` → `MT-5111`. Không đưa vào: thanh con lăn nhựa `GP-40A`/`GP-60S` (hệ khác), hàng inox và nhôm.
 
-## Khớp nhựa — 0/26
+## Khớp nhựa — 25/26
 
-⬜ `AJ-01C` ⬜ `HG-0165A` ⬜ `PG-199` ⬜ `PG-202` ⬜ `PG-2870A` ⬜ `PG-2870B` ⬜ `PJ-104C` ⬜ `PJ-104D` ⬜ `PJ-104S` ⬜ `PJ-105` ⬜ `PJ-109` ⬜ `PJ-110C` ⬜ `PJ-110S` ⬜ `PJ-113` ⬜ `PJ-113B` ⬜ `PJ-118` ⬜ `PJ-138B` ⬜ `PJ-138C` ⬜ `PJ-138S` ⬜ `PJ-140A` ⬜ `PJ-141` ⬜ `PJ-146` ⬜ `PJ-149` ⬜ `PJ-159` ⬜ `PJ-180` ⬜ `UG-0165`
+⬜ `AJ-01C` ✅ `HG-0165A` ✅ `PG-199` ✅ `PG-202` ✅ `PG-2870A` ✅ `PG-2870B` ✅ `PJ-104C` ✅ `PJ-104D` ✅ `PJ-104S` ✅ `PJ-105` ✅ `PJ-109` ✅ `PJ-110C` ✅ `PJ-110S` ✅ `PJ-113` ✅ `PJ-113B` ✅ `PJ-118` ✅ `PJ-138B` ✅ `PJ-138C` ✅ `PJ-138S` ✅ `PJ-140A` ✅ `PJ-141` ✅ `PJ-146` ✅ `PJ-149` ✅ `PJ-159` ✅ `PJ-180` ✅ `UG-0165`
+
+Không làm `AJ-01C`: ảnh catalogue là chi tiết nhôm đúc cho nhôm định hình, không phải khớp nhựa cho ống Ø28. Bản vẽ của `PG-199`, `PG-202` ghi mã `PJ-199`, `PJ-202`.
 
 ## Placon thép — 19/19
 

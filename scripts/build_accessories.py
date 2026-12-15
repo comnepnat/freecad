@@ -1,4 +1,4 @@
-"""Build, check and export Logiform accessories, adjusters and the vimetco Ø28 extras.
+"""Build, check and export Logiform accessories, adjusters, plastic joints and the vimetco Ø28 extras.
 
 Usage:
   freecadcmd scripts/build_accessories.py
@@ -24,11 +24,16 @@ for _p in (REPO_ROOT, os.path.join(REPO_ROOT, "scripts")):
 import numpy as np
 
 from lib.accessories import ACC, DENSITY, SKIPPED, _clean
+from lib.plastic_joints import PJ, PJ_SKIPPED
 from lib.export_utils import _rasterize_panel, _write_png_rgb, export_single_part
 
 COLORS = {"steel": (0.30, 0.33, 0.39), "plastic": (0.12, 0.12, 0.13), "rubber": (0.10, 0.10, 0.10),
-          "steel+plastic": (0.55, 0.57, 0.60)}
-GALLERY = {"accessories": "accessories.png", "adjusters": "adjusters.png", "vimetco": "vimetco_extras.png"}
+          "steel+plastic": (0.55, 0.57, 0.60), "abs": (0.80, 0.74, 0.60), "elastomer": (0.90, 0.75, 0.10),
+          "urethane": (0.90, 0.75, 0.10)}
+GALLERY = {"accessories": "accessories.png", "adjusters": "adjusters.png", "vimetco": "vimetco_extras.png",
+           "plastic": "plastic_joints.png"}
+OUT = {"accessories": ("models", "accessories", "accessories"), "adjusters": ("models", "accessories", "adjusters"),
+       "vimetco": ("models", "accessories", "vimetco"), "plastic": ("models", "joints", "plastic")}
 
 
 def _tess(shape, color, tol=0.2):
@@ -56,8 +61,8 @@ def _gallery(items, path, cols=6, pw=320, ph=280):
 def main() -> None:
     sys._placon_build_done = True  # importing build_placon must not rebuild the tracks
     wanted = [c for c in os.environ.get("ACC_CODES", "").split(",") if c]
-    items = [a for a in ACC if not wanted or a.code in wanted]
-    failed, rows, gal = [], [], {g: [] for g in GALLERY}
+    items = [a for a in ACC + PJ if not wanted or a.code in wanted]
+    failed, rows, gal = [], {g: [] for g in GALLERY}, {g: [] for g in GALLERY}
 
     print(f"=== Building {len(items)} accessories ===", flush=True)
     for a in items:
@@ -79,16 +84,19 @@ def main() -> None:
         cmp = f"catalogue {a.weight_g:g} g, {100 * mass / a.weight_g:5.1f}%" if a.weight_g else "no catalogue weight"
         print(f"  [{'OK' if ok else 'CHECK'}] {a.code:16s} {a.material:7s} mass={mass:7.1f} g ({cmp}) "
               f"solids={n} bbox={bb.XLength:.1f}x{bb.YLength:.1f}x{bb.ZLength:.1f}", flush=True)
-        export_single_part(a.code, shape, os.path.join(REPO_ROOT, "models", "accessories", a.group), export_stl=False)
-        rows.append({"code": a.code, "group": a.group, "material": a.material, "mass_g": round(mass, 1),
+        export_single_part(a.code, shape, os.path.join(REPO_ROOT, *OUT[a.group]), export_stl=False)
+        rows[a.group].append({"code": a.code, "group": a.group, "material": a.material, "mass_g": round(mass, 1),
                      "catalogue_g": a.weight_g, "bbox": [round(bb.XLength, 1), round(bb.YLength, 1), round(bb.ZLength, 1)],
                      "note": a.note, "assumed": a.assumed, "site_codes": list(a.site_codes)})
         gal[a.group].append((a.code, f"{mass:.0f} g" + (f" (cat. {a.weight_g:g} g)" if a.weight_g else ""),
                              shape, COLORS[a.material]))
 
     if not wanted:
+        acc_rows = rows["accessories"] + rows["adjusters"] + rows["vimetco"]
         with open(os.path.join(REPO_ROOT, "models", "accessories", "specs.json"), "w", encoding="utf-8") as f:
-            json.dump({"parts": rows, "skipped": SKIPPED}, f, ensure_ascii=False, indent=1)
+            json.dump({"parts": acc_rows, "skipped": SKIPPED}, f, ensure_ascii=False, indent=1)
+        with open(os.path.join(REPO_ROOT, *OUT["plastic"], "specs.json"), "w", encoding="utf-8") as f:
+            json.dump({"parts": rows["plastic"], "skipped": PJ_SKIPPED}, f, ensure_ascii=False, indent=1)
         print("=== Rendering galleries ===", flush=True)
         for g, fn in GALLERY.items():
             if gal[g]:

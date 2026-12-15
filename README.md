@@ -102,7 +102,20 @@ freecadcmd scripts/build_accessories.py
 ACC_CODES=MT-5109,M10 freecadcmd scripts/build_accessories.py
 ```
 
-## 7. Cấu trúc thư mục
+## 7. Khớp nhựa — 25 mã
+
+![Khớp nhựa](docs/images/plastic_joints.png)
+
+25/26 mã mục PLASTIC JOINTS trên logiform.com.vn (`models/joints/plastic/`, mỗi mã `FCStd` + `STEP`): khớp góc `PJ-104C/D`, `PJ-105`, `PJ-118`, ống lót `PJ-104S`, `PJ-140A`, `PJ-141`, nắp bịt `PJ-110C/S`, `PJ-149`, kẹp và giá đỡ `PJ-109`, `PJ-113/113B`, `PJ-138B/C/S`, `PJ-146`, `PJ-159`, móc dây `PJ-180`, tấm chia `PG-199`, `PG-202`, dẫn hướng tấm `PG-2870A/B`, tay dẫn hướng `HG-0165A`, `UG-0165`. Không làm `AJ-01C` (chi tiết nhôm đúc).
+
+- Kích thước ghi trên bản vẽ catalogue (Ø28, độ sâu ngậm ống `30`, chiều cao `66`/`67`, `64`, `36`, `34`, `165` …) được giữ đúng; thành nhựa `~2–3 mm`, vây nắp bịt, gân và lỗ nhỏ là giả định.
+- Khối lượng tính với nhựa ABS `1.05 g/cm³` (`HG-0165A`, `UG-0165`: `1.2 g/cm³`). So với catalogue: 23/25 mã trong khoảng ±20 %; lệch nhiều hơn: `PJ-141` (−23 %), `PJ-138B` (−22 %). Số liệu từng mã trong `models/joints/plastic/specs.json`.
+
+```bash
+ACC_CODES=PJ-104C,PJ-105 freecadcmd scripts/build_accessories.py
+```
+
+## 8. Cấu trúc thư mục
 
 ```text
 ├── lib/
@@ -110,6 +123,7 @@ ACC_CODES=MT-5109,M10 freecadcmd scripts/build_accessories.py
 │   ├── fasteners.py       # Bu-lông WB-0625 (M6×25), vít lục giác chìm M6/M4, đai ốc Nu-0600 (M6)
 │   ├── metal_joints.py    # Khớp kim loại H-xx và bộ HJ-xx (+ bộ VMC-HJ của Vimetco)
 │   ├── accessories.py     # Phụ kiện MT-5xxx, chân tăng chỉnh, phụ kiện Vimetco
+│   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -121,13 +135,14 @@ ACC_CODES=MT-5109,M10 freecadcmd scripts/build_accessories.py
 │   ├── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
 │   ├── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
 │   ├── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
-│   └── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh
+│   └── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh / khớp nhựa
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
 ├── models/placon/caps/    # Nắp bịt PJ-140ST, PJ-140AL
 ├── models/joints/parts/   # 31 chi tiết H-xx + 4 chi tiết VMC-H (FCStd + STEP)
 ├── models/joints/sets/    # 30 bộ HJ-xx + 3 bộ VMC-HJ kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
+├── models/joints/plastic/ # 25 khớp nhựa (FCStd + STEP) + specs.json
 ├── models/accessories/    # accessories/ (39), adjusters/ (10), vimetco/ (5) + specs.json
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
@@ -137,10 +152,11 @@ ACC_CODES=MT-5109,M10 freecadcmd scripts/build_accessories.py
     ├── metal_joint_sets.png   # Ảnh tổng hợp bộ HJ-xx
     ├── accessories.png    # Ảnh tổng hợp phụ kiện
     ├── adjusters.png      # Ảnh tổng hợp chân tăng chỉnh / nắp / bích ren
-    └── vimetco_extras.png # Ảnh tổng hợp phụ kiện bổ sung từ Vimetco
+    ├── vimetco_extras.png # Ảnh tổng hợp phụ kiện bổ sung từ Vimetco
+    └── plastic_joints.png # Ảnh tổng hợp khớp nhựa
 ```
 
-## 8. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 9. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 

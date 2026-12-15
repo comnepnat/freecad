@@ -16,7 +16,8 @@ import Part
 STEEL = 7.85e-3
 PLASTIC = 1.3e-3
 RUBBER = 1.2e-3
-DENSITY = {"steel": STEEL, "plastic": PLASTIC, "rubber": RUBBER, "steel+plastic": STEEL}
+DENSITY = {"steel": STEEL, "plastic": PLASTIC, "rubber": RUBBER, "steel+plastic": STEEL,
+           "abs": 1.05e-3, "elastomer": 1.2e-3, "urethane": 1.2e-3}
 R = 14.0  # pipe radius
 RS = 14.1  # socket bore radius (slip fit on Ø28)
 B = 1000.0
