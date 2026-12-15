@@ -61,12 +61,32 @@ MOUNT_CODES=PM-4010A,PM-8010A freecadcmd scripts/build_placon_mounts.py
 
 Tiến độ toàn bộ danh mục: [`docs/catalogue_progress.md`](docs/catalogue_progress.md).
 
-## 5. Cấu trúc thư mục
+## 5. Khớp kim loại H-xx và bộ HJ-xx — 31 chi tiết, 30 bộ
+
+![Chi tiết khớp kim loại](docs/images/metal_joint_parts.png)
+
+![Bộ khớp kim loại](docs/images/metal_joint_sets.png)
+
+Toàn bộ khớp kim loại trên logiform.com.vn: 31 chi tiết lẻ (`models/joints/parts/`, mỗi mã `FCStd` + `STEP`) và 30 bộ lắp sẵn kèm bulông/đai ốc (`models/joints/sets/`, `STEP` dạng cụm). `HJ-2` vẫn nằm ở `models/hj2/`; `HJ-3` và `HJ-5` dùng lại `H-2` của nó. Thêm `H-1B`, `H-8`, `H-9` là chi tiết của bộ `HJ-1B`, `HJ-8`, `HJ-9` (trang không có mã lẻ).
+
+- **Mức độ chính xác: model đơn giản hóa.** Catalogue chỉ cho kích thước bao (`Ø33`, tay `65`, ngậm ống `30`, vài kích thước riêng như `85`, `130`, `34.5`, `45`, `76`, `68`) và khối lượng. Hình dáng dựng theo ảnh, dùng chung quy ước của HJ-2: tôn `2.5`, cổ dẹt rộng `18`, loe `60°`, bulông M6 cách điểm chặn ống `13 mm`, khe giữa 2 nửa `2.4`. Không có gân dập, chữ nổi.
+- Khối lượng model so với catalogue: phần lớn trong khoảng ±12 %. Lệch nhiều: `H-6B` (+34 %), `H-7`/`H-7B` (+28 %), `H-12` (−26 %), `H-5` (−13 %). Số liệu từng mã trong `models/joints/specs.json`.
+- Mã đoán nhiều nhất, cần bản vẽ: `H-7`, `H-7B`, `H-14` (kẹp ống chéo lệch tâm, dựng dạng đai + đế bắt bulông), `H-15A/B`, `H-19`, `H-22`/`H-23` (ý nghĩa `Ø27.6`/`Ø28.6`), "oversized" của `H-17`/`H-21` (hiểu là cổ ôm `Ø32`).
+- Bạc nhựa `PJ-140A` trong `HJ-10`, `HJ-11`, `HJ-11B`, `HJ-20` chỉ là ống trơn `Ø32/Ø28` để minh họa.
+- Kiểm tra khi build: mọi chi tiết là 1 khối đặc hợp lệ; trong mỗi bộ không có chi tiết, bulông, đai ốc nào chồng lấn nhau. Bộ bản lề (`HJ-7`, `HJ-7B`, `HJ-12`) dựng ở một góc mẫu.
+
+```bash
+freecadcmd scripts/build_metal_joints.py
+JOINT_CODES=H-1,HJ-1 freecadcmd scripts/build_metal_joints.py
+```
+
+## 6. Cấu trúc thư mục
 
 ```text
 ├── lib/
 │   ├── config.py          # Tham số ống Ø28, độ dày tôn t, khe siết, điểm chặn
-│   ├── fasteners.py       # Bu-lông WB-0625 (M6×25) & đai ốc Nu-0600 (M6)
+│   ├── fasteners.py       # Bu-lông WB-0625 (M6×25), vít lục giác chìm M6/M4, đai ốc Nu-0600 (M6)
+│   ├── metal_joints.py    # Khớp kim loại H-xx và bộ HJ-xx
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -76,18 +96,23 @@ Tiến độ toàn bộ danh mục: [`docs/catalogue_progress.md`](docs/catalogu
 ├── scripts/
 │   ├── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh
 │   ├── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
-│   └── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
+│   ├── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
+│   └── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
 ├── models/placon/caps/    # Nắp bịt PJ-140ST, PJ-140AL
+├── models/joints/parts/   # 31 chi tiết khớp kim loại H-xx (FCStd + STEP)
+├── models/joints/sets/    # 30 bộ HJ-xx kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
     ├── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
-    └── placon_mounts.png  # Ảnh tổng hợp đầu đỡ PM
+    ├── placon_mounts.png  # Ảnh tổng hợp đầu đỡ PM
+    ├── metal_joint_parts.png  # Ảnh tổng hợp chi tiết H-xx
+    └── metal_joint_sets.png   # Ảnh tổng hợp bộ HJ-xx
 ```
 
-## 6. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 7. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 

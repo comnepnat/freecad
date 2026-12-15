@@ -2,15 +2,17 @@
 
 Danh mục lấy từ logiform.com.vn (tháng 12/2026). ✅ = đã có model trong repo, ⬜ = chưa làm.
 
-**Tổng: 54/171 mã.**
+**Tổng: 111/171 mã.**
 
-## Khớp kim loại (chi tiết lẻ) — 2/30
+Khớp kim loại là model đơn giản hóa (hình dáng theo ảnh catalogue, kích thước bao Ø33/65/30 và khối lượng làm mốc); chi tiết sẽ chỉnh khi có bản vẽ. Ngoài danh sách trên còn dựng thêm `H-1B`, `H-8`, `H-9`: trên trang chỉ có bộ `HJ-1B`, `HJ-8`, `HJ-9`, không có trang chi tiết lẻ.
 
-⬜ `H-1` ⬜ `H-10` ⬜ `H-108` ⬜ `H-11` ⬜ `H-11B` ⬜ `H-12` ⬜ `H-13` ⬜ `H-14` ⬜ `H-15A` ⬜ `H-15B` ⬜ `H-16` ⬜ `H-162` ⬜ `H-16B` ⬜ `H-17` ⬜ `H-18` ⬜ `H-19` ✅ `H-2` ⬜ `H-20` ⬜ `H-21` ⬜ `H-22` ⬜ `H-23` ✅ `H-3` ⬜ `H-4` ⬜ `H-45A` ⬜ `H-45B` ⬜ `H-5` ⬜ `H-6` ⬜ `H-6B` ⬜ `H-7` ⬜ `H-7B`
+## Khớp kim loại (chi tiết lẻ) — 30/30
 
-## Khớp kim loại (bộ) — 1/30
+✅ `H-1` ✅ `H-10` ✅ `H-108` ✅ `H-11` ✅ `H-11B` ✅ `H-12` ✅ `H-13` ✅ `H-14` ✅ `H-15A` ✅ `H-15B` ✅ `H-16` ✅ `H-162` ✅ `H-16B` ✅ `H-17` ✅ `H-18` ✅ `H-19` ✅ `H-2` ✅ `H-20` ✅ `H-21` ✅ `H-22` ✅ `H-23` ✅ `H-3` ✅ `H-4` ✅ `H-45A` ✅ `H-45B` ✅ `H-5` ✅ `H-6` ✅ `H-6B` ✅ `H-7` ✅ `H-7B`
 
-⬜ `HJ-10` ⬜ `HJ-108` ⬜ `HJ-11` ⬜ `HJ-11B` ⬜ `HJ-12` ⬜ `HJ-13` ⬜ `HJ-14` ⬜ `HJ-15` ⬜ `HJ-16` ⬜ `HJ-162` ⬜ `HJ-16B` ⬜ `HJ-17` ⬜ `HJ-18` ⬜ `HJ-19` ⬜ `HJ-1B` ✅ `HJ-2` ⬜ `HJ-20` ⬜ `HJ-21` ⬜ `HJ-22` ⬜ `HJ-23` ⬜ `HJ-3` ⬜ `HJ-4` ⬜ `HJ-45` ⬜ `HJ-5` ⬜ `HJ-6` ⬜ `HJ-6B` ⬜ `HJ-7` ⬜ `HJ-7B` ⬜ `HJ-8` ⬜ `HJ-9`
+## Khớp kim loại (bộ) — 30/30
+
+✅ `HJ-10` ✅ `HJ-108` ✅ `HJ-11` ✅ `HJ-11B` ✅ `HJ-12` ✅ `HJ-13` ✅ `HJ-14` ✅ `HJ-15` ✅ `HJ-16` ✅ `HJ-162` ✅ `HJ-16B` ✅ `HJ-17` ✅ `HJ-18` ✅ `HJ-19` ✅ `HJ-1B` ✅ `HJ-2` ✅ `HJ-20` ✅ `HJ-21` ✅ `HJ-22` ✅ `HJ-23` ✅ `HJ-3` ✅ `HJ-4` ✅ `HJ-45` ✅ `HJ-5` ✅ `HJ-6` ✅ `HJ-6B` ✅ `HJ-7` ✅ `HJ-7B` ✅ `HJ-8` ✅ `HJ-9`
 
 ## Khớp nhựa — 0/26
 

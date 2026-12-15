@@ -92,3 +92,34 @@ def make_nut_nu0600() -> Part.Shape:
         3.02, thickness + 2.0, Vector(0.0, 0.0, -1.0), Vector(0.0, 0.0, 1.0)
     )
     return nut_blank.cut(bore)
+
+
+def make_socket_screw(d: float, length: float) -> Part.Shape:
+    """Simplified ISO 4762 socket head cap screw Md x length (e.g. WB-0610 = M6x10, TS-0408 = M4x8).
+
+    Same local frame as make_bolt_wb0625: seating plane at Z = 0, head below, shank along +Z.
+    """
+    head_d, head_h = 1.6 * d + 0.4, d
+    af = {3: 2.5, 4: 3.0, 5: 4.0, 6: 5.0, 8: 6.0}.get(int(round(d)), 0.8 * d)
+    r = d / 2.0
+    ch = min(0.4, 0.1 * d)
+    pts = [
+        Vector(0.0, 0.0, -head_h),
+        Vector(head_d / 2.0 - ch, 0.0, -head_h),
+        Vector(head_d / 2.0, 0.0, -head_h + ch),
+        Vector(head_d / 2.0, 0.0, 0.0),
+        Vector(r, 0.0, 0.0),
+        Vector(r, 0.0, length - ch),
+        Vector(r - ch, 0.0, length),
+        Vector(0.0, 0.0, length),
+        Vector(0.0, 0.0, -head_h),
+    ]
+    body = Part.Face(Part.makePolygon(pts)).revolve(Vector(0, 0, 0), Vector(0, 0, 1), 360.0)
+    r_hex = af / math.sqrt(3.0)
+    hex_pts = [
+        Vector(r_hex * math.cos(k * math.pi / 3.0), r_hex * math.sin(k * math.pi / 3.0), -head_h - 0.5)
+        for k in range(6)
+    ]
+    hex_pts.append(hex_pts[0])
+    socket = Part.Face(Part.makePolygon(hex_pts)).extrude(Vector(0, 0, 0.55 * head_h + 0.5))
+    return body.cut(socket)
