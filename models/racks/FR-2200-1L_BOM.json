@@ -3,42 +3,42 @@
  "overall_mm": {
   "length": 2200,
   "width": 505,
-  "height": 868
+  "height": 856
  },
  "levels": {
   "feed (tầng trên, tiến)": {
    "roller_top_front": 700.0,
-   "roller_top_rear": 777.9,
-   "guide_z": 814,
+   "roller_top_rear": 751.9,
+   "guide_z": 801,
    "stopper_z": 760.0
   },
   "return (tầng dưới, hồi)": {
    "roller_top_front": 360.0,
-   "roller_top_rear": 246.4,
-   "guide_z": 378,
-   "stopper_z": 306.4
+   "roller_top_rear": 284.3,
+   "guide_z": 397,
+   "stopper_z": 344.3
   }
  },
  "op_station": {
   "note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua chỗ nối (2 móc PM-4010A trên 1 thanh đỡ, ray OP ±90 / ray dốc ±140) xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
   "flat_from_x": 1487.0,
-  "roller_top": 777.9,
-  "rear_stopper_z": 850.0
+  "roller_top": 751.9,
+  "rear_stopper_z": 837.0
  },
- "slope_deg": 3.0,
+ "slope_deg": 2.0,
  "lanes": 1,
  "crate": "H150",
  "load": {
   "crates_per_lane_feed": 3,
   "load_feed_kg": 75.0,
   "load_per_track_kg": 37.5,
-  "track_support_span_mm": 745,
+  "track_support_span_mm": 744,
   "crossbar_span_mm": 472
  },
  "cut_list": [
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 814.5,
+   "length_mm": 801.5,
    "qty": 8,
    "use": [
     "cột"
@@ -83,7 +83,7 @@
   },
   {
    "item": "Placon PL-401F_WM",
-   "length_mm": 2138.0,
+   "length_mm": 2136.3,
    "qty": 2,
    "use": [
     "Placon PL-401F_WM tầng hồi"
@@ -91,7 +91,7 @@
   },
   {
    "item": "Placon PL-401F_WM",
-   "length_mm": 1457.0,
+   "length_mm": 1455.9,
    "qty": 2,
    "use": [
     "Placon PL-401F_WM tầng tiến (đoạn dốc)"

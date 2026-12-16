@@ -137,15 +137,15 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 
 Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy trình: OP đứng phía sau, đặt thùng rỗng lên **đoạn phẳng** tầng trên và bỏ hàng; đầy thì đẩy thùng qua mép xuống **đoạn dốc**, thùng trôi về **vị trí bơm dầu** ở đầu trước; thùng rỗng trả về theo tầng dưới về lại phía OP. File lắp `models/racks/FR-2200-1L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-1L_BOM.json`.
 
-- Kích thước bao: dài 2200 × rộng 505 × cao 868 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743 / 1487 / 2167 mm).
-- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 700 ở vị trí bơm dầu → 778 ở chỗ nối (dốc 3°), miệng thùng ~850–883; thanh chặn phía trước cao 760.
-- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 778 (miệng thùng ~928), thanh chặn phía sau cao 850. Chỗ nối: 2 móc đơn `PM-4010A` trên cùng 1 thanh đỡ — ray dốc (y ±140) móc quay về phía trước, ray OP dời vào trong (y ±90) móc quay về phía sau; đáy thùng 420 nằm trên cả 2 cặp ray khi qua chỗ nối, chênh mặt con lăn < 1 mm.
+- Kích thước bao: dài 2200 × rộng 505 × cao 856 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743 / 1487 / 2167 mm).
+- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 700 ở vị trí bơm dầu → 752 ở chỗ nối (dốc 2°), miệng thùng ~850–871; thanh chặn phía trước cao 760.
+- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 752 (miệng thùng ~902), thanh chặn phía sau cao 837. Chỗ nối: 2 móc đơn `PM-4010A` trên cùng 1 thanh đỡ — ray dốc (y ±140) móc quay về phía trước, ray OP dời vào trong (y ±90) móc quay về phía sau; đáy thùng 420 nằm trên cả 2 cặp ray khi qua chỗ nối, chênh mặt con lăn < 1 mm.
 
 ![Chỗ nối đoạn phẳng – đoạn dốc](docs/images/FR-2200-1L_op_junction.png)
 
-- Tầng hồi (dưới): mặt con lăn cao 360 phía trước, 246 phía sau (dốc 3° ngược lại), thanh chặn phía sau cao 306.
-- Thanh dẫn hướng Ø28 nằm ngang hai bên làn (cao 814 / 378), khe thùng – ống 12 mm mỗi bên.
-- Vật tư: ống LP-1100 (8 × 814.5, 12 × 673.5, 6 × 610, 11 × 402), 34 bộ `HJ-1`, 12 bộ `HJ-4`; Placon `PL-401F_WM`: 2 × 1457 (đoạn dốc), 2 × 648 (đoạn OP), 2 × 2138 (tầng hồi); đầu đỡ `PM-4010B` × 6, `PM-4010A` × 6, `PM-4010E` × 6; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
+- Tầng hồi (dưới): mặt con lăn cao 360 phía trước, 284 phía sau (dốc 2° ngược lại), thanh chặn phía sau cao 344.
+- Thanh dẫn hướng Ø28 nằm ngang hai bên làn (cao 801 / 397), khe thùng – ống 12 mm mỗi bên.
+- Vật tư: ống LP-1100 (8 × 801.5, 12 × 673.5, 6 × 610, 11 × 402), 34 bộ `HJ-1`, 12 bộ `HJ-4`; Placon `PL-401F_WM`: 2 × 1456 (đoạn dốc), 2 × 648 (đoạn OP), 2 × 2136 (tầng hồi); đầu đỡ `PM-4010B` × 6, `PM-4010A` × 6, `PM-4010E` × 6; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
 - Bulông xuyên chống trượt: dùng lỗ có sẵn trên tay khớp (bản vẽ HJ-1/HJ-4: lỗ nhỏ cùng mặt bulông kẹp; lấy theo HJ-2: Ø4.2 cách tâm 50 mm). Sau khi lắp, khoan ống Ø4.2 qua lỗ khớp (cách đầu ống 15 mm) rồi bắt bulông M4×40 (`TS-0440`) + đai ốc `NU-0400` (mã giả định), đầu bulông quay vào trong giá — tổng 58 bulông, 58 lỗ trên ống. Cổ ôm cột không có lỗ, giữ bằng bulông kẹp M6.
 
 ![Bulông xuyên khớp](docs/images/FR-2200-1L_joint_pins.png)
@@ -154,7 +154,7 @@ Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy 
 - Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng.
 
 ```bash
-RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=3 freecadcmd scripts/build_flow_rack.py
+RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=2 freecadcmd scripts/build_flow_rack.py
 ```
 
 ## 10. Cấu trúc thư mục
