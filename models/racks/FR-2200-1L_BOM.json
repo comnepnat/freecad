@@ -3,32 +3,32 @@
  "overall_mm": {
   "length": 2200,
   "width": 505,
-  "height": 1090
+  "height": 865
  },
  "levels": {
   "feed (tầng trên, tiến)": {
-   "roller_top_front": 900.0,
-   "roller_top_rear": 977.9,
+   "roller_top_front": 700.0,
+   "roller_top_rear": 751.9,
    "guide_above_roller_mm": [
-    57.3,
-    62.7
+    58.2,
+    61.8
    ],
-   "guide_collar_z_front": 964.6,
-   "guide_collar_z_rear": 1035.2,
-   "stopper_z": 1000.6,
-   "stopper_above_roller_mm": 100.6
+   "guide_collar_z_front": 763.0,
+   "guide_collar_z_rear": 810.1,
+   "stopper_z": 799.0,
+   "stopper_above_roller_mm": 99.0
   },
   "return (tầng dưới, hồi)": {
-   "roller_top_front": 560.0,
-   "roller_top_rear": 446.4,
+   "roller_top_front": 360.0,
+   "roller_top_rear": 284.3,
    "guide_above_roller_mm": [
-    56.3,
-    63.7
+    57.6,
+    62.4
    ],
-   "guide_collar_z_front": 614.5,
-   "guide_collar_z_rear": 511.9,
-   "stopper_z": 547.9,
-   "stopper_above_roller_mm": 101.5
+   "guide_collar_z_front": 416.3,
+   "guide_collar_z_rear": 348.0,
+   "stopper_z": 384.0,
+   "stopper_above_roller_mm": 99.7
   }
  },
  "guides": "Ống dẫn hướng Ø28 dốc song song mặt con lăn hai bên làn, mỗi nhịp 1 ống giữa 2 tay bản lề H-6: HJ-7 ở cột đầu/cuối, HJ-12 ở cột giữa; thanh chặn đặt trên cổ khớp bản lề cùng cột",
@@ -39,17 +39,17 @@
  "op_station": {
   "note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua chỗ nối (2 móc PM-4010A trên 1 thanh đỡ, ray OP ±90 / ray dốc ±140) xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
   "flat_from_x": 1487.0,
-  "roller_top": 977.9,
-  "rear_stopper_z": 1071.2
+  "roller_top": 751.9,
+  "rear_stopper_z": 846.1
  },
- "slope_deg": 3.0,
+ "slope_deg": 2.0,
  "lanes": 1,
  "crate": "H150",
  "load": {
   "crates_per_lane_feed": 3,
   "load_feed_kg": 75.0,
   "load_per_track_kg": 37.5,
-  "track_support_span_mm": 745,
+  "track_support_span_mm": 744,
   "track_supports_per_rail_return": 4,
   "post_lines_x_mm": [
    0.0,
@@ -62,7 +62,7 @@
  "cut_list": [
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 1035.7,
+   "length_mm": 810.6,
    "qty": 8,
    "use": [
     "cột"
@@ -86,7 +86,7 @@
   },
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 606.4,
+   "length_mm": 605.9,
    "qty": 8,
    "use": [
     "thanh dẫn hướng tầng hồi",
@@ -95,7 +95,7 @@
   },
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 542.8,
+   "length_mm": 542.4,
    "qty": 2,
    "use": [
     "thanh dẫn hướng tầng hồi"
@@ -129,7 +129,7 @@
   },
   {
    "item": "Placon PL-401F_WM",
-   "length_mm": 2138.0,
+   "length_mm": 2136.3,
    "qty": 2,
    "use": [
     "Placon PL-401F_WM tầng hồi"
@@ -137,7 +137,7 @@
   },
   {
    "item": "Placon PL-401F_WM",
-   "length_mm": 1457.0,
+   "length_mm": 1455.9,
    "qty": 2,
    "use": [
     "Placon PL-401F_WM tầng tiến (đoạn dốc)"

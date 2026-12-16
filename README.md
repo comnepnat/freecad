@@ -140,20 +140,20 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 
 Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy trình: OP đứng phía sau, đặt thùng rỗng lên **đoạn phẳng** tầng trên và bỏ hàng; đầy thì đẩy thùng qua mép xuống **đoạn dốc**, thùng trôi về **vị trí bơm dầu** ở đầu trước; thùng rỗng trả về theo tầng dưới về lại phía OP. File lắp `models/racks/FR-2200-1L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-1L_BOM.json`.
 
-- Kích thước bao: dài 2200 × rộng 505 × cao 1090 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743.5 / 1487 / 2167 mm). Hàng cột tự chia sao cho mỗi nhịp Placon ≤ `max_span` (750 mm) và luôn có 1 hàng ở chỗ nối OP.
+- Kích thước bao: dài 2200 × rộng 505 × cao 865 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743.5 / 1487 / 2167 mm). Hàng cột tự chia sao cho mỗi nhịp Placon ≤ `max_span` (750 mm) và luôn có 1 hàng ở chỗ nối OP.
 - Khung giằng đáy kín ở `z = 150`: ống dọc + ống ngang ở cả 4 hàng cột, `HJ-2` ở 4 góc, `HJ-3` ở 4 cột giữa; 8 chân cột không còn đứng rời từ sàn đến tầng hồi.
 
 ![Khung giằng đáy: HJ-2 ở góc, HJ-3 ở cột giữa](docs/images/FR-2200-1L_bottom_frame.png)
 
-- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 900 ở vị trí bơm dầu → 978 ở chỗ nối (dốc 3°), thanh chặn phía trước cao 1001.
-- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 978 (miệng thùng ~1128), thanh chặn phía sau cao 1071. Chỗ nối: 2 móc đơn `PM-4010A` trên cùng 1 thanh đỡ — ray dốc (y ±140) móc quay về phía trước, ray OP dời vào trong (y ±90) móc quay về phía sau; đáy thùng 420 nằm trên cả 2 cặp ray khi qua chỗ nối, chênh mặt con lăn < 1 mm.
+- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 700 ở vị trí bơm dầu → 752 ở chỗ nối (dốc 2°), miệng thùng ~850–871; thanh chặn phía trước cao 799.
+- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 752 (miệng thùng ~902), thanh chặn phía sau cao 846. Chỗ nối: 2 móc đơn `PM-4010A` trên cùng 1 thanh đỡ — ray dốc (y ±140) móc quay về phía trước, ray OP dời vào trong (y ±90) móc quay về phía sau; đáy thùng 420 nằm trên cả 2 cặp ray khi qua chỗ nối, chênh mặt con lăn < 1 mm.
 
 ![Chỗ nối đoạn phẳng – đoạn dốc](docs/images/FR-2200-1L_op_junction.png)
 
-- Tầng hồi (dưới): mặt con lăn cao 560 phía trước, 446 phía sau (dốc 3° ngược lại), thanh chặn phía sau cao 548.
-- Thanh dẫn hướng Ø28 hai bên làn chạy **dốc song song mặt con lăn** (đoạn OP nằm phẳng theo con lăn): tâm ống cao hơn mặt con lăn 57–63 mm (tầng tiến) / 56–64 mm (tầng hồi) dọc cả làn, lệch quanh 60 mm vì mỗi cột giữa có 70 mm phẳng giữa 2 chốt bản lề. Mỗi nhịp 1 ống giữa 2 tay bản lề `H-6`: `HJ-7` ở cột đầu/cuối, `HJ-12` ở cột giữa. Khe thùng – ống 12 mm mỗi bên. Thanh chặn đặt ngay trên cổ khớp bản lề cùng cột (cách 3 mm), tâm cao hơn mặt con lăn ~100 mm.
-- Nhịp Placon: ray tầng hồi dài 2138 có 4 gối đỡ, ray dốc tầng tiến 3 gối, nhịp lớn nhất 745 mm (theo phương dốc); đoạn OP 2 gối, nhịp 680 mm.
-- Vật tư: ống LP-1100 (8 × 1035.7 cột; 4 × 673.5 + 2 × 610 + 4 × 402 giằng đáy; 8 × 606.4 + 2 × 542.8 + 2 × 542.0 dẫn hướng; 11 × 402 thanh đỡ / thanh chặn), 22 bộ `HJ-1`, 4 bộ `HJ-2`, 4 bộ `HJ-3`, 8 bộ `HJ-7`, 8 bộ `HJ-12`; Placon `PL-401F_WM`: 2 × 1457 (đoạn dốc), 2 × 648 (đoạn OP), 2 × 2138 (tầng hồi); đầu đỡ `PM-4010A` × 12, `PM-4010E` × 6; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
+- Tầng hồi (dưới): mặt con lăn cao 360 phía trước, 284 phía sau (dốc 2° ngược lại), thanh chặn phía sau cao 384.
+- Thanh dẫn hướng Ø28 hai bên làn chạy **dốc song song mặt con lăn** (đoạn OP nằm phẳng theo con lăn): tâm ống cao hơn mặt con lăn 58–62 mm dọc cả làn (cả 2 tầng), lệch quanh 60 mm vì mỗi cột giữa có 70 mm phẳng giữa 2 chốt bản lề. Mỗi nhịp 1 ống giữa 2 tay bản lề `H-6`: `HJ-7` ở cột đầu/cuối, `HJ-12` ở cột giữa. Khe thùng – ống 12 mm mỗi bên. Thanh chặn đặt ngay trên cổ khớp bản lề cùng cột (cách 3 mm), tâm cao hơn mặt con lăn ~100 mm.
+- Nhịp Placon: ray tầng hồi dài 2136 có 4 gối đỡ, ray dốc tầng tiến 3 gối, nhịp lớn nhất 744 mm (theo phương dốc); đoạn OP 2 gối, nhịp 680 mm.
+- Vật tư: ống LP-1100 (8 × 810.6 cột; 4 × 673.5 + 2 × 610 + 4 × 402 giằng đáy; 8 × 605.9 + 2 × 542.4 + 2 × 542.0 dẫn hướng; 11 × 402 thanh đỡ / thanh chặn), 22 bộ `HJ-1`, 4 bộ `HJ-2`, 4 bộ `HJ-3`, 8 bộ `HJ-7`, 8 bộ `HJ-12`; Placon `PL-401F_WM`: 2 × 1456 (đoạn dốc), 2 × 648 (đoạn OP), 2 × 2136 (tầng hồi); đầu đỡ `PM-4010A` × 12, `PM-4010E` × 6; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
 - Đầu thấp dùng `PM-4010A` như các đầu khác: đã có ống Ø28 chặn thùng nên bỏ `PM-4010B` (gờ chặn chỉ nhô 4.5 mm trên mặt con lăn).
 - Ốc đầu đỡ PM (**chỉ có trong BOM, chưa dựng 3D**): mỗi `PM-4010A` / `PM-4010E` 1 bulông M6×40 (`WB-0640`) + `NU-0600` kẹp ống qua lỗ Ø6.5 hai chân, 1 bulông M6×12 (`WB-0612`) + `NU-0600` bắt máng từ dưới lên qua đáy máng đỡ và gân đáy Placon (khoan Ø6.5; `PM-4010E` khoan thêm mặt đỡ), đai ốc nằm trên gân, dưới con lăn — tổng 18 + 18 bulông, 36 đai ốc (`pm_fasteners` trong BOM). Mã `WB-0640` / `WB-0612` giả định. Vị trí lỗ trên PM chưa có bản vẽ: trong model, lỗ kẹp nằm ngang tâm ống (bulông sẽ xuyên ống) và chân sau sát đầu máng Placon, nên cần đối chiếu hàng thật trước khi đặt hàng.
 - Bulông xuyên chống trượt: dùng lỗ có sẵn trên tay khớp `HJ-1` / `HJ-2` / `HJ-3` (bản vẽ HJ-1/HJ-4: lỗ nhỏ cùng mặt bulông kẹp; lấy theo HJ-2: Ø4.2 cách tâm 50 mm). Sau khi lắp, khoan ống Ø4.2 qua lỗ khớp (cách đầu ống 15 mm) rồi bắt bulông M4×40 (`TS-0440`) + đai ốc `NU-0400` (mã giả định), đầu bulông quay vào trong giá — tổng 42 bulông, 42 lỗ trên ống. Cổ ôm cột không có lỗ, giữ bằng bulông kẹp M6. Khớp bản lề `HJ-7` / `HJ-12` của ống dẫn hướng không có bulông xuyên (chỉ bulông kẹp M6).
@@ -164,7 +164,7 @@ Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy 
 - Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng, `max_span`, `guide_above_rt`.
 
 ```bash
-RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=3 freecadcmd scripts/build_flow_rack.py
+RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=2 freecadcmd scripts/build_flow_rack.py
 ```
 
 ## 10. Cấu trúc thư mục

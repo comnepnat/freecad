@@ -80,9 +80,9 @@ class FlowRackSpec:
     crates_per_lane: int = 3
     lane_clear: float = 12.0  # gap crate <-> guide pipe on each side
     rail_offset: float = 140.0  # Placon centre from the lane centre
-    slope_deg: float = 3.0
-    feed_front_rt: float = 900.0  # top level: roller top at the front (low) end
-    return_front_rt: float = 560.0  # bottom level: roller top at the front (high) end
+    slope_deg: float = 2.0
+    feed_front_rt: float = 700.0  # top level: roller top at the front (low) end
+    return_front_rt: float = 360.0  # bottom level: roller top at the front (high) end
     stop_above_rt: float = 60.0  # min. stopper pipe centre above the roller top (also kept above the guide collar)
     guide_above_rt: float = 60.0  # side guide pipe centre above the roller top, along the whole lane
     max_span: float = 750.0  # longest Placon span between supports (post lines along X)
