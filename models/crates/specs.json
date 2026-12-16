@@ -1,0 +1,489 @@
+{
+ "source": "lamsachmoitruong.net/thung-nhua-dac-h150/ (bảng Thùng nhựa đặc cùng loại); A2-A8 xem từng mã",
+ "crates": [
+  {
+   "code": "D330",
+   "name": "Thùng nhựa đặc D330",
+   "size_mm": [
+    330,
+    330,
+    100
+   ],
+   "style": "ribbed",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.66,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H190",
+   "name": "Thùng nhựa đặc H190",
+   "size_mm": [
+    610,
+    420,
+    190
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 2.02,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H110",
+   "name": "Thùng nhựa đặc H110",
+   "size_mm": [
+    530,
+    430,
+    110
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.38,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H150",
+   "name": "Thùng nhựa đặc H150",
+   "size_mm": [
+    610,
+    420,
+    150
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.77,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H250",
+   "name": "Thùng nhựa đặc H250",
+   "size_mm": [
+    610,
+    420,
+    250
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 2.41,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H310",
+   "name": "Thùng nhựa đặc H310",
+   "size_mm": [
+    610,
+    420,
+    310
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 2.9,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H100",
+   "name": "Thùng nhựa đặc H100",
+   "size_mm": [
+    610,
+    420,
+    100
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.46,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": "trang chi tiết ghi nhầm cao 190; lấy 100 theo bảng"
+  },
+  {
+   "code": "H390",
+   "name": "Thùng nhựa đặc H390",
+   "size_mm": [
+    610,
+    420,
+    390
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 3.44,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H202",
+   "name": "Thùng nhựa đặc H202",
+   "size_mm": [
+    600,
+    385,
+    202
+   ],
+   "style": "tub",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.71,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": "hàng thật có quai sắt; model không có quai"
+  },
+  {
+   "code": "H160",
+   "name": "Thùng nhựa đặc H160",
+   "size_mm": [
+    370,
+    305,
+    160
+   ],
+   "style": "tub",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.76,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H80",
+   "name": "Thùng nhựa đặc H80",
+   "size_mm": [
+    235,
+    155,
+    80
+   ],
+   "style": "tub",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.23,
+   "wheels": 0,
+   "aliases": [
+    "A4"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H136",
+   "name": "Thùng nhựa đặc H136",
+   "size_mm": [
+    360,
+    280,
+    136
+   ],
+   "style": "tub",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.64,
+   "wheels": 0,
+   "aliases": [
+    "A7"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H200",
+   "name": "Thùng nhựa đặc H200",
+   "size_mm": [
+    630,
+    420,
+    200
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 2.14,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H120",
+   "name": "Thùng nhựa đặc H120",
+   "size_mm": [
+    455,
+    270,
+    120
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 0.94,
+   "wheels": 0,
+   "aliases": [
+    "B2"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H182",
+   "name": "Thùng nhựa đặc H182",
+   "size_mm": [
+    460,
+    330,
+    182
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.37,
+   "wheels": 0,
+   "aliases": [
+    "B3"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H170",
+   "name": "Thùng nhựa đặc H170",
+   "size_mm": [
+    510,
+    340,
+    170
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.44,
+   "wheels": 0,
+   "aliases": [
+    "B4"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H252",
+   "name": "Thùng nhựa đặc H252",
+   "size_mm": [
+    438,
+    293,
+    252
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.54,
+   "wheels": 0,
+   "aliases": [
+    "B6"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H125",
+   "name": "Thùng nhựa đặc H125",
+   "size_mm": [
+    370,
+    280,
+    125
+   ],
+   "style": "tub",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.62,
+   "wheels": 0,
+   "aliases": [
+    "B7"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H220",
+   "name": "Thùng nhựa đặc H220",
+   "size_mm": [
+    520,
+    424,
+    220
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.98,
+   "wheels": 0,
+   "aliases": [
+    "B8"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": "ảnh ghi 515 x 430 x 225; lấy theo bảng"
+  },
+  {
+   "code": "H115",
+   "name": "Thùng nhựa đặc H115",
+   "size_mm": [
+    495,
+    395,
+    115
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.26,
+   "wheels": 0,
+   "aliases": [
+    "B9"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H235",
+   "name": "Thùng nhựa đặc H235",
+   "size_mm": [
+    495,
+    395,
+    235
+   ],
+   "style": "tub",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.64,
+   "wheels": 0,
+   "aliases": [
+    "B10"
+   ],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "D350",
+   "name": "Thùng nhựa đặc D350",
+   "size_mm": [
+    350,
+    250,
+    100
+   ],
+   "style": "ribbed",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.57,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "D480",
+   "name": "Thùng nhựa đặc D480",
+   "size_mm": [
+    480,
+    380,
+    200
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.64,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H42",
+   "name": "Thùng nhựa đặc H42",
+   "size_mm": [
+    300,
+    208,
+    42
+   ],
+   "style": "tray",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.24,
+   "wheels": 0,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": ""
+  },
+  {
+   "code": "H430",
+   "name": "Thùng nhựa đặc 5 bánh xe H430",
+   "size_mm": [
+    780,
+    530,
+    430
+   ],
+   "style": "ribbed",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 4.16,
+   "wheels": 5,
+   "aliases": [],
+   "source": "lamsachmoitruong.net",
+   "note": "cao 430 tính cả bánh xe (giả định bánh Ø75, cao 100); ảnh có nắp, model không có nắp"
+  },
+  {
+   "code": "A2",
+   "name": "Thùng nhựa A2 (Nhựa Bình Thuận)",
+   "size_mm": [
+    600,
+    385,
+    220
+   ],
+   "style": "tub",
+   "wall_mm": 3.0,
+   "body_mass_kg_hdpe": 1.8,
+   "wheels": 0,
+   "aliases": [],
+   "source": "nhuabinhthuan.com.vn",
+   "note": "hàng thật có quai sắt; model không có quai. Bình Thuận Plastics bán A2 cỡ 610 x 380 x 206"
+  },
+  {
+   "code": "A3",
+   "name": "Thùng nhựa đặc A3 (Nhựa Phú An)",
+   "size_mm": [
+    370,
+    305,
+    150
+   ],
+   "style": "tub",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.73,
+   "wheels": 0,
+   "aliases": [],
+   "source": "phuanplastic.com.vn",
+   "note": "trong 325 x 270 x 140, 830 g (PP). Nhựa Bình Thuận bán A3 cỡ 378 x 305 x 153"
+  },
+  {
+   "code": "A6",
+   "name": "Thùng nhựa A6 / khay linh kiện A6 (Nhựa Bình Thuận)",
+   "size_mm": [
+    240,
+    155,
+    125
+   ],
+   "style": "bin",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.28,
+   "wheels": 0,
+   "aliases": [],
+   "source": "nhuabinhthuan.com.vn",
+   "note": "cùng cỡ với Khay đựng ốc vít H125 của lamsachmoitruong.net"
+  },
+  {
+   "code": "A8",
+   "name": "Thùng nhựa A8 / khay linh kiện A8 (Nhựa Bình Thuận)",
+   "size_mm": [
+    354,
+    210,
+    143
+   ],
+   "style": "bin",
+   "wall_mm": 2.5,
+   "body_mass_kg_hdpe": 0.49,
+   "wheels": 0,
+   "aliases": [],
+   "source": "nhuabinhthuan.com.vn",
+   "note": "cùng cỡ với Khay đựng ốc vít H143 của lamsachmoitruong.net"
+  }
+ ]
+}
