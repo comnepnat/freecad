@@ -59,8 +59,8 @@ class FlowRackSpec:
     lane_clear: float = 12.0  # gap crate <-> guide pipe on each side
     rail_offset: float = 140.0  # Placon centre from the lane centre
     slope_deg: float = 3.0
-    feed_front_rt: float = 900.0  # top level: roller top at the front (low) end
-    return_front_rt: float = 560.0  # bottom level: roller top at the front (high) end
+    feed_front_rt: float = 700.0  # top level: roller top at the front (low) end
+    return_front_rt: float = 360.0  # bottom level: roller top at the front (high) end
     stop_above_rt: float = 60.0  # stopper pipe centre above the roller top at the low end
     bottom_beam_z: float = 150.0
     pipe_wall: float = 1.0  # LP-1100

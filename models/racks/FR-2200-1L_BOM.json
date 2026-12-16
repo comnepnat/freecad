@@ -3,27 +3,27 @@
  "overall_mm": {
   "length": 2200,
   "width": 505,
-  "height": 1068
+  "height": 868
  },
  "levels": {
   "feed (tầng trên, tiến)": {
-   "roller_top_front": 900.0,
-   "roller_top_rear": 977.9,
-   "guide_z": 1014,
-   "stopper_z": 960.0
+   "roller_top_front": 700.0,
+   "roller_top_rear": 777.9,
+   "guide_z": 814,
+   "stopper_z": 760.0
   },
   "return (tầng dưới, hồi)": {
-   "roller_top_front": 560.0,
-   "roller_top_rear": 446.4,
-   "guide_z": 578,
-   "stopper_z": 506.4
+   "roller_top_front": 360.0,
+   "roller_top_rear": 246.4,
+   "guide_z": 378,
+   "stopper_z": 306.4
   }
  },
  "op_station": {
   "note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua chỗ nối (2 móc PM-4010A trên 1 thanh đỡ, ray OP ±90 / ray dốc ±140) xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
   "flat_from_x": 1487.0,
-  "roller_top": 977.9,
-  "rear_stopper_z": 1050.0
+  "roller_top": 777.9,
+  "rear_stopper_z": 850.0
  },
  "slope_deg": 3.0,
  "lanes": 1,
@@ -38,7 +38,7 @@
  "cut_list": [
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 1014.5,
+   "length_mm": 814.5,
    "qty": 8,
    "use": [
     "cột"
