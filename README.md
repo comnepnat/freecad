@@ -115,7 +115,22 @@ ACC_CODES=MT-5109,M10 freecadcmd scripts/build_accessories.py
 ACC_CODES=PJ-104C,PJ-105 freecadcmd scripts/build_accessories.py
 ```
 
-## 8. Cấu trúc thư mục
+## 8. Thùng nhựa đặc — 29 mã
+
+![Thùng nhựa đặc](docs/images/crates.png)
+
+Thùng nhựa đặc (sóng bít) và khay linh kiện, tách riêng khỏi catalogue Logiform (`models/crates/`, mỗi mã `FCStd` + `STEP`, thông số trong `specs.json`):
+
+- 25 mã theo bảng trên [lamsachmoitruong.net](https://lamsachmoitruong.net/thung-nhua-dac-h150/): `D330`, `D350`, `D480`, `H42`, `H80`, `H100`, `H110`, `H115`, `H120`, `H125`, `H136`, `H150`, `H160`, `H170`, `H182`, `H190`, `H200`, `H202`, `H220`, `H235`, `H250`, `H252`, `H310`, `H390`, `H430` (có 5 bánh xe giản lược).
+- Mã tương đương bên Nhựa Bình Thuận: `H182` = B3, `H120` = B2, `H170` = B4, `H252` = B6, `H125` = B7, `H220` = B8, `H115` = B9, `H235` = B10, `H136` = A7, `H80` = A4.
+- Dòng A: `A2` 600×385×220 và `A6`, `A8` theo [nhuabinhthuan.com.vn](https://www.nhuabinhthuan.com.vn/vn/san-pham/nhua-cong-nghiep/thung-nhua/thung-a/a6/); `A3` 370×305×150 theo [phuanplastic.com.vn](https://www.phuanplastic.com.vn/m/san-pham/128/thung-nhua-dac-a3.html). `A6`, `A8` là khay linh kiện, mặt trước khoét thấp.
+- 4 kiểu dựng: `ribbed` (thùng có gân, lỗ tay cầm), `tub` (thùng côn thành trơn), `tray` (khay thấp), `bin` (khay linh kiện). Kích thước bao đúng bảng; thành dày `2.5–3 mm`, gân, lỗ tay cầm là giả định. Không có quai thép (`H202`, `A2`) và nắp (`H430`). Khối lượng tính với HDPE `0.95 g/cm³`.
+
+```bash
+CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
+```
+
+## 9. Cấu trúc thư mục
 
 ```text
 ├── lib/
@@ -124,6 +139,7 @@ ACC_CODES=PJ-104C,PJ-105 freecadcmd scripts/build_accessories.py
 │   ├── metal_joints.py    # Khớp kim loại H-xx và bộ HJ-xx (+ bộ VMC-HJ của Vimetco)
 │   ├── accessories.py     # Phụ kiện MT-5xxx, chân tăng chỉnh, phụ kiện Vimetco
 │   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
+│   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -135,7 +151,8 @@ ACC_CODES=PJ-104C,PJ-105 freecadcmd scripts/build_accessories.py
 │   ├── build_placon.py    # Dựng, kiểm tra và xuất 19 mã Placon thép
 │   ├── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
 │   ├── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
-│   └── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh / khớp nhựa
+│   ├── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh / khớp nhựa
+│   └── build_crates.py         # Dựng, kiểm tra và xuất thùng nhựa
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
@@ -144,6 +161,7 @@ ACC_CODES=PJ-104C,PJ-105 freecadcmd scripts/build_accessories.py
 ├── models/joints/sets/    # 30 bộ HJ-xx + 3 bộ VMC-HJ kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
 ├── models/joints/plastic/ # 25 khớp nhựa (FCStd + STEP) + specs.json
 ├── models/accessories/    # accessories/ (39), adjusters/ (10), vimetco/ (5) + specs.json
+├── models/crates/         # 29 thùng nhựa (FCStd + STEP) + specs.json
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
     ├── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
@@ -153,10 +171,11 @@ ACC_CODES=PJ-104C,PJ-105 freecadcmd scripts/build_accessories.py
     ├── accessories.png    # Ảnh tổng hợp phụ kiện
     ├── adjusters.png      # Ảnh tổng hợp chân tăng chỉnh / nắp / bích ren
     ├── vimetco_extras.png # Ảnh tổng hợp phụ kiện bổ sung từ Vimetco
-    └── plastic_joints.png # Ảnh tổng hợp khớp nhựa
+    ├── plastic_joints.png # Ảnh tổng hợp khớp nhựa
+    └── crates.png         # Ảnh tổng hợp thùng nhựa
 ```
 
-## 9. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 10. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 
