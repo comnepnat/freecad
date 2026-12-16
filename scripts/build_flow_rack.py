@@ -131,9 +131,9 @@ def main():
         "cut_list": rows,
         "parts": dict(sorted(b.counts.items())),
         "through_bolts": {
-            "note": "Khoan Ø6.5 xuyên khớp + ống sau khi lắp, bắt M6x40 + đai ốc: 1 lỗ ở cổ ôm cột, "
-                    "1 lỗ ở mỗi tay khớp (cách đầu ống 15 mm)",
-            "bolts_M6x40": b.counts.get("WB-0640", 0),
+            "note": "Bulông M4 xuyên qua lỗ có sẵn trên tay khớp (Ø4.2, cách tâm 50 mm, cùng mặt bulông kẹp); "
+                    "khoan ống Ø4.2 qua lỗ khớp sau khi lắp, cách đầu ống 15 mm",
+            "bolts_M4x40": b.counts.get("TS-0440", 0),
             "holes_in_pipes": sum(c.get("holes", 0) for c in comps),
         },
     }

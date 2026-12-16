@@ -3,7 +3,7 @@
  "overall_mm": {
   "length": 2200,
   "width": 505,
-  "height": 1058
+  "height": 1050
  },
  "levels": {
   "feed (tầng trên, tiến)": {
@@ -42,7 +42,7 @@
   },
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 1004.5,
+   "length_mm": 996.5,
    "qty": 6,
    "use": [
     "cột"
@@ -78,18 +78,19 @@
   "CN-3010MS": 6,
   "HJ-1": 28,
   "HJ-4": 6,
-  "NU-0600": 114,
+  "NU-0400": 40,
+  "NU-0600": 40,
   "PJ-110C": 6,
   "PL-401F_WM": 4,
   "PM-4010A": 4,
   "PM-4010B": 4,
   "PM-4010E": 4,
-  "WB-0625": 40,
-  "WB-0640": 74
+  "TS-0440": 40,
+  "WB-0625": 40
  },
  "through_bolts": {
-  "note": "Khoan Ø6.5 xuyên khớp + ống sau khi lắp, bắt M6x40 + đai ốc: 1 lỗ ở cổ ôm cột, 1 lỗ ở mỗi tay khớp (cách đầu ống 15 mm)",
-  "bolts_M6x40": 74,
-  "holes_in_pipes": 74
+  "note": "Bulông M4 xuyên qua lỗ có sẵn trên tay khớp (Ø4.2, cách tâm 50 mm, cùng mặt bulông kẹp); khoan ống Ø4.2 qua lỗ khớp sau khi lắp, cách đầu ống 15 mm",
+  "bolts_M4x40": 40,
+  "holes_in_pipes": 40
  }
 }
