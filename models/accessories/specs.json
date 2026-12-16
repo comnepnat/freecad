@@ -1,0 +1,830 @@
+{
+ "parts": [
+  {
+   "code": "MT-5100",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 934.5,
+   "catalogue_g": 908,
+   "bbox": [
+    280.0,
+    50.0,
+    105.0
+   ],
+   "note": "Forklift hook (U bar under frame)",
+   "assumed": "không có bản vẽ: thanh 50x5, chữ U 210 x 100, tai 40",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5109",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 84.5,
+   "catalogue_g": 95.5,
+   "bbox": [
+    35.0,
+    82.0,
+    32.6
+   ],
+   "note": "Caster strap 82 x 35 for 2 pipes",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5109W",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 94.1,
+   "catalogue_g": 121,
+   "bbox": [
+    30.0,
+    126.0,
+    32.6
+   ],
+   "note": "Caster strap-W 126 x 30",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5110",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 68.0,
+   "catalogue_g": 66,
+   "bbox": [
+    25.0,
+    32.6,
+    62.6
+   ],
+   "note": "Pipe clamp-A: ring + tab",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5111",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 19.8,
+   "catalogue_g": 20,
+   "bbox": [
+    16.0,
+    53.6,
+    31.2
+   ],
+   "note": "Pipe clamp-B: one-foot clip (foot 24, width 16)",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5112",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 31.1,
+   "catalogue_g": 26,
+   "bbox": [
+    22.0,
+    68.0,
+    31.2
+   ],
+   "note": "Pipe clamp-C: omega clamp (foot 20, width 22)",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5113",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 64.3,
+   "catalogue_g": 62,
+   "bbox": [
+    25.0,
+    103.0,
+    21.6
+   ],
+   "note": "Board fixing-A: saddle + wings 40 / 30, h 21.6",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5114",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 13.2,
+   "catalogue_g": 14,
+   "bbox": [
+    20.0,
+    30.4,
+    26.2
+   ],
+   "note": "Board fixing-B: C clip with screw hole",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5116",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 77.0,
+   "catalogue_g": 110,
+   "bbox": [
+    88.3,
+    88.3,
+    26.5
+   ],
+   "note": "Board bracket-A: 90° corner, plate 24 below pipes",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5117",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 68.4,
+   "catalogue_g": 72,
+   "bbox": [
+    17.0,
+    152.6,
+    26.5
+   ],
+   "note": "Board bracket-B: straight, saddle 17, plate 24 below",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao; khoảng cách 2 ống 120",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5118",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 192.8,
+   "catalogue_g": 176,
+   "bbox": [
+    84.0,
+    84.0,
+    67.0
+   ],
+   "note": "Corner guard 84 x 84 x 67",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5119",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 234.4,
+   "catalogue_g": 226,
+   "bbox": [
+    80.0,
+    80.0,
+    86.0
+   ],
+   "note": "Overlap cap Ø80 / Ø32 x 86",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5119W",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 306.9,
+   "catalogue_g": 330,
+   "bbox": [
+    101.0,
+    100.0,
+    38.0
+   ],
+   "note": "Square cap 101 x 100 x 38 (for welding)",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5120",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 7.1,
+   "catalogue_g": 8,
+   "bbox": [
+    39.0,
+    3.0,
+    49.5
+   ],
+   "note": "Pipe hanger, wire Ø3, ring Ø30, h 47",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5121",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 159.7,
+   "catalogue_g": 178,
+   "bbox": [
+    93.5,
+    64.5,
+    50.0
+   ],
+   "note": "Stanchion mount 93.5 x 64.5, socket Ø32 x 50",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5123",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 73.4,
+   "catalogue_g": 74,
+   "bbox": [
+    100.0,
+    26.0,
+    26.0
+   ],
+   "note": "Pipe connector (inside pipe), Ø26 x 100",
+   "assumed": "Ø26 x 1.2 giả định (vừa trong ống LP-1100)",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5123C",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 38.9,
+   "catalogue_g": 36.4,
+   "bbox": [
+    100.0,
+    23.9,
+    23.9
+   ],
+   "note": "Pipe connector C-type, Ø23.9 x 100, split",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5123S",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 46.9,
+   "catalogue_g": 45.1,
+   "bbox": [
+    100.0,
+    25.2,
+    25.2
+   ],
+   "note": "Pipe connector for stainless pipe, split",
+   "assumed": "Ø25.2 x 0.8 giả định",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5125",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 35.6,
+   "catalogue_g": 48,
+   "bbox": [
+    38.0,
+    36.3,
+    58.3
+   ],
+   "note": "Band hanger: saddle + wire loop 34 x 45",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5126",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 36.8,
+   "catalogue_g": 48,
+   "bbox": [
+    26.0,
+    34.0,
+    56.0
+   ],
+   "note": "Lock mount (toggle latch), simplified",
+   "assumed": "chỉ dựng đế + tấm, không có cơ cấu khóa",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5127",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 61.4,
+   "catalogue_g": 70,
+   "bbox": [
+    55.9,
+    32.0,
+    38.0
+   ],
+   "note": "Hanger U-type: sleeve Ø32 x 38 + hook 28",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5130A",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 22.9,
+   "catalogue_g": 22,
+   "bbox": [
+    50.0,
+    34.0,
+    5.6
+   ],
+   "note": "Handle fixing-A 50 x 34 x 4",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5130B",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 20.2,
+   "catalogue_g": 22,
+   "bbox": [
+    51.0,
+    30.4,
+    15.2
+   ],
+   "note": "Handle fixing-B: saddle 51 long with strap slots",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5138R",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 915.5,
+   "catalogue_g": 988,
+   "bbox": [
+    257.0,
+    120.0,
+    95.0
+   ],
+   "note": "Corner plate-R 257 x 120, flanges 30, post 65",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5138L",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 915.5,
+   "catalogue_g": 988,
+   "bbox": [
+    257.0,
+    120.0,
+    95.0
+   ],
+   "note": "Corner plate-L (mirror of R)",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": [
+    "MT-5318L"
+   ]
+  },
+  {
+   "code": "MT-5139R",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 1201.4,
+   "catalogue_g": 1268,
+   "bbox": [
+    160.0,
+    160.0,
+    128.0
+   ],
+   "note": "Caster corner plate-R 160 x 160, post 128",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5139L",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 1201.4,
+   "catalogue_g": 1268,
+   "bbox": [
+    160.0,
+    160.0,
+    128.0
+   ],
+   "note": "Caster corner plate-L (mirror of R)",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5151",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 813.3,
+   "catalogue_g": 1268,
+   "bbox": [
+    190.0,
+    96.0,
+    125.0
+   ],
+   "note": "Slide modulator 190 / 110 / 125, simplified",
+   "assumed": "dựng rất đơn giản; khối lượng catalogue có thể ghi nhầm",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5211",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 2200.5,
+   "catalogue_g": 2250,
+   "bbox": [
+    3000.0,
+    30.0,
+    30.0
+   ],
+   "note": "Zn plating angle 30 x 30 x 1.6, 3 m",
+   "assumed": "",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5301",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 115.4,
+   "catalogue_g": 140,
+   "bbox": [
+    33.4,
+    34.0,
+    72.9
+   ],
+   "note": "Pipe snap rest: socket Ø28 + U cradle 28.8",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5302",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 128.5,
+   "catalogue_g": 169,
+   "bbox": [
+    52.1,
+    34.0,
+    73.4
+   ],
+   "note": "Pipe rest-A: socket + C holder, lip 35.4",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5303",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 106.9,
+   "catalogue_g": 140,
+   "bbox": [
+    33.4,
+    34.0,
+    80.0
+   ],
+   "note": "Pipe rest-B: socket + L holder",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5311",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 93.9,
+   "catalogue_g": 70,
+   "bbox": [
+    74.4,
+    30.0,
+    71.7
+   ],
+   "note": "Caster fixing holder 32.8 x 71.7, foot 44",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5320",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 198.9,
+   "catalogue_g": 264,
+   "bbox": [
+    100.0,
+    38.0,
+    39.4
+   ],
+   "note": "Box stopper-A 100 x 38, clamp 27.4",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao; không kèm bulông",
+   "site_codes": []
+  },
+  {
+   "code": "MT-5321",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 383.8,
+   "catalogue_g": 355,
+   "bbox": [
+    144.0,
+    31.4,
+    108.0
+   ],
+   "note": "Box stopper-B (2 brackets), clamp 27.4",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "MS-4018SV",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 59.3,
+   "catalogue_g": 60,
+   "bbox": [
+    75.0,
+    44.0,
+    21.2
+   ],
+   "note": "40\" middle stopper for Placon 40",
+   "assumed": "không có bản vẽ: nắp 44 x 75 x 21",
+   "site_codes": []
+  },
+  {
+   "code": "MS-7318SV",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 108.6,
+   "catalogue_g": 126,
+   "bbox": [
+    196.0,
+    58.0,
+    33.6
+   ],
+   "note": "73\" middle stopper 196 x 58 x 33.6",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "CG-0150BK",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 216.9,
+   "catalogue_g": 192.21,
+   "bbox": [
+    156.5,
+    156.5,
+    32.4
+   ],
+   "note": "Caster corner guide 156.5, sockets Ø28, M8",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "WG-0230",
+   "group": "accessories",
+   "material": "steel",
+   "mass_g": 68.3,
+   "catalogue_g": null,
+   "bbox": [
+    234.0,
+    74.0,
+    27.0
+   ],
+   "note": "Wire guide 230 x 70",
+   "assumed": "dây Ø4 giả định",
+   "site_codes": []
+  },
+  {
+   "code": "CN-3010MP",
+   "group": "adjusters",
+   "material": "plastic",
+   "mass_g": 9.7,
+   "catalogue_g": 14,
+   "bbox": [
+    33.6,
+    33.6,
+    19.0
+   ],
+   "note": "Plastic cap nut M10, Ø33.6 x 19 (over pipe end)",
+   "assumed": "lõi ren M10 vẽ Ø10.5",
+   "site_codes": []
+  },
+  {
+   "code": "CN-3010MS",
+   "group": "adjusters",
+   "material": "steel",
+   "mass_g": 26.0,
+   "catalogue_g": 24,
+   "bbox": [
+    30.0,
+    30.0,
+    18.5
+   ],
+   "note": "Steel cap nut M10, Ø30 x 18.5",
+   "assumed": "lỗ ren vẽ Ø8.5",
+   "site_codes": []
+  },
+  {
+   "code": "AC-3828RB",
+   "group": "adjusters",
+   "material": "rubber",
+   "mass_g": 6.8,
+   "catalogue_g": 8,
+   "bbox": [
+    38.0,
+    38.0,
+    9.0
+   ],
+   "note": "Adjuster rubber cap Ø38 / Ø28 x 9",
+   "assumed": "",
+   "site_codes": []
+  },
+  {
+   "code": "AC-3829RB",
+   "group": "adjusters",
+   "material": "rubber",
+   "mass_g": 19.9,
+   "catalogue_g": 26,
+   "bbox": [
+    36.0,
+    36.0,
+    42.0
+   ],
+   "note": "Rubber foot cap Ø36 x 42 (over pipe end)",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "AD-3012SS",
+   "group": "adjusters",
+   "material": "steel",
+   "mass_g": 104.7,
+   "catalogue_g": null,
+   "bbox": [
+    32.0,
+    32.0,
+    80.0
+   ],
+   "note": "Leveling foot Ø32, M10 x 70",
+   "assumed": "không có bản vẽ Logiform; lấy theo Vimetco VMC-LFR-32-10-70",
+   "site_codes": []
+  },
+  {
+   "code": "IN-1000AM",
+   "group": "adjusters",
+   "material": "steel+plastic",
+   "mass_g": 14.2,
+   "catalogue_g": 16,
+   "bbox": [
+    27.6,
+    27.6,
+    17.0
+   ],
+   "note": "Insert nut M10 for aluminium pipe (body Ø22.9)",
+   "assumed": "lõi thép + vỏ nhựa gộp 1 khối",
+   "site_codes": []
+  },
+  {
+   "code": "IN-1000LM",
+   "group": "adjusters",
+   "material": "steel+plastic",
+   "mass_g": 14.3,
+   "catalogue_g": 16,
+   "bbox": [
+    27.4,
+    27.4,
+    17.0
+   ],
+   "note": "Easy insert nut M10 for coated pipe LP-1100/1140 (Ø25.5)",
+   "assumed": "lõi thép + vỏ nhựa gộp 1 khối",
+   "site_codes": []
+  },
+  {
+   "code": "IN-1000SM",
+   "group": "adjusters",
+   "material": "steel+plastic",
+   "mass_g": 14.4,
+   "catalogue_g": 16,
+   "bbox": [
+    27.4,
+    27.4,
+    17.0
+   ],
+   "note": "Easy insert nut M10 for stainless pipe",
+   "assumed": "không có bản vẽ: thân Ø26",
+   "site_codes": []
+  },
+  {
+   "code": "M10",
+   "group": "adjusters",
+   "material": "steel",
+   "mass_g": 107.2,
+   "catalogue_g": null,
+   "bbox": [
+    38.0,
+    38.0,
+    63.0
+   ],
+   "note": "Standard metal leveler M10 x 50, base Ø38",
+   "assumed": "không có bản vẽ",
+   "site_codes": []
+  },
+  {
+   "code": "SC-3028SV",
+   "group": "adjusters",
+   "material": "steel",
+   "mass_g": 20.8,
+   "catalogue_g": 22,
+   "bbox": [
+    30.6,
+    30.6,
+    17.2
+   ],
+   "note": "Steel cap over pipe end, Ø30.6 x 17.2",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  },
+  {
+   "code": "VMC-CMB-100C",
+   "group": "vimetco",
+   "material": "steel",
+   "mass_g": 324.5,
+   "catalogue_g": null,
+   "bbox": [
+    65.0,
+    65.0,
+    73.0
+   ],
+   "note": "Corner joint for stem caster: sockets X/Y/Z + M12 boss",
+   "assumed": "chỉ có ảnh nhỏ (mô tả trên trang bị chép nhầm): khối 36, ổ ống dài 30, lỗ ren M12 phía dưới",
+   "site_codes": []
+  },
+  {
+   "code": "VMC-BS-2820-M12",
+   "group": "vimetco",
+   "material": "steel",
+   "mass_g": 35.8,
+   "catalogue_g": null,
+   "bbox": [
+    27.0,
+    27.0,
+    20.0
+   ],
+   "note": "Threaded insert M12 for Ø28 pipe, OD 25.3",
+   "assumed": "thành 1.2, dài 20 giả định",
+   "site_codes": []
+  },
+  {
+   "code": "VMC-EC-D28",
+   "group": "vimetco",
+   "material": "plastic",
+   "mass_g": 6.3,
+   "catalogue_g": null,
+   "bbox": [
+    28.0,
+    28.0,
+    20.5
+   ],
+   "note": "Inner end plug for Ø28 pipe (ribbed)",
+   "assumed": "kích thước giả định",
+   "site_codes": []
+  },
+  {
+   "code": "VMC-EC-D28N",
+   "group": "vimetco",
+   "material": "plastic",
+   "mass_g": 5.6,
+   "catalogue_g": null,
+   "bbox": [
+    31.2,
+    31.2,
+    22.0
+   ],
+   "note": "Outer end cap for Ø28 pipe",
+   "assumed": "kích thước giả định",
+   "site_codes": []
+  },
+  {
+   "code": "VMC-CL-28P",
+   "group": "vimetco",
+   "material": "plastic",
+   "mass_g": 31.3,
+   "catalogue_g": null,
+   "bbox": [
+    34.0,
+    65.0,
+    31.0
+   ],
+   "note": "Table-top clamp for Ø28 pipe, 65 x 34 x 31",
+   "assumed": "tôn/dây và chi tiết nhỏ giả định, chỉ đúng kích thước bao",
+   "site_codes": []
+  }
+ ],
+ "skipped": {
+  "AJ-3143": "ống nhôm định hình",
+  "SC-0200": "nẹp rãnh nhôm định hình",
+  "UG-0125A": "dẫn hướng nhựa cho nhôm định hình",
+  "UG-0125C": "dẫn hướng nhựa cho nhôm định hình",
+  "PC-0200": "gioăng bảo vệ nhôm định hình",
+  "PH-0300": "không tải được ảnh (ảnh trang hiện PC-0300, nẹp cạnh nhựa)",
+  "PJ-1401BK": "chặn ngược nhựa cho Placon",
+  "MT-5143": "lò xo khí (hàng mua ngoài)",
+  "MT-5147": "ray trượt bi (hàng mua ngoài)",
+  "MT-5148": "khóa sàn (hàng mua ngoài)",
+  "FS-0200/ 0250/ 0300/ 0350": "giá gập (hàng mua ngoài)",
+  "MT-5109L": "trang dùng nhầm ảnh MT-5139L, không có thông tin"
+ }
+}
