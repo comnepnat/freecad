@@ -130,19 +130,20 @@ Thùng nhựa đặc (sóng bít) và khay linh kiện, tách riêng khỏi cata
 CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 ```
 
-## 9. Giá con lăn 1 làn FR-2200-1L (tầng trên tiến, tầng dưới hồi)
+## 9. Giá con lăn 1 làn FR-2200-1L (OP phía sau → bơm dầu phía trước, tầng dưới hồi)
 
 ![Giá con lăn FR-2200-1L](docs/images/FR-2200-1L_iso.png)
 ![Hình chiếu cạnh](docs/images/FR-2200-1L_side.png)
 
-Giá FIFO dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng, 3 thùng trên tầng tiến). File lắp `models/racks/FR-2200-1L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-1L_BOM.json`.
+Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy trình: OP đứng phía sau, đặt thùng rỗng lên **đoạn phẳng** tầng trên và bỏ hàng; đầy thì đẩy thùng qua mép xuống **đoạn dốc**, thùng trôi về **vị trí bơm dầu** ở đầu trước; thùng rỗng trả về theo tầng dưới về lại phía OP. File lắp `models/racks/FR-2200-1L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-1L_BOM.json`.
 
-- Kích thước bao: dài 2200 × rộng 505 × cao 1050 mm (đến nắp cột), 6 cột.
-- Tầng tiến (trên): mặt con lăn cao 900 ở đầu lấy hàng, 1014 ở đầu nạp (dốc 3°), miệng thùng cao khoảng 1050–1164; thanh chặn phía trước cao 960.
+- Kích thước bao: dài 2200 × rộng 505 × cao 1068 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743 / 1487 / 2167 mm).
+- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 900 ở vị trí bơm dầu → 978 ở chỗ nối (dốc 3°), thanh chặn phía trước cao 960.
+- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 978 (miệng thùng ~1128), thanh chặn phía sau cao 1050. Chỗ nối dùng đầu đỡ đôi `PM-4010DA` nghiêng 1.5° trên 1 thanh đỡ, chênh mặt con lăn < 1 mm.
 - Tầng hồi (dưới): mặt con lăn cao 560 phía trước, 446 phía sau (dốc 3° ngược lại), thanh chặn phía sau cao 506.
-- Thanh dẫn hướng Ø28 nằm ngang hai bên làn (cao 1032 / 578), khe thùng – ống 12 mm mỗi bên.
-- Vật tư: ống LP-1100 (6 × 996.5, 12 × 1013.5, 8 × 402), 28 bộ `HJ-1`, 6 bộ `HJ-4`, 4 thanh Placon `PL-401F_WM` dài 2138 (2 thanh/tầng), mỗi thanh 1 `PM-4010B` ở đầu thấp, 1 `PM-4010A` ở đầu cao, 1 `PM-4010E` đỡ giữa; 6 chân `AD-3012SS` + `CN-3010MS`, 6 nắp `PJ-110C`.
-- Bulông xuyên chống trượt: dùng lỗ có sẵn trên tay khớp (bản vẽ HJ-1/HJ-4: lỗ nhỏ cùng mặt bulông kẹp; lấy theo HJ-2: Ø4.2 cách tâm 50 mm). Sau khi lắp, khoan ống Ø4.2 qua lỗ khớp (cách đầu ống 15 mm) rồi bắt bulông M4×40 (`TS-0440`) + đai ốc `NU-0400` (mã giả định), đầu bulông quay vào trong giá — tổng 40 bulông, 40 lỗ trên ống. Cổ ôm cột không có lỗ, giữ bằng bulông kẹp M6.
+- Thanh dẫn hướng Ø28 nằm ngang hai bên làn (cao 1014 / 578), khe thùng – ống 12 mm mỗi bên.
+- Vật tư: ống LP-1100 (8 × 1014.5, 12 × 673.5, 6 × 610, 11 × 402), 34 bộ `HJ-1`, 12 bộ `HJ-4`; Placon `PL-401F_WM`: 2 × 1456.8 (đoạn dốc), 2 × 647.8 (đoạn OP), 2 × 2138 (tầng hồi); đầu đỡ `PM-4010B` × 6, `PM-4010A` × 2, `PM-4010E` × 6, `PM-4010DA` × 2; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
+- Bulông xuyên chống trượt: dùng lỗ có sẵn trên tay khớp (bản vẽ HJ-1/HJ-4: lỗ nhỏ cùng mặt bulông kẹp; lấy theo HJ-2: Ø4.2 cách tâm 50 mm). Sau khi lắp, khoan ống Ø4.2 qua lỗ khớp (cách đầu ống 15 mm) rồi bắt bulông M4×40 (`TS-0440`) + đai ốc `NU-0400` (mã giả định), đầu bulông quay vào trong giá — tổng 58 bulông, 58 lỗ trên ống. Cổ ôm cột không có lỗ, giữ bằng bulông kẹp M6.
 
 ![Bulông xuyên khớp](docs/images/FR-2200-1L_joint_pins.png)
 

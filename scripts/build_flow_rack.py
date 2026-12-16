@@ -104,7 +104,7 @@ def main():
         "crates_per_lane_feed": s.crates_per_lane,
         "load_feed_kg": s.lanes * s.crates_per_lane * kg,
         "load_per_track_kg": s.crates_per_lane * kg / 2,
-        "track_support_span_mm": round(s.lp / 2 / math.cos(s.a)),
+        "track_support_span_mm": round(max(b - a for a, b in zip(s.xs[:-1], s.xs[1:])) / math.cos(s.a)),
         "crossbar_span_mm": round(s.lane_pitch),
     }
     rows = []
@@ -124,6 +124,10 @@ def main():
                                         "guide_z": s.guide_z("return"),
                                         "stopper_z": round(s.rt("return", s.lp) + s.stop_above_rt, 1)},
         },
+        "op_station": ({"note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua PM-4010DA "
+                                "xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
+                        "flat_from_x": round(s.x_op, 1), "roller_top": round(s.rt("feed", s.lp), 1),
+                        "rear_stopper_z": round(s.op_stop_z, 1)} if s.op_len > 0 else None),
         "slope_deg": s.slope_deg,
         "lanes": s.lanes,
         "crate": s.crate,
@@ -139,7 +143,7 @@ def main():
     }
     with open(os.path.join(out_dir, f"{s.code}_BOM.json"), "w", encoding="utf-8") as f:
         json.dump(bom, f, ensure_ascii=False, indent=1)
-    print(json.dumps({k: bom[k] for k in ("overall_mm", "levels", "load", "parts", "through_bolts")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: bom[k] for k in ("overall_mm", "levels", "op_station", "load", "parts", "through_bolts")}, ensure_ascii=False, indent=1))
     for r in rows:
         print(f"  {r['item']:14s} L={r['length_mm']:7.1f} x{r['qty']:2d}  {', '.join(r['use'])}")
 

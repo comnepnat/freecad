@@ -44,6 +44,8 @@ PIN_LEN = 40.0  # M4 x 40 socket head screw
 PIN_CODE = "TS-0440"
 NUT_CODE = "NU-0400"
 PIN_ARM_X = 50.0  # from the joint centre = 15 mm from the pipe end
+# crates stop 2 mm from the M4 bolt heads on the stopper joint arms
+STOP_CLEAR = 16.5 + 4.0 + 2.0
 ARMS = {"HJ-1": (0.0,), "HJ-4": (0.0, 180.0)}
 
 
@@ -66,6 +68,8 @@ class FlowRackSpec:
     hook_low: str = "PM-4010B"
     hook_high: str = "PM-4010A"
     saddle: str = "PM-4010E"
+    double: str = "PM-4010DA"  # joins the sloped and the flat track over one pipe
+    op_len: float = 680.0  # flat OP station at the rear of the top level (post spacing); 0 = none
     foot_z: float = 52.0  # pipe bottom above the floor (AD-3012SS + CN-3010MS)
     notes: List[str] = field(default_factory=list)
 
@@ -92,8 +96,31 @@ class FlowRackSpec:
         return [(-n / 2.0 + k) * self.lane_pitch for k in range(n + 1)]
 
     @property
+    def x_op(self) -> float:
+        """Post line where the top level turns flat (OP station behind it)."""
+        return self.lp - self.op_len if self.op_len > 0 else self.lp
+
+    @property
     def xs(self) -> List[float]:
+        if self.op_len > 0:
+            return [0.0, self.x_op / 2.0, self.x_op, self.lp]
         return [0.0, self.lp / 2.0, self.lp]
+
+    def op_geometry(self) -> Dict[str, float]:
+        """Double mount at x_op, tilted by half the slope: the sloped channel touches the
+        outer end of its front cradle, the flat channel the outer end of its rear cradle."""
+        m = MOUNT_SPECS[self.double]
+        top_h = STEEL_SPECS[self.track].top_h
+        x_out = m.gap / 2.0 + m.t + m.cradle_len
+        zf = cradle_floor_z(m)
+        phi = self.a / 2.0
+        r = rot_slope(phi)
+        p = r.multVec(Vector(-x_out, 0, zf))  # relative to the pipe centre
+        z_us = lambda x: self.feed_front_rt + x * math.tan(self.a) - top_h / math.cos(self.a)
+        zc = z_us(self.x_op + p.x) - p.z
+        q = r.multVec(Vector(x_out, 0, zf))
+        flat_us = zc + q.z
+        return {"zc": zc, "phi": phi, "x_out": x_out, "zf": zf, "flat_rt": flat_us + top_h}
 
     @property
     def a(self) -> float:
@@ -102,6 +129,8 @@ class FlowRackSpec:
     def rt(self, level: str, x: float) -> float:
         """Roller top height at X (feed rises to the rear, return falls to the rear)."""
         if level == "feed":
+            if self.op_len > 0 and x > self.x_op:
+                return self.op_geometry()["flat_rt"]
             return self.feed_front_rt + x * math.tan(self.a)
         return self.return_front_rt - x * math.tan(self.a)
 
@@ -115,8 +144,14 @@ class FlowRackSpec:
         return round((lo + hi) / 2.0)
 
     @property
+    def op_stop_z(self) -> float:
+        """Stopper behind the OP station, above the top guide collar."""
+        return max(self.rt("feed", self.lp) + self.stop_above_rt, self.guide_z("feed") + 2 * mj.R_O + 3.0)
+
+    @property
     def post_top(self) -> float:
-        return self.guide_z("feed") + mj.R_O
+        top = self.op_stop_z if self.op_len > 0 else self.guide_z("feed")
+        return top + mj.R_O
 
     def rails_y(self) -> List[float]:
         out = []
@@ -149,6 +184,7 @@ class RackBuilder:
         self.counts: Dict[str, int] = {}
         self._sets: Dict[str, Tuple[List[Dict], List[Part.Shape]]] = {}
         self.drills: List[Part.Shape] = []
+        self._mounts: Dict[str, Part.Shape] = {}
 
     # ------------------------------------------------------------------ helpers
     def add(self, name, label, shape, color, group):
@@ -179,6 +215,8 @@ class RackBuilder:
         # bolt head towards the inside of the rack (it is lower than nut + thread end)
         head = rot.multVec(Vector(0, -1, 0))
         inside = Vector(self.s.lp / 2.0 - post[0], -post[1], 0)
+        if abs(inside.x) < 1.0 and abs(inside.y) < 1.0:
+            inside = Vector(0, 1, 0)
         flip = head.dot(inside) < 0
         key = (code, flip)
         if key not in self._sets:
@@ -224,13 +262,17 @@ class RackBuilder:
         self.add("Pipe", f"LP-1100 Ø28 L={L:.0f} ({tag})", sh, PIPE_COLOR, "pipe")
 
     def beam_x(self, tag, y, z):
-        """Pipes along X on line y at height z: HJ-1 at the ends, HJ-4 at the middle post."""
-        x0, xm, x1 = self.s.xs
-        self.joint("HJ-1", (x0, y), z, 0)
-        self.joint("HJ-4", (xm, y), z, 0)
-        self.joint("HJ-1", (x1, y), z, 180)
-        self.pipe(tag, Vector(x0 + STOP, y, z), Vector(xm - STOP, y, z))
-        self.pipe(tag, Vector(xm + STOP, y, z), Vector(x1 - STOP, y, z))
+        """Pipes along X on line y at height z: HJ-1 at the end posts, HJ-4 at inner posts."""
+        xs = self.s.xs
+        for k, x in enumerate(xs):
+            if k == 0:
+                self.joint("HJ-1", (x, y), z, 0)
+            elif k == len(xs) - 1:
+                self.joint("HJ-1", (x, y), z, 180)
+            else:
+                self.joint("HJ-4", (x, y), z, 0)
+        for x0, x1 in zip(xs[:-1], xs[1:]):
+            self.pipe(tag, Vector(x0 + STOP, y, z), Vector(x1 - STOP, y, z))
 
     def beam_y(self, tag, x, z):
         """Pipes along Y at post line x: HJ-1 at the side posts, HJ-4 at inner posts."""
@@ -246,54 +288,110 @@ class RackBuilder:
             self.pipe(tag, Vector(x, y0 + STOP, z), Vector(x, y1 - STOP, z))
 
     # ------------------------------------------------------------------ levels
+    def mount(self, code: str, c: Vector, rot: Rotation):
+        if code not in self._mounts:
+            self._mounts[code] = make_mount(MOUNT_SPECS[code])
+        self.add(code.replace("-", "_"), code, mj.tf(self._mounts[code], Placement(c, rot)), MOUNT_COLOR, "mount")
+        self.count(code)
+
+    def track(self, p0: Vector, p1: Vector, ang: float, name: str):
+        """Placon channel underside from p0 to p1 (0.1 mm clear of the mounts at both ends)."""
+        spec_t = STEEL_SPECS[self.s.track]
+        rot = rot_slope(ang)
+        d = rot.multVec(Vector(1, 0, 0))
+        length = round((p1 - p0).Length - 0.2, 1)
+        p0 = p0 + d * 0.1
+        for c in build_placon(spec_t, length):
+            self.add(f"{self.s.track}_{c['name']}".replace("-", "_"),
+                     c["label"].replace(spec_t.code, f"{spec_t.code} L={length:g}"),
+                     mj.tf(c["shape"], Placement(p0, rot)), c["color"], "track")
+        self.cut_list.append((f"Placon {self.s.track} {name}", length))
+        self.count(self.s.track)
+
     def level(self, level: str):
         s = self.s
         a = s.a * s.sgn(level)
         rot = rot_slope(a)
+        rot_rear = rot.multiply(RZ180)
         spec_t = STEEL_SPECS[s.track]
-        low_front = level == "feed"
-        hooks = {"front": s.hook_low if low_front else s.hook_high,
-                 "rear": s.hook_high if low_front else s.hook_low}
-        h_hook = cradle_floor_z(MOUNT_SPECS[hooks["front"]]) + spec_t.top_h
-        h_sad = cradle_floor_z(MOUNT_SPECS[s.saddle]) + spec_t.top_h
-        x0, xm, x1 = s.xs
-        zc = {"front": s.rt(level, x0) - h_hook / math.cos(a),
-              "mid": s.rt(level, xm) - h_sad / math.cos(a),
-              "rear": s.rt(level, x1) - h_hook / math.cos(a)}
-        name = "tiến" if level == "feed" else "hồi"
-        self.beam_y(f"thanh đỡ Placon tầng {name} trước", x0, zc["front"])
-        self.beam_y(f"thanh đỡ Placon tầng {name} giữa", xm, zc["mid"])
-        self.beam_y(f"thanh đỡ Placon tầng {name} sau", x1, zc["rear"])
-        # stopper at the low end, horizontal guides on every post line
-        low_x = x0 if low_front else x1
-        self.beam_y(f"thanh chặn tầng {name}", low_x, s.rt(level, low_x) + s.stop_above_rt)
+        feed = level == "feed"
+        op = feed and s.op_len > 0
+        f_code = s.hook_low if feed else s.hook_high
+        r_code = (s.hook_low if op else s.hook_high) if feed else s.hook_low
+        mf, mr, ms = MOUNT_SPECS[f_code], MOUNT_SPECS[r_code], MOUNT_SPECS[s.saddle]
+        h_hook = cradle_floor_z(mf) + spec_t.top_h
+        h_sad = cradle_floor_z(ms) + spec_t.top_h
+        xs = s.xs
+        x0, x1 = xs[0], xs[-1]
+        name = "tiến" if feed else "hồi"
+        zc = {x0: s.rt(level, x0) - h_hook / math.cos(a)}
+        inner = xs[1:-1]
+        if op:
+            g = s.op_geometry()
+            inner = [x for x in inner if x < s.x_op]
+            zc[s.x_op] = g["zc"]
+            zc[x1] = g["flat_rt"] - h_hook  # flat: rear hook level
+        else:
+            zc[x1] = s.rt(level, x1) - h_hook / math.cos(a)
+        for x in inner:
+            zc[x] = s.rt(level, x) - h_sad / math.cos(a)
+        for x in xs:
+            pos = "trước" if x == x0 else ("sau" if x == x1 else ("nối OP" if op and x == s.x_op else "giữa"))
+            self.beam_y(f"thanh đỡ Placon tầng {name} {pos}", x, zc[x])
+        # stoppers, horizontal guides on every post line
+        if feed:
+            self.beam_y("thanh chặn tầng tiến (vị trí bơm dầu)", x0, s.rt(level, x0) + s.stop_above_rt)
+            if op:
+                self.beam_y("thanh chặn sau vị trí OP", x1, s.op_stop_z)
+        else:
+            self.beam_y("thanh chặn tầng hồi", x1, s.rt(level, x1) + s.stop_above_rt)
         gz = s.guide_z(level)
         for y in s.ys:
             self.beam_x(f"thanh dẫn hướng tầng {name}", y, gz)
         # Placon tracks + mounts
-        mf, mr, ms = (MOUNT_SPECS[hooks["front"]], MOUNT_SPECS[hooks["rear"]], MOUNT_SPECS[s.saddle])
-        shapes = {c: make_mount(MOUNT_SPECS[c]) for c in {mf.code, mr.code, ms.code}}
-        rot_rear = rot.multiply(RZ180)
+        ox, oz = track_origin(mf)[0], cradle_floor_z(mf)
         for y in s.rails_y():
-            cf = Vector(x0, y, zc["front"])
-            cr = Vector(x1, y, zc["rear"])
-            cm = Vector(xm, y, zc["mid"])
-            for code, c, r in ((mf.code, cf, rot), (mr.code, cr, rot_rear), (ms.code, cm, rot)):
-                self.add(code.replace("-", "_"), code, mj.tf(shapes[code], Placement(c, r)), MOUNT_COLOR, "mount")
-                self.count(code)
-            ox, oz = track_origin(mf)[0], cradle_floor_z(mf)
+            cf = Vector(x0, y, zc[x0])
+            self.mount(f_code, cf, rot)
+            for x in inner:
+                self.mount(s.saddle, Vector(x, y, zc[x]), rot)
             p0 = cf + rot.multVec(Vector(ox, 0, oz))
-            p1 = cr + rot_rear.multVec(Vector(track_origin(mr)[0], 0, cradle_floor_z(mr)))
-            length = round((p1 - p0).Length - 0.2, 1)
-            p0 = p0 + rot.multVec(Vector(0.1, 0, 0))
-            for c in build_placon(spec_t, length):
-                self.add(f"{s.track}_{c['name']}".replace("-", "_"), c["label"].replace(spec_t.code, f"{spec_t.code} L={length:g}"),
-                         mj.tf(c["shape"], Placement(p0, rot)), c["color"], "track")
-            self.cut_list.append((f"Placon {s.track} tầng {name}", length))
-            self.count(s.track)
+            if not op:
+                cr = Vector(x1, y, zc[x1])
+                self.mount(r_code, cr, rot_rear)
+                p1 = cr + rot_rear.multVec(Vector(track_origin(mr)[0], 0, cradle_floor_z(mr)))
+                self.track(p0, p1, a, f"tầng {name}")
+                continue
+            # sloped part up to the double mount, flat OP part behind it
+            g = s.op_geometry()
+            cb = Vector(s.x_op, y, g["zc"])
+            rphi = rot_slope(g["phi"])
+            self.mount(s.double, cb, rphi)
+            x_in = track_origin(MOUNT_SPECS[s.double])[0]
+            d = rot.multVec(Vector(1, 0, 0))
+            pa = cb + rphi.multVec(Vector(-g["x_out"], 0, g["zf"]))
+            p1 = pa + d * ((g["x_out"] - x_in) / math.cos(a - g["phi"]))
+            self.track(p0, p1, a, "tầng tiến (đoạn dốc)")
+            qa = cb + rphi.multVec(Vector(g["x_out"], 0, g["zf"]))
+            f0 = qa - Vector((g["x_out"] - x_in) / math.cos(g["phi"]), 0, 0)
+            cr = Vector(x1, y, zc[x1])
+            rr = RZ180
+            self.mount(r_code, cr, rr)
+            f1 = cr + rr.multVec(Vector(track_origin(mr)[0], 0, cradle_floor_z(mr)))
+            self.track(f0, f1, 0.0, "tầng tiến (đoạn phẳng OP)")
         return zc
 
     # ------------------------------------------------------------------ crates
+    def op_crate(self):
+        """One crate standing on the flat OP station, against the rear stopper."""
+        s = self.s
+        base = s.crate_obj.build()
+        for k in range(s.lanes):
+            yc = (s.ys[k] + s.ys[k + 1]) / 2.0
+            sh = mj.tf(base, Placement(Vector(s.lp, yc, s.rt("feed", s.lp) + 0.3), Rotation()))
+            sh.translate(Vector((s.lp - STOP_CLEAR) - sh.optimalBoundingBox().XMax, 0, 0))
+            self.add(f"{s.crate}_op", f"{s.crate} (vị trí OP, đang bỏ hàng)", sh, s.crate_obj.color, "crate")
+
     def crates(self, level: str, n: int):
         s = self.s
         a = s.a * s.sgn(level)
@@ -312,9 +410,9 @@ class RackBuilder:
                 sh = mj.tf(base, Placement(p, rot))
                 bb = sh.optimalBoundingBox()
                 if low_front:
-                    shift = (R + gap) - bb.XMin
+                    shift = STOP_CLEAR - bb.XMin
                 else:
-                    shift = (s.lp - R - gap) - bb.XMax
+                    shift = (s.lp - STOP_CLEAR) - bb.XMax
                 along = shift / math.cos(a) + d
                 n_up = rot.multVec(Vector(0, 0, lift))
                 sh.translate(rot.multVec(Vector(along, 0, 0)) + n_up)
@@ -341,7 +439,11 @@ class RackBuilder:
         for y in s.ys:
             self.beam_x("thanh giằng dưới", y, s.bottom_beam_z)
         self.zc = {"feed": self.level("feed"), "return": self.level("return")}
-        self.crates("feed", s.crates_per_lane)
+        if s.op_len > 0:
+            self.crates("feed", s.crates_per_lane - 1)
+            self.op_crate()
+        else:
+            self.crates("feed", s.crates_per_lane)
         self.crates("return", 1)
         self.drill_pipes()
         return self.comps
