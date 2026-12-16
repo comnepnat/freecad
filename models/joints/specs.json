@@ -27,6 +27,32 @@
    "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; mép hở sau cổ ôm (giả định)"
   },
   {
+   "code": "H-2",
+   "mass_g": 95.4,
+   "catalogue_g": 98.0,
+   "bbox": [
+    63.8,
+    63.8,
+    33.0
+   ],
+   "set_only": false,
+   "note": "3-way 90° corner: H-2 inner corner + H-3 outer wrap (arms +X, +Y)",
+   "assumed": "như models/hj2: bulông cách tâm 22, khe 2.4, lỗ Ø4.2 tại 50 mm"
+  },
+  {
+   "code": "H-3",
+   "mass_g": 126.2,
+   "catalogue_g": 136.0,
+   "bbox": [
+    81.5,
+    81.5,
+    33.0
+   ],
+   "set_only": false,
+   "note": "3-way 90° corner: H-2 inner corner + H-3 outer wrap (arms +X, +Y)",
+   "assumed": "như models/hj2: bulông cách tâm 22, khe 2.4, lỗ Ø4.2 tại 50 mm"
+  },
+  {
    "code": "H-4",
    "mass_g": 111.4,
    "catalogue_g": 116,
@@ -478,6 +504,17 @@
    "note": "2× H-1B, 1 bolt"
   },
   {
+   "code": "HJ-2",
+   "bom": {
+    "H-2": 1,
+    "H-3": 1,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 243.4,
+   "note": "H-2 + H-3, 2 bolts (3-way corner)"
+  },
+  {
    "code": "HJ-3",
    "bom": {
     "H-4": 1,
@@ -512,20 +549,20 @@
    "code": "HJ-6",
    "bom": {
     "H-7": 2,
-    "WB-0625": 1,
+    "WB-0612": 1,
     "NU-0600": 1
    },
-   "steel_mass_g": 143.6,
+   "steel_mass_g": 140.7,
    "note": "2× H-7, 1 bolt"
   },
   {
    "code": "HJ-6B",
    "bom": {
     "H-7B": 2,
-    "WB-0625": 1,
+    "WB-0612": 1,
     "NU-0600": 1
    },
-   "steel_mass_g": 131.2,
+   "steel_mass_g": 128.3,
    "note": "2× H-7B, 1 bolt"
   },
   {
@@ -628,10 +665,10 @@
    "code": "HJ-14",
    "bom": {
     "H-14": 2,
-    "WB-0625": 1,
+    "WB-0612": 1,
     "NU-0600": 1
    },
-   "steel_mass_g": 186.3,
+   "steel_mass_g": 183.4,
    "note": "2× H-14, 1 bolt"
   },
   {

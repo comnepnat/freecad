@@ -2,12 +2,14 @@
 bottom level returns empty crates to the back.
 
 Built only from parts already in this library: Ø28 lean pipe, HJ-1 / HJ-4 joints,
-PL-401 Placon on PM-4010A / B (hooks) and PM-4010E (middle saddle), AD-3012SS
+HJ-2 / HJ-3 corner joints for the bottom frame, HJ-7 / HJ-12 hinge joints for the sloped
+side guides, PL-401 Placon on PM-4010A (hooks) and PM-4010E (middle saddle), AD-3012SS
 leveling feet with CN-3010MS cap nuts, PJ-110C top caps, H150 crates.
 
 Frame (world):
   - X along the lanes, X = 0 is the front (picking side) post axis, X = LP the rear.
-  - Y across the rack, centred; posts on a 3 x (lanes + 1) grid (X: 0, LP/2, LP; Y: one line per lane side).
+  - Y across the rack, centred; one post line per lane side. Post lines along X are spaced
+    so that no Placon span is longer than max_span (and one line at the OP junction).
   - Z up from the floor.
 
 Every number below is a parameter; defaults follow the request:
@@ -46,7 +48,27 @@ NUT_CODE = "NU-0400"
 PIN_ARM_X = 50.0  # from the joint centre = 15 mm from the pipe end
 # crates stop 2 mm from the M4 bolt heads on the stopper joint arms
 STOP_CLEAR = 16.5 + 4.0 + 2.0
-ARMS = {"HJ-1": (0.0,), "HJ-4": (0.0, 180.0)}
+# Socket arms of each set in its own frame: (arm direction, through-bolt axis). The bolt
+# crosses the arm on the clamp-bolt axis (normal to the split plane of that arm).
+_X, _Y = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)
+_MX, _MY = (-1.0, 0.0, 0.0), (0.0, -1.0, 0.0)
+ARMS = {
+    "HJ-1": ((_X, _Y),),
+    "HJ-4": ((_X, _Y), (_MX, _Y)),
+    "HJ-2": ((_X, _Y), (_Y, _X)),
+    "HJ-3": ((_X, _Y), (_MX, _Y), (_Y, _X)),
+    "HJ-5": ((_X, _Y), (_MX, _Y), (_Y, _X), (_MY, _X)),
+}
+# Horizontal arm sets (bottom frame) by arm directions in the set frame, before turning about Z
+CORNER_SETS = {
+    "HJ-2": {(1, 0), (0, 1)},
+    "HJ-3": {(1, 0), (-1, 0), (0, 1)},
+    "HJ-5": {(1, 0), (-1, 0), (0, 1), (0, -1)},
+}
+HINGE_PIVOT = mj.HINGE_PIVOTS["HJ-7"][0]  # 35: ear pivot from the post axis (H-5 / H-12)
+HINGE_STOP = 34.0  # H-6: pipe end 34 mm from the pivot (metal_joints.hinge_arm)
+# PM fasteners (BOM only, see RackBuilder.mount): rib top of the PL-401 channel above its underside
+PLACON_RIB_TOP = 2.7
 
 
 @dataclass
@@ -61,11 +83,13 @@ class FlowRackSpec:
     slope_deg: float = 2.0
     feed_front_rt: float = 700.0  # top level: roller top at the front (low) end
     return_front_rt: float = 360.0  # bottom level: roller top at the front (high) end
-    stop_above_rt: float = 60.0  # stopper pipe centre above the roller top at the low end
+    stop_above_rt: float = 60.0  # min. stopper pipe centre above the roller top (also kept above the guide collar)
+    guide_above_rt: float = 60.0  # side guide pipe centre above the roller top, along the whole lane
+    max_span: float = 750.0  # longest Placon span between supports (post lines along X)
     bottom_beam_z: float = 150.0
     pipe_wall: float = 1.0  # LP-1100
     track: str = "PL-401F_WM"
-    hook_low: str = "PM-4010B"
+    hook_low: str = "PM-4010A"  # the Ø28 stopper pipe stops the crates: no PM-4010B stop plate
     hook_high: str = "PM-4010A"
     saddle: str = "PM-4010E"
     op_len: float = 680.0  # flat OP station at the rear of the top level (post spacing); 0 = none
@@ -103,9 +127,13 @@ class FlowRackSpec:
 
     @property
     def xs(self) -> List[float]:
-        if self.op_len > 0:
-            return [0.0, self.x_op / 2.0, self.x_op, self.lp]
-        return [0.0, self.lp / 2.0, self.lp]
+        """Post lines along X: every Placon span <= max_span, a line at the OP junction."""
+        segs = [(0.0, self.x_op), (self.x_op, self.lp)] if self.op_len > 0 else [(0.0, self.lp)]
+        out = [0.0]
+        for x0, x1 in segs:
+            n = max(1, math.ceil((x1 - x0) / self.max_span - 1e-9))
+            out += [x0 + (x1 - x0) * k / n for k in range(1, n)] + [x1]
+        return out
 
     def op_geometry(self) -> Dict[str, float]:
         """Junction pipe at x_op: the sloped rails end on it with a hook facing the front,
@@ -137,21 +165,57 @@ class FlowRackSpec:
     def sgn(self, level: str) -> float:
         return 1.0 if level == "feed" else -1.0
 
-    def guide_z(self, level: str) -> float:
-        """Horizontal guide pipe height: inside the crate side band along the whole lane."""
-        lo = max(self.rt(level, 0), self.rt(level, self.lp))
-        hi = min(self.rt(level, 0), self.rt(level, self.lp)) + self.crate_obj.H
-        return round((lo + hi) / 2.0)
+    def span_angle(self, level: str, x0: float) -> float:
+        """Slope of the roller line in the span that starts at post line x0."""
+        if level == "feed" and self.op_len > 0 and x0 >= self.x_op - 1e-6:
+            return 0.0
+        return self.a * self.sgn(level)
+
+    def guide_plan(self, level: str) -> Tuple[List[float], List[float]]:
+        """Side guides parallel to the rollers: hinge collar height on each post line and span angles.
+
+        Each span is one pipe between two H-6 hinge arms whose pivots sit 35 mm from the posts,
+        at the height of their collar. Pivots of one span lie on a line parallel to the roller
+        line; the collar heights are shifted so the guide stays guide_above_rt (± a few mm,
+        70 mm of flat between the two pivots of a post) above the roller top.
+        """
+        xs, p = self.xs, HINGE_PIVOT
+        angs = [self.span_angle(level, x0) for x0 in xs[:-1]]
+        z = [0.0]
+        for (x0, x1), a in zip(zip(xs[:-1], xs[1:]), angs):
+            z.append(z[-1] + (x1 - x0 - 2 * p) * math.tan(a))
+        dev = [z[k] - (self.rt(level, x0 + p) + self.guide_above_rt) for k, x0 in enumerate(xs[:-1])]
+        shift = -(max(dev) + min(dev)) / 2.0
+        return [zk + shift for zk in z], angs
+
+    def guide_offsets(self, level: str) -> Tuple[float, float]:
+        """(min, max) height of the guide pipe centre above the roller top along the lane."""
+        zs, _ = self.guide_plan(level)
+        xs, p = self.xs, HINGE_PIVOT
+        d = [zs[k] - self.rt(level, x0 + p) for k, x0 in enumerate(xs[:-1])]
+        return min(d), max(d)
+
+    def stop_z(self, level: str) -> float:
+        """Stopper at the low end, above the guide hinge collar on the same post."""
+        zs, _ = self.guide_plan(level)
+        if level == "feed":
+            x, zg = 0.0, zs[0]
+        else:
+            x, zg = self.lp, zs[-1]
+        return max(self.rt(level, x) + self.stop_above_rt, zg + 2 * mj.R_O + 3.0)
 
     @property
     def op_stop_z(self) -> float:
         """Stopper behind the OP station, above the top guide collar."""
-        return max(self.rt("feed", self.lp) + self.stop_above_rt, self.guide_z("feed") + 2 * mj.R_O + 3.0)
+        zs, _ = self.guide_plan("feed")
+        return max(self.rt("feed", self.lp) + self.stop_above_rt, zs[-1] + 2 * mj.R_O + 3.0)
 
     @property
     def post_top(self) -> float:
-        top = self.op_stop_z if self.op_len > 0 else self.guide_z("feed")
-        return top + mj.R_O
+        tops = [self.stop_z("feed")] + self.guide_plan("feed")[0]
+        if self.op_len > 0:
+            tops.append(self.op_stop_z)
+        return max(tops) + mj.R_O
 
     def rails_y(self) -> List[float]:
         out = []
@@ -185,6 +249,7 @@ class RackBuilder:
         self._sets: Dict[str, Tuple[List[Dict], List[Part.Shape]]] = {}
         self.drills: List[Part.Shape] = []
         self._mounts: Dict[str, Part.Shape] = {}
+        self.pm_fasteners: Dict[Tuple[str, str, str], int] = {}  # BOM only, not drawn
 
     # ------------------------------------------------------------------ helpers
     def add(self, name, label, shape, color, group):
@@ -194,33 +259,32 @@ class RackBuilder:
     def count(self, code, n=1):
         self.counts[code] = self.counts.get(code, 0) + n
 
-    def _pins(self, code: str, flip: bool):
+    def _pins(self, code: str, flips: Tuple[bool, ...]):
         """Arm hole cylinders and M4 through bolts of a joint set, in the set frame.
-        Head on -Y (or +Y when flip), shank across the arm along Y."""
+        Per arm: head on the -axis side (+axis side when flipped), shank across the arm."""
         r, ro, L = PIN_D / 2.0, mj.R_O, 4 * mj.R_O
-        sg = -1.0 if not flip else 1.0
-        rot = mj.ROT_Z_TO_Y if not flip else Rotation(Vector(1, 0, 0), 90)
         holes, bolts, nuts = [], [], []
-        for a in ARMS[code]:
-            c = Rotation(Vector(0, 1, 0), -a).multVec(Vector(PIN_ARM_X, 0, 0))
-            holes.append(Part.makeCylinder(r, L, c + Vector(0, -L / 2, 0), Vector(0, 1, 0)))
-            bolts.append(Placement(c + Vector(0, sg * ro, 0), rot))
-            nuts.append(Placement(c + Vector(0, -sg * ro, 0), rot))
+        for (d, u), flip in zip(ARMS[code], flips):
+            c = Vector(*d) * PIN_ARM_X
+            ax = Vector(*u) * (-1.0 if flip else 1.0)  # shank direction
+            rot = Rotation(Vector(0, 0, 1), ax)
+            holes.append(Part.makeCylinder(r, L, c - ax * (L / 2), ax))
+            bolts.append(Placement(c - ax * ro, rot))
+            nuts.append(Placement(c + ax * ro, rot))
         return holes, bolts, nuts
 
     def joint(self, code: str, post: Tuple[float, float], z: float, arm_deg: float):
-        """HJ set with its collar on a post (axis Z) and arm(s) pointing at arm_deg in XY,
-        with an M4 through bolt in each arm hole."""
+        """HJ set with its collar on a post (axis Z), turned arm_deg about Z (set +X arm pointing
+        at arm_deg in XY), with an M4 through bolt in each arm hole."""
         rot = Rotation(Vector(0, 0, 1), arm_deg)
         # bolt head towards the inside of the rack (it is lower than nut + thread end)
-        head = rot.multVec(Vector(0, -1, 0))
         inside = Vector(self.s.lp / 2.0 - post[0], -post[1], 0)
         if abs(inside.x) < 1.0 and abs(inside.y) < 1.0:
             inside = Vector(0, 1, 0)
-        flip = head.dot(inside) < 0
-        key = (code, flip)
+        flips = tuple(rot.multVec(Vector(*u) * -1.0).dot(inside) < 0 for _, u in ARMS[code])
+        key = (code, flips)
         if key not in self._sets:
-            holes, bolts, nuts = self._pins(code, flip)
+            holes, bolts, nuts = self._pins(code, flips)
             comps = []
             for c in mj.build_set(code):
                 c = dict(c)
@@ -261,18 +325,66 @@ class RackBuilder:
         self.cut_list.append((tag, round(L, 1)))
         self.add("Pipe", f"LP-1100 Ø28 L={L:.0f} ({tag})", sh, PIPE_COLOR, "pipe")
 
-    def beam_x(self, tag, y, z):
-        """Pipes along X on line y at height z: HJ-1 at the end posts, HJ-4 at inner posts."""
-        xs = self.s.xs
-        for k, x in enumerate(xs):
-            if k == 0:
-                self.joint("HJ-1", (x, y), z, 0)
-            elif k == len(xs) - 1:
-                self.joint("HJ-1", (x, y), z, 180)
-            else:
-                self.joint("HJ-4", (x, y), z, 0)
-        for x0, x1 in zip(xs[:-1], xs[1:]):
-            self.pipe(tag, Vector(x0 + STOP, y, z), Vector(x1 - STOP, y, z))
+    def bottom_frame(self):
+        """Bottom frame at bottom_beam_z: pipes along X and Y on every post, HJ-2 at the corners,
+        HJ-3 where three arms meet (HJ-5 for four)."""
+        s = self.s
+        z, xs, ys = s.bottom_beam_z, s.xs, s.ys
+        for i, x in enumerate(xs):
+            for j, y in enumerate(ys):
+                need = set()
+                if i < len(xs) - 1:
+                    need.add((1, 0))
+                if i > 0:
+                    need.add((-1, 0))
+                if j < len(ys) - 1:
+                    need.add((0, 1))
+                if j > 0:
+                    need.add((0, -1))
+                code, deg = _corner_set(need)
+                self.joint(code, (x, y), z, deg)
+        for y in ys:
+            for x0, x1 in zip(xs[:-1], xs[1:]):
+                self.pipe("thanh giằng dưới dọc", Vector(x0 + STOP, y, z), Vector(x1 - STOP, y, z))
+        for x in xs:
+            for y0, y1 in zip(ys[:-1], ys[1:]):
+                self.pipe("thanh giằng dưới ngang", Vector(x, y0 + STOP, z), Vector(x, y1 - STOP, z))
+
+    def hinge(self, code: str, post: Tuple[float, float], z: float, arm_deg: Tuple[float, ...], turn: float):
+        """Hinge set (HJ-7 / HJ-12) on a post, turned `turn` deg about Z, arms at arm_deg (set XZ plane)."""
+        key = (code, tuple(round(a, 6) for a in arm_deg))
+        if key not in self._sets:
+            self._sets[key] = (mj.build_set(code, arm_deg), [])
+        pl = Placement(Vector(post[0], post[1], z), Rotation(Vector(0, 0, 1), turn))
+        for c in self._sets[key][0]:
+            grp = "joint" if c["group"] == "joint" else "fastener"
+            self.add(c["label"].split(" ")[0].replace("-", "_"), c["label"], mj.tf(c["shape"], pl), c["color"], grp)
+            if grp == "fastener":
+                self.count(c["label"])
+        self.count(code)
+
+    def guides(self, level: str, name: str):
+        """Side guide pipes parallel to the roller line on every lane side: HJ-7 on the end posts,
+        HJ-12 on the inner posts, one pipe per span between the H-6 hinge arms."""
+        s = self.s
+        xs = s.xs
+        zs, angs = s.guide_plan(level)
+        p, st = HINGE_PIVOT, HINGE_STOP
+        n = len(xs) - 1
+        for y in s.ys:
+            for k, x in enumerate(xs):
+                if k == 0:
+                    self.hinge("HJ-7", (x, y), zs[k], (math.degrees(angs[0]),), 0.0)
+                elif k == n:
+                    self.hinge("HJ-7", (x, y), zs[k], (-math.degrees(angs[-1]),), 180.0)
+                else:
+                    self.hinge("HJ-12", (x, y), zs[k],
+                               (math.degrees(angs[k]), 180.0 + math.degrees(angs[k - 1])), 0.0)
+            for k, a in enumerate(angs):
+                d = Vector(math.cos(a), 0, math.sin(a))
+                p0 = Vector(xs[k] + p, y, zs[k]) + d * st
+                p1 = Vector(xs[k + 1] - p, y, zs[k + 1]) - d * st
+                self.pipe(f"thanh dẫn hướng tầng {name}", p0, p1)
 
     def beam_y(self, tag, x, z):
         """Pipes along Y at post line x: HJ-1 at the side posts, HJ-4 at inner posts."""
@@ -293,6 +405,10 @@ class RackBuilder:
             self._mounts[code] = make_mount(MOUNT_SPECS[code])
         self.add(code.replace("-", "_"), code, mj.tf(self._mounts[code], Placement(c, rot)), MOUNT_COLOR, "mount")
         self.count(code)
+        for f_code, qty, use in mount_fasteners(MOUNT_SPECS[code]):
+            self.count(f_code, qty)
+            key = (code, f_code, use)
+            self.pm_fasteners[key] = self.pm_fasteners.get(key, 0) + qty
 
     def track(self, p0: Vector, p1: Vector, ang: float, name: str):
         """Placon channel underside from p0 to p1 (0.1 mm clear of the mounts at both ends)."""
@@ -326,11 +442,15 @@ class RackBuilder:
         name = "tiến" if feed else "hồi"
         zc = {x0: s.rt(level, x0) - h_hook / math.cos(a)}
         inner = xs[1:-1]
+        flat_inner: List[float] = []
         if op:
             g = s.op_geometry()
+            flat_inner = [x for x in inner if x > s.x_op]
             inner = [x for x in inner if x < s.x_op]
             zc[s.x_op] = g["zc"]
             zc[x1] = g["flat_rt"] - h_hook  # flat: rear hook level
+            for x in flat_inner:
+                zc[x] = g["flat_rt"] - h_sad
         else:
             zc[x1] = s.rt(level, x1) - h_hook / math.cos(a)
         for x in inner:
@@ -338,16 +458,14 @@ class RackBuilder:
         for x in xs:
             pos = "trước" if x == x0 else ("sau" if x == x1 else ("nối OP" if op and x == s.x_op else "giữa"))
             self.beam_y(f"thanh đỡ Placon tầng {name} {pos}", x, zc[x])
-        # stoppers, horizontal guides on every post line
+        # stoppers above the guide hinge collars, sloped guides on every lane side
         if feed:
-            self.beam_y("thanh chặn tầng tiến (vị trí bơm dầu)", x0, s.rt(level, x0) + s.stop_above_rt)
+            self.beam_y("thanh chặn tầng tiến (vị trí bơm dầu)", x0, s.stop_z(level))
             if op:
                 self.beam_y("thanh chặn sau vị trí OP", x1, s.op_stop_z)
         else:
-            self.beam_y("thanh chặn tầng hồi", x1, s.rt(level, x1) + s.stop_above_rt)
-        gz = s.guide_z(level)
-        for y in s.ys:
-            self.beam_x(f"thanh dẫn hướng tầng {name}", y, gz)
+            self.beam_y("thanh chặn tầng hồi", x1, s.stop_z(level))
+        self.guides(level, name)
         # Placon tracks + mounts
         ox, oz = track_origin(mf)[0], cradle_floor_z(mf)
         for y in s.rails_y():
@@ -375,6 +493,8 @@ class RackBuilder:
             for y in s.op_rails_y():
                 cb = Vector(s.x_op, y, g["zc"])
                 self.mount(s.op_hook, cb, Rotation())
+                for x in flat_inner:
+                    self.mount(s.saddle, Vector(x, y, zc[x]), Rotation())
                 f0 = cb + Vector(track_origin(mo)[0], 0, cradle_floor_z(mo))
                 cr = Vector(x1, y, zc[x1])
                 self.mount(r_code, cr, RZ180)
@@ -437,8 +557,7 @@ class RackBuilder:
                          CAP_COLOR, "cap")
                 for c in ("AD-3012SS", "CN-3010MS", "PJ-110C"):
                     self.count(c)
-        for y in s.ys:
-            self.beam_x("thanh giằng dưới", y, s.bottom_beam_z)
+        self.bottom_frame()
         self.zc = {"feed": self.level("feed"), "return": self.level("return")}
         if s.op_len > 0:
             self.crates("feed", s.crates_per_lane - 1)
@@ -448,6 +567,33 @@ class RackBuilder:
         self.crates("return", 1)
         self.drill_pipes()
         return self.comps
+
+
+def _corner_set(need) -> Tuple[str, float]:
+    """Set code and turn about Z (deg) whose horizontal arms point at the unit steps in `need`."""
+    for code, arms in CORNER_SETS.items():
+        if len(arms) != len(need):
+            continue
+        for deg in (0, 90, 180, 270):
+            c, sn = round(math.cos(math.radians(deg))), round(math.sin(math.radians(deg)))
+            if {(x * c - y * sn, x * sn + y * c) for x, y in arms} == need:
+                return code, float(deg)
+    raise ValueError(f"no corner set for arms {sorted(need)}")
+
+
+def mount_fasteners(m) -> List[Tuple[str, int, str]]:
+    """Fasteners for one Placon mount (BOM only: the PM hole layout is an assumption, see README).
+
+    - clamp: M6 bolt + NU-0600 across the two clip legs (Ø6.5 holes), grip = gap + 2 t;
+    - track: M6 bolt from below through the cradle floor / saddle top and the Placon floor rib
+      (drilled Ø6.5), NU-0600 on the rib under the rollers; grip = t + PLACON_RIB_TOP.
+    """
+    if m.kind not in ("hook", "saddle"):
+        return []
+    clamp = mj.pad_bolt_code(m.gap + 2 * m.t)
+    track = mj.pad_bolt_code(m.t + PLACON_RIB_TOP)
+    return [(clamp, 1, "kẹp ống"), ("NU-0600", 1, "kẹp ống"),
+            (track, 1, "bắt máng Placon"), ("NU-0600", 1, "bắt máng Placon")]
 
 
 def _nut_m4() -> Part.Shape:

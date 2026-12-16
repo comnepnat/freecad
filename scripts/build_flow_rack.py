@@ -23,6 +23,8 @@ for _p in (REPO_ROOT, os.path.join(REPO_ROOT, "scripts")):
         sys.path.insert(0, _p)
 
 import numpy as np
+import Part
+from FreeCAD import Vector
 
 from lib.export_utils import _rasterize_panel, _write_png_rgb, export_assembly
 from lib.flow_rack import FlowRackSpec, RackBuilder
@@ -70,6 +72,50 @@ def render(comps, path, eye, w, h):
     _write_png_rgb(path, img)
 
 
+def crop(comps, lo, hi):
+    """Components around a detail: pipes and tracks cut to the box, other parts kept whole
+    when their centre is inside it; crates left out."""
+    box = Part.makeBox(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], Vector(*lo))
+    bb = box.BoundBox
+    out = []
+    for c in comps:
+        if c["group"] == "crate" or not c["shape"].BoundBox.intersect(bb):
+            continue
+        if c["group"] in ("pipe", "track"):
+            sh = c["shape"].common(box)
+            if sh.Volume < 1.0:
+                continue
+        elif bb.isInside(c["shape"].BoundBox.Center):
+            sh = c["shape"]
+        else:
+            continue
+        out.append(dict(c, shape=sh))
+    return out
+
+
+def panel(comps, eye, w, h):
+    meshes = []
+    for c in comps:
+        for sol in c["shape"].Solids:
+            v, t = sol.tessellate(0.3)
+            if t:
+                meshes.append((np.array([[p.x, p.y, p.z] for p in v]), np.array(t, dtype=np.int32), c["color"], (0, 0, 0)))
+    return _rasterize_panel(meshes, w, h, eye, (0.0, 0.0, 1.0), pad_frac=0.06)
+
+
+def render_details(s, b, comps, img_dir):
+    """Front post of the top level (support + PM hook, guide hinge HJ-7, stopper, M4 through bolts)
+    and the bottom frame joints (HJ-2 corner, HJ-3 middle post)."""
+    y0 = s.ys[0]
+    near = crop(comps, (-70, y0 - 60, b.zc["feed"][0.0] - 25), (190, y0 + 130, s.stop_z("feed") + 30))
+    _write_png_rgb(os.path.join(img_dir, f"{s.code}_joint_pins.png"), panel(near, (-1.0, -1.1, 0.7), 1000, 1000))
+    z = s.bottom_beam_z
+    corner = crop(comps, (-70, y0 - 60, z - 50), (170, y0 + 170, z + 50))
+    mid = crop(comps, (s.xs[1] - 170, y0 - 60, z - 50), (s.xs[1] + 170, y0 + 170, z + 50))
+    img = np.hstack([panel(corner, (-1.0, -1.2, 0.9), 800, 800), panel(mid, (-1.0, -1.2, 0.9), 800, 800)])
+    _write_png_rgb(os.path.join(img_dir, f"{s.code}_bottom_frame.png"), img)
+
+
 def main():
     s = FlowRackSpec(
         length=float(os.environ.get("RACK_LENGTH", 2200)),
@@ -100,13 +146,27 @@ def main():
         key = (tag.split(" tầng")[0] if tag.startswith("Placon") else "LP-1100 Ø28", L)
         pipes.setdefault(key, []).append(tag)
     kg = s.crate_kg
+    spans = [b - a for a, b in zip(s.xs[:-1], s.xs[1:])]
     load = {
         "crates_per_lane_feed": s.crates_per_lane,
         "load_feed_kg": s.lanes * s.crates_per_lane * kg,
         "load_per_track_kg": s.crates_per_lane * kg / 2,
-        "track_support_span_mm": round(max(b - a for a, b in zip(s.xs[:-1], s.xs[1:])) / math.cos(s.a)),
+        "track_support_span_mm": round(max(spans) / math.cos(s.a)),
+        "track_supports_per_rail_return": len(s.xs),
+        "post_lines_x_mm": [round(x, 1) for x in s.xs],
         "crossbar_span_mm": round(s.lane_pitch),
     }
+    def level_info(level):
+        g = s.guide_offsets(level)
+        zs = s.guide_plan(level)[0]
+        low_x = 0.0 if level == "feed" else s.lp
+        return {"roller_top_front": round(s.rt(level, 0), 1),
+                "roller_top_rear": round(s.rt(level, s.lp), 1),
+                "guide_above_roller_mm": [round(g[0], 1), round(g[1], 1)],
+                "guide_collar_z_front": round(zs[0], 1), "guide_collar_z_rear": round(zs[-1], 1),
+                "stopper_z": round(s.stop_z(level), 1),
+                "stopper_above_roller_mm": round(s.stop_z(level) - s.rt(level, low_x), 1)}
+
     rows = []
     for (code, L), tags in sorted(pipes.items(), key=lambda kv: (kv[0][0], -kv[0][1])):
         rows.append({"item": code, "length_mm": L, "qty": len(tags), "use": sorted(set(tags))})
@@ -115,15 +175,13 @@ def main():
         "overall_mm": {"length": round(s.lp + 2 * 16.5), "width": round(s.ys[-1] - s.ys[0] + 33),
                        "height": round(s.post_top + 2)},
         "levels": {
-            "feed (tầng trên, tiến)": {"roller_top_front": round(s.rt("feed", 0), 1),
-                                       "roller_top_rear": round(s.rt("feed", s.lp), 1),
-                                       "guide_z": s.guide_z("feed"),
-                                       "stopper_z": round(s.rt("feed", 0) + s.stop_above_rt, 1)},
-            "return (tầng dưới, hồi)": {"roller_top_front": round(s.rt("return", 0), 1),
-                                        "roller_top_rear": round(s.rt("return", s.lp), 1),
-                                        "guide_z": s.guide_z("return"),
-                                        "stopper_z": round(s.rt("return", s.lp) + s.stop_above_rt, 1)},
+            "feed (tầng trên, tiến)": level_info("feed"),
+            "return (tầng dưới, hồi)": level_info("return"),
         },
+        "guides": "Ống dẫn hướng Ø28 dốc song song mặt con lăn hai bên làn, mỗi nhịp 1 ống giữa 2 tay bản lề H-6: "
+                  "HJ-7 ở cột đầu/cuối, HJ-12 ở cột giữa; thanh chặn đặt trên cổ khớp bản lề cùng cột",
+        "bottom_frame": {"z": s.bottom_beam_z,
+                         "note": "Khung giằng đáy kín: ống dọc + ống ngang trên mọi cột, HJ-2 ở 4 góc, HJ-3 ở cột giữa"},
         "op_station": ({"note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua chỗ nối (2 móc PM-4010A trên 1 thanh đỡ, ray OP ±90 / ray dốc ±140) "
                                 "xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
                         "flat_from_x": round(s.x_op, 1), "roller_top": round(s.rt("feed", s.lp), 1),
@@ -134,22 +192,33 @@ def main():
         "load": load,
         "cut_list": rows,
         "parts": dict(sorted(b.counts.items())),
+        "pm_fasteners": {
+            "note": "Chỉ có trong BOM, chưa dựng 3D (vị trí lỗ trên PM là giả định). Mỗi PM-4010A / PM-4010E: "
+                    "1 bulông M6 + NU-0600 qua lỗ Ø6.5 hai chân kẹp ống; 1 bulông M6 + NU-0600 từ dưới lên qua đáy máng đỡ "
+                    "(PM-4010E: khoan Ø6.5 mặt đỡ) và gân đáy Placon (khoan Ø6.5), đai ốc nằm trên gân dưới con lăn. "
+                    "Chiều dài bulông = chiều dày kẹp + đai ốc 5 + 2 ren, lấy chiều dài chuẩn ISO 4762; mã WB-06xx giả định",
+            "items": [{"mount": m, "fastener": f, "use": u, "qty": n}
+                      for (m, f, u), n in sorted(b.pm_fasteners.items())],
+        },
         "through_bolts": {
-            "note": "Bulông M4 xuyên qua lỗ có sẵn trên tay khớp (Ø4.2, cách tâm 50 mm, cùng mặt bulông kẹp); "
-                    "khoan ống Ø4.2 qua lỗ khớp sau khi lắp, cách đầu ống 15 mm",
+            "note": "Bulông M4 xuyên qua lỗ có sẵn trên tay khớp HJ-1/HJ-2/HJ-3/HJ-4 (Ø4.2, cách tâm 50 mm, cùng mặt bulông kẹp); "
+                    "khoan ống Ø4.2 qua lỗ khớp sau khi lắp, cách đầu ống 15 mm. Khớp bản lề HJ-7/HJ-12 của ống dẫn hướng "
+                    "không có bulông xuyên (chỉ bulông kẹp M6)",
             "bolts_M4x40": b.counts.get("TS-0440", 0),
             "holes_in_pipes": sum(c.get("holes", 0) for c in comps),
         },
     }
     with open(os.path.join(out_dir, f"{s.code}_BOM.json"), "w", encoding="utf-8") as f:
         json.dump(bom, f, ensure_ascii=False, indent=1)
-    print(json.dumps({k: bom[k] for k in ("overall_mm", "levels", "op_station", "load", "parts", "through_bolts")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: bom[k] for k in ("overall_mm", "levels", "op_station", "load", "parts", "pm_fasteners", "through_bolts")},
+                     ensure_ascii=False, indent=1))
     for r in rows:
         print(f"  {r['item']:14s} L={r['length_mm']:7.1f} x{r['qty']:2d}  {', '.join(r['use'])}")
 
     img_dir = os.path.join(REPO_ROOT, "docs", "images")
     render(comps, os.path.join(img_dir, f"{s.code}_iso.png"), (-1.0, -1.3, 0.75), 1400, 1000)
     render(comps, os.path.join(img_dir, f"{s.code}_side.png"), (0.0, -1.0, 0.0), 1400, 800)
+    render_details(s, b, comps, img_dir)
     print("  images written", flush=True)
     if clashes or bad:
         raise RuntimeError("rack checks failed")

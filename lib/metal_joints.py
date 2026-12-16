@@ -25,7 +25,7 @@ import Part
 from lib.config import LeanPipeConfig
 from lib.fasteners import make_bolt_wb0625, make_nut_nu0600, make_socket_screw
 
-CFG = LeanPipeConfig()
+CFG = LeanPipeConfig.from_env()  # WALL_THICKNESS / PIPE_OD / PIPE_WALL env overrides
 T = CFG.wall_thickness  # 2.5
 R_I = CFG.pipe_r  # 14.0
 R_O = CFG.r_out  # 16.5
@@ -139,13 +139,24 @@ def knuckle(r_o: float = R_O, r_i: float = R_I):
 
 # --------------------------------------------------------------------------- data
 
+M6_LENGTHS = (10, 12, 16, 20, 25, 30, 35, 40)  # ISO 4762 M6 preferred lengths
+NUT_H = 5.0  # NU-0600
+THREAD_OUT = 2.0  # thread past the nut (2 pitches of M6)
+
+
+def pad_bolt_code(grip: float) -> str:
+    """Shortest M6 socket screw (WB-06LL) for a clamped thickness `grip` + NU-0600 nut."""
+    need = grip + NUT_H + THREAD_OUT
+    length = next((n for n in M6_LENGTHS if n >= need - 1e-6), M6_LENGTHS[-1])
+    return f"WB-06{length:02d}"
+
 
 @dataclass
 class Bolt:
     pos: Tuple[float, float, float]
     axis: str = "y"  # y: along Y, head at -seat, nut at +seat; "-z": vertical, head on top
     seat: float = NECK_O
-    kind: str = "WB-0625"  # WB-0625 M6x25, WB-0610 M6x10, TS-0408 M4x8
+    kind: str = "WB-0625"  # WB-0625 M6x25, WB-06LL M6xLL (WB-0610, WB-0612), TS-0408 M4x8
     nut: bool = True
     clear: bool = True
 
@@ -385,7 +396,9 @@ class CrossClamp(Env):
         c = Vector(0, 0, -R_O)
         rot = Rotation(self.axis_dir, 180.0)
         self.partner_pl = Placement(c - rot.multVec(c), rot)
-        self.bolts.append(Bolt((self.hole[0], self.hole[1], -R_I), axis="-z", seat=0.0))
+        # short bolt through the two stacked pads (2 x T) + nut, not the 25 mm arm bolt
+        self.bolts.append(Bolt((self.hole[0], self.hole[1], -R_I), axis="-z", seat=0.0,
+                               kind=pad_bolt_code(2 * T)))
 
     def piece(self, side: int) -> Part.Shape:
         if side in self._cache:
@@ -505,12 +518,29 @@ def base_foot(code, weight, note, assumed="") -> Env:
     return e
 
 
+class Hj2Pair(Env):
+    """HJ-2 corner pieces from lib/joints/hj2.py: H-2 inner corner (+1), H-3 outer 270° wrap (-1)."""
+
+    def __init__(self):
+        super().__init__("H-2", 98.0, "3-way 90° corner: H-2 inner corner + H-3 outer wrap (arms +X, +Y)",
+                         "như models/hj2: bulông cách tâm 22, khe 2.4, lỗ Ø4.2 tại 50 mm",
+                         codes={+1: "H-2", -1: "H-3"}, weights={+1: 98.0, -1: 136.0})
+
+    def piece(self, side: int) -> Part.Shape:
+        if side not in self._cache:
+            from lib.joints.hj2 import make_h2, make_h3
+
+            self._cache[side] = (make_h2 if side > 0 else make_h3)(CFG)
+        return self._cache[side]
+
+
 # --------------------------------------------------------------------------- catalogue
 
 
 def _build_envs() -> Dict[str, Env]:
     A = "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
     envs = [
+        Hj2Pair(),
         tee("H-1", 73, "90° T/corner joint: collar + 1 arm (Ø33, 65, 30)", assumed=A),
         tee("H-1B", 0, "90° open joint (snap-on collar), set HJ-1B", open_back=True,
             assumed=A + "; mép hở sau cổ ôm (giả định)"),
@@ -603,6 +633,7 @@ def part_info(code: str) -> Dict:
 SETS: Dict[str, Dict] = {
     "HJ-1": {"groups": [("H-1", None)], "note": "2× H-1, 1 bolt"},
     "HJ-1B": {"groups": [("H-1B", None)], "note": "2× H-1B, 1 bolt"},
+    "HJ-2": {"groups": [], "special": "hj2", "note": "H-2 + H-3, 2 bolts (3-way corner)"},
     "HJ-3": {"groups": [], "special": "hj3", "note": "2× H-2 + 1× H-4, 3 bolts (4-way outside corner)"},
     "HJ-4": {"groups": [("H-4", None)], "note": "2× H-4, 2 bolts"},
     "HJ-5": {"groups": [], "special": "hj5", "note": "4× H-2, 4 bolts (5-way)"},
@@ -652,8 +683,8 @@ def _fastener_shapes(bt: Bolt, pl: Placement):
     out = []
     if bt.kind == "WB-0625":
         bolt = make_bolt_wb0625()
-    elif bt.kind == "WB-0610":
-        bolt = make_socket_screw(6.0, 10.0)
+    elif bt.kind.startswith("WB-06"):
+        bolt = make_socket_screw(6.0, float(bt.kind[5:]))
     else:
         bolt = make_socket_screw(4.0, 8.0)
     if bt.axis == "y":
@@ -681,6 +712,15 @@ def _special(kind: str) -> List[Dict]:
     from lib.joints.hj2 import make_h2
 
     comps: List[Dict] = []
+    if kind == "hj2":  # same layout as lib/joints/hj2.py (models/hj2): Y-arm bolt head on the H-3 side
+        pair = ENVS["H-2"]
+        for k, side in enumerate((+1, -1)):
+            comps.append({"name": pair.codes[side].replace("-", "_"), "label": pair.codes[side], "group": "joint",
+                          "color": JOINT_COLORS[k], "shape": pair.piece(side)})
+        comps.extend(_fastener_comps(_fastener_shapes(Bolt((22, 0, 0)), Placement()), len(comps)))
+        rz = Placement(Vector(), Rotation(Vector(0, 0, 1), -90))
+        comps.extend(_fastener_comps(_fastener_shapes(Bolt((-22, 0, 0)), rz), len(comps)))
+        return comps
     h2 = make_h2(CFG)
     if kind == "hj3":
         h4 = ENVS["H-4"].piece(-1)
@@ -712,13 +752,29 @@ def _fastener_comps(fs, start):
     return out
 
 
-def build_set(code: str) -> List[Dict]:
+# Hinge sets: pivot of each H-6 arm (x on the ear, in the set frame)
+HINGE_PIVOTS = {"HJ-7": (35.0,), "HJ-12": (35.0, -35.0)}
+
+
+def hinge_groups(code: str, arm_deg: Tuple[float, ...]) -> List[Tuple[str, Placement]]:
+    """Groups of a hinge set with its H-6 arm(s) turned to arm_deg (direction in the XZ plane,
+    0 = +X, 180 = -X; one angle per pivot of HINGE_PIVOTS[code])."""
+    pivots = HINGE_PIVOTS[code]
+    if len(arm_deg) != len(pivots):
+        raise ValueError(f"{code} needs {len(pivots)} arm angle(s)")
+    base = [g for g in SETS[code]["groups"] if g[0] != "H-6"]
+    return base + [("H-6", Placement(Vector(px, 0, 0), rot_y(d))) for px, d in zip(pivots, arm_deg)]
+
+
+def build_set(code: str, arm_deg: Optional[Tuple[float, ...]] = None) -> List[Dict]:
+    """Components of set `code`; for hinge sets (HJ-7, HJ-12) arm_deg sets the arm angles."""
     spec = SETS[code]
     if spec.get("special"):
         return _special(spec["special"])
+    groups = spec["groups"] if arm_deg is None else hinge_groups(code, tuple(arm_deg))
     comps: List[Dict] = []
     seen: List[Tuple[Vector, float, Bolt, Placement]] = []
-    for env_code, pl in spec["groups"]:
+    for env_code, pl in groups:
         pl = pl or Placement()
         e = ENVS[env_code]
         for k, side in enumerate((+1, -1)):

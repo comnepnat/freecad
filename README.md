@@ -61,24 +61,27 @@ MOUNT_CODES=PM-4010A,PM-8010A freecadcmd scripts/build_placon_mounts.py
 
 Tiến độ toàn bộ danh mục: [`docs/catalogue_progress.md`](docs/catalogue_progress.md).
 
-## 5. Khớp kim loại H-xx và bộ HJ-xx — 31 chi tiết, 30 bộ
+## 5. Khớp kim loại H-xx và bộ HJ-xx — 33 chi tiết, 31 bộ
 
 ![Chi tiết khớp kim loại](docs/images/metal_joint_parts.png)
 
 ![Bộ khớp kim loại](docs/images/metal_joint_sets.png)
 
-Toàn bộ khớp kim loại trên logiform.com.vn: 31 chi tiết lẻ (`models/joints/parts/`, mỗi mã `FCStd` + `STEP`) và 30 bộ lắp sẵn kèm bulông/đai ốc (`models/joints/sets/`, `STEP` dạng cụm). `HJ-2` vẫn nằm ở `models/hj2/`; `HJ-3` và `HJ-5` dùng lại `H-2` của nó. Thêm `H-1B`, `H-8`, `H-9` là chi tiết của bộ `HJ-1B`, `HJ-8`, `HJ-9` (trang không có mã lẻ).
+Toàn bộ khớp kim loại trên logiform.com.vn: 33 chi tiết lẻ (`models/joints/parts/`, mỗi mã `FCStd` + `STEP`) và 31 bộ lắp sẵn kèm bulông/đai ốc (`models/joints/sets/`, `STEP` dạng cụm). `H-2`, `H-3` và bộ `HJ-2` dựng từ cùng `lib/joints/hj2.py` nên có mặt trong `parts/`, `sets/` và `specs.json` như các mã khác; `models/hj2/` vẫn giữ bản đầy đủ của `build_hj2.py` (thêm `STL`, ảnh 4 góc). `HJ-3` và `HJ-5` dùng lại `H-2`. Thêm `H-1B`, `H-8`, `H-9` là chi tiết của bộ `HJ-1B`, `HJ-8`, `HJ-9` (trang không có mã lẻ).
 
 - **Mức độ chính xác: model đơn giản hóa.** Catalogue chỉ cho kích thước bao (`Ø33`, tay `65`, ngậm ống `30`, vài kích thước riêng như `85`, `130`, `34.5`, `45`, `76`, `68`) và khối lượng. Hình dáng dựng theo ảnh, dùng chung quy ước của HJ-2: tôn `2.5`, cổ dẹt rộng `18`, loe `60°`, bulông M6 cách điểm chặn ống `13 mm`, khe giữa 2 nửa `2.4`. Không có gân dập, chữ nổi.
 - Khối lượng model so với catalogue: phần lớn trong khoảng ±12 %. Lệch nhiều: `H-6B` (+34 %), `H-7`/`H-7B` (+28 %), `H-12` (−26 %), `H-5` (−13 %). Số liệu từng mã trong `models/joints/specs.json`.
 - Mã đoán nhiều nhất, cần bản vẽ: `H-7`, `H-7B`, `H-14` (kẹp ống chéo lệch tâm, dựng dạng đai + đế bắt bulông), `H-15A/B`, `H-19`, `H-22`/`H-23` (ý nghĩa `Ø27.6`/`Ø28.6`), "oversized" của `H-17`/`H-21` (hiểu là cổ ôm `Ø32`).
 - Bạc nhựa `PJ-140A` trong `HJ-10`, `HJ-11`, `HJ-11B`, `HJ-20` chỉ là ống trơn `Ø32/Ø28` để minh họa.
 - Bổ sung 3 bộ của **Vimetco** không có bên Logiform (mã có tiền tố `VMC-`): `VMC-HJ-90W` (cút 90°, 81.5 × 81.5), `VMC-HJ-12W` (đế chân ống đứng, rộng 91.5, cao 65), `VMC-HJ-11W` (đai ôm ống + tấm đế 67.5). Dựng theo ảnh trên vimetco.com.vn, cùng quy cách tay ống như trên. Khối lượng model so với trang: `HJ-90W` 244/192 g, `HJ-12W` 161/140 g, `HJ-11W` 152/220 g.
-- Kiểm tra khi build: mọi chi tiết là 1 khối đặc hợp lệ; trong mỗi bộ không có chi tiết, bulông, đai ốc nào chồng lấn nhau. Bộ bản lề (`HJ-7`, `HJ-7B`, `HJ-12`) dựng ở một góc mẫu.
+- Bộ kẹp ống chéo `HJ-6`, `HJ-6B`, `HJ-14` dùng bulông ngắn `WB-0612` (M6×12, mã giả định theo kiểu `WB-06xx`): kẹp 2 tai `2 × 2.5` + đai ốc `5`, thò `2 mm` (2 ren); chiều dài tự chọn theo độ dày tôn.
+- Kiểm tra khi build: mọi chi tiết là 1 khối đặc hợp lệ; trong mỗi bộ không có chi tiết, bulông, đai ốc nào chồng lấn nhau. Bộ bản lề (`HJ-7`, `HJ-7B`, `HJ-12`) dựng ở một góc mẫu; `build_set("HJ-7", (góc,))` / `build_set("HJ-12", (góc phải, góc trái))` dựng ở góc tùy ý (giá con lăn dùng cho ống dẫn hướng dốc).
+- Nhận `WALL_THICKNESS`, `PIPE_OD`, `PIPE_WALL` như mục 11; đã thử tôn `2.3` và `2.0`: cả 37 chi tiết và 34 bộ hợp lệ, không chồng lấn.
 
 ```bash
 freecadcmd scripts/build_metal_joints.py
 JOINT_CODES=H-1,HJ-1 freecadcmd scripts/build_metal_joints.py
+WALL_THICKNESS=2.3 freecadcmd scripts/build_metal_joints.py   # tôn 2.3 mm (ghi đè models/joints/)
 ```
 
 ## 6. Phụ kiện thép, chân tăng chỉnh và phụ kiện bổ sung từ Vimetco — 54 mã
@@ -137,21 +140,28 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 
 Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy trình: OP đứng phía sau, đặt thùng rỗng lên **đoạn phẳng** tầng trên và bỏ hàng; đầy thì đẩy thùng qua mép xuống **đoạn dốc**, thùng trôi về **vị trí bơm dầu** ở đầu trước; thùng rỗng trả về theo tầng dưới về lại phía OP. File lắp `models/racks/FR-2200-1L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-1L_BOM.json`.
 
-- Kích thước bao: dài 2200 × rộng 505 × cao 856 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743 / 1487 / 2167 mm).
-- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 700 ở vị trí bơm dầu → 752 ở chỗ nối (dốc 2°), miệng thùng ~850–871; thanh chặn phía trước cao 760.
-- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 752 (miệng thùng ~902), thanh chặn phía sau cao 837. Chỗ nối: 2 móc đơn `PM-4010A` trên cùng 1 thanh đỡ — ray dốc (y ±140) móc quay về phía trước, ray OP dời vào trong (y ±90) móc quay về phía sau; đáy thùng 420 nằm trên cả 2 cặp ray khi qua chỗ nối, chênh mặt con lăn < 1 mm.
+- Kích thước bao: dài 2200 × rộng 505 × cao 865 mm (đến nắp cột), 8 cột (4 hàng cột: 0 / 743.5 / 1487 / 2167 mm). Hàng cột tự chia sao cho mỗi nhịp Placon ≤ `max_span` (750 mm) và luôn có 1 hàng ở chỗ nối OP.
+- Khung giằng đáy kín ở `z = 150`: ống dọc + ống ngang ở cả 4 hàng cột, `HJ-2` ở 4 góc, `HJ-3` ở 4 cột giữa; 8 chân cột không còn đứng rời từ sàn đến tầng hồi.
+
+![Khung giằng đáy: HJ-2 ở góc, HJ-3 ở cột giữa](docs/images/FR-2200-1L_bottom_frame.png)
+
+- Tầng tiến, đoạn dốc (trên): mặt con lăn cao 700 ở vị trí bơm dầu → 752 ở chỗ nối (dốc 2°), miệng thùng ~850–871; thanh chặn phía trước cao 799.
+- Tầng tiến, vị trí OP: đoạn phẳng dài 648 mm phía sau, mặt con lăn cao 752 (miệng thùng ~902), thanh chặn phía sau cao 846. Chỗ nối: 2 móc đơn `PM-4010A` trên cùng 1 thanh đỡ — ray dốc (y ±140) móc quay về phía trước, ray OP dời vào trong (y ±90) móc quay về phía sau; đáy thùng 420 nằm trên cả 2 cặp ray khi qua chỗ nối, chênh mặt con lăn < 1 mm.
 
 ![Chỗ nối đoạn phẳng – đoạn dốc](docs/images/FR-2200-1L_op_junction.png)
 
-- Tầng hồi (dưới): mặt con lăn cao 360 phía trước, 284 phía sau (dốc 2° ngược lại), thanh chặn phía sau cao 344.
-- Thanh dẫn hướng Ø28 nằm ngang hai bên làn (cao 801 / 397), khe thùng – ống 12 mm mỗi bên.
-- Vật tư: ống LP-1100 (8 × 801.5, 12 × 673.5, 6 × 610, 11 × 402), 34 bộ `HJ-1`, 12 bộ `HJ-4`; Placon `PL-401F_WM`: 2 × 1456 (đoạn dốc), 2 × 648 (đoạn OP), 2 × 2136 (tầng hồi); đầu đỡ `PM-4010B` × 6, `PM-4010A` × 6, `PM-4010E` × 6; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
-- Bulông xuyên chống trượt: dùng lỗ có sẵn trên tay khớp (bản vẽ HJ-1/HJ-4: lỗ nhỏ cùng mặt bulông kẹp; lấy theo HJ-2: Ø4.2 cách tâm 50 mm). Sau khi lắp, khoan ống Ø4.2 qua lỗ khớp (cách đầu ống 15 mm) rồi bắt bulông M4×40 (`TS-0440`) + đai ốc `NU-0400` (mã giả định), đầu bulông quay vào trong giá — tổng 58 bulông, 58 lỗ trên ống. Cổ ôm cột không có lỗ, giữ bằng bulông kẹp M6.
+- Tầng hồi (dưới): mặt con lăn cao 360 phía trước, 284 phía sau (dốc 2° ngược lại), thanh chặn phía sau cao 384.
+- Thanh dẫn hướng Ø28 hai bên làn chạy **dốc song song mặt con lăn** (đoạn OP nằm phẳng theo con lăn): tâm ống cao hơn mặt con lăn 58–62 mm dọc cả làn (cả 2 tầng), lệch quanh 60 mm vì mỗi cột giữa có 70 mm phẳng giữa 2 chốt bản lề. Mỗi nhịp 1 ống giữa 2 tay bản lề `H-6`: `HJ-7` ở cột đầu/cuối, `HJ-12` ở cột giữa. Khe thùng – ống 12 mm mỗi bên. Thanh chặn đặt ngay trên cổ khớp bản lề cùng cột (cách 3 mm), tâm cao hơn mặt con lăn ~100 mm.
+- Nhịp Placon: ray tầng hồi dài 2136 có 4 gối đỡ, ray dốc tầng tiến 3 gối, nhịp lớn nhất 744 mm (theo phương dốc); đoạn OP 2 gối, nhịp 680 mm.
+- Vật tư: ống LP-1100 (8 × 810.6 cột; 4 × 673.5 + 2 × 610 + 4 × 402 giằng đáy; 8 × 605.9 + 2 × 542.4 + 2 × 542.0 dẫn hướng; 11 × 402 thanh đỡ / thanh chặn), 22 bộ `HJ-1`, 4 bộ `HJ-2`, 4 bộ `HJ-3`, 8 bộ `HJ-7`, 8 bộ `HJ-12`; Placon `PL-401F_WM`: 2 × 1456 (đoạn dốc), 2 × 648 (đoạn OP), 2 × 2136 (tầng hồi); đầu đỡ `PM-4010A` × 12, `PM-4010E` × 6; 8 chân `AD-3012SS` + `CN-3010MS`, 8 nắp `PJ-110C`.
+- Đầu thấp dùng `PM-4010A` như các đầu khác: đã có ống Ø28 chặn thùng nên bỏ `PM-4010B` (gờ chặn chỉ nhô 4.5 mm trên mặt con lăn).
+- Ốc đầu đỡ PM (**chỉ có trong BOM, chưa dựng 3D**): mỗi `PM-4010A` / `PM-4010E` 1 bulông M6×40 (`WB-0640`) + `NU-0600` kẹp ống qua lỗ Ø6.5 hai chân, 1 bulông M6×12 (`WB-0612`) + `NU-0600` bắt máng từ dưới lên qua đáy máng đỡ và gân đáy Placon (khoan Ø6.5; `PM-4010E` khoan thêm mặt đỡ), đai ốc nằm trên gân, dưới con lăn — tổng 18 + 18 bulông, 36 đai ốc (`pm_fasteners` trong BOM). Mã `WB-0640` / `WB-0612` giả định. Vị trí lỗ trên PM chưa có bản vẽ: trong model, lỗ kẹp nằm ngang tâm ống (bulông sẽ xuyên ống) và chân sau sát đầu máng Placon, nên cần đối chiếu hàng thật trước khi đặt hàng.
+- Bulông xuyên chống trượt: dùng lỗ có sẵn trên tay khớp `HJ-1` / `HJ-2` / `HJ-3` (bản vẽ HJ-1/HJ-4: lỗ nhỏ cùng mặt bulông kẹp; lấy theo HJ-2: Ø4.2 cách tâm 50 mm). Sau khi lắp, khoan ống Ø4.2 qua lỗ khớp (cách đầu ống 15 mm) rồi bắt bulông M4×40 (`TS-0440`) + đai ốc `NU-0400` (mã giả định), đầu bulông quay vào trong giá — tổng 42 bulông, 42 lỗ trên ống. Cổ ôm cột không có lỗ, giữ bằng bulông kẹp M6. Khớp bản lề `HJ-7` / `HJ-12` của ống dẫn hướng không có bulông xuyên (chỉ bulông kẹp M6).
 
-![Bulông xuyên khớp](docs/images/FR-2200-1L_joint_pins.png)
+![Cột trước tầng tiến: thanh đỡ + móc PM, bản lề HJ-7 của ống dẫn hướng dốc, thanh chặn, bulông xuyên](docs/images/FR-2200-1L_joint_pins.png)
 
 - Kiểm tra: không va chạm giữa thùng, Placon, khớp, ống, bulông; chồng lấn chỉ ở chỗ kẹp PM ép lên ống và ren chân tăng chỉnh.
-- Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng.
+- Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng, `max_span`, `guide_above_rt`.
 
 ```bash
 RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=2 freecadcmd scripts/build_flow_rack.py
@@ -170,7 +180,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── accessories.py     # Phụ kiện MT-5xxx, chân tăng chỉnh, phụ kiện Vimetco
 │   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
 │   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
-│   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi)
+│   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi), khung đáy, dẫn hướng dốc
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -190,8 +200,8 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
 ├── models/placon/caps/    # Nắp bịt PJ-140ST, PJ-140AL
-├── models/joints/parts/   # 31 chi tiết H-xx + 4 chi tiết VMC-H (FCStd + STEP)
-├── models/joints/sets/    # 30 bộ HJ-xx + 3 bộ VMC-HJ kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
+├── models/joints/parts/   # 33 chi tiết H-xx (kể cả H-2, H-3) + 4 chi tiết VMC-H (FCStd + STEP)
+├── models/joints/sets/    # 31 bộ HJ-xx (kể cả HJ-2) + 3 bộ VMC-HJ kèm bulông/đai ốc (FCStd + STEP) + specs.json ở models/joints/
 ├── models/joints/plastic/ # 25 khớp nhựa (FCStd + STEP) + specs.json
 ├── models/accessories/    # accessories/ (39), adjusters/ (10), vimetco/ (5) + specs.json
 ├── models/crates/         # 29 thùng nhựa (FCStd + STEP) + specs.json
