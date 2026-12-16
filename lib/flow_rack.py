@@ -68,8 +68,9 @@ class FlowRackSpec:
     hook_low: str = "PM-4010B"
     hook_high: str = "PM-4010A"
     saddle: str = "PM-4010E"
-    double: str = "PM-4010DA"  # joins the sloped and the flat track over one pipe
     op_len: float = 680.0  # flat OP station at the rear of the top level (post spacing); 0 = none
+    op_rail_offset: float = 90.0  # flat OP rails sit inside the sloped ones: both hooks share one pipe
+    op_hook: str = "PM-4010A"  # single hooks at the slope / flat junction
     foot_z: float = 52.0  # pipe bottom above the floor (AD-3012SS + CN-3010MS)
     notes: List[str] = field(default_factory=list)
 
@@ -107,20 +108,19 @@ class FlowRackSpec:
         return [0.0, self.lp / 2.0, self.lp]
 
     def op_geometry(self) -> Dict[str, float]:
-        """Double mount at x_op, tilted by half the slope: the sloped channel touches the
-        outer end of its front cradle, the flat channel the outer end of its rear cradle."""
-        m = MOUNT_SPECS[self.double]
-        top_h = STEEL_SPECS[self.track].top_h
-        x_out = m.gap / 2.0 + m.t + m.cradle_len
-        zf = cradle_floor_z(m)
-        phi = self.a / 2.0
-        r = rot_slope(phi)
-        p = r.multVec(Vector(-x_out, 0, zf))  # relative to the pipe centre
-        z_us = lambda x: self.feed_front_rt + x * math.tan(self.a) - top_h / math.cos(self.a)
-        zc = z_us(self.x_op + p.x) - p.z
-        q = r.multVec(Vector(x_out, 0, zf))
-        flat_us = zc + q.z
-        return {"zc": zc, "phi": phi, "x_out": x_out, "zf": zf, "flat_rt": flat_us + top_h}
+        """Junction pipe at x_op: the sloped rails end on it with a hook facing the front,
+        the flat OP rails (further in, op_rail_offset) start on it with a hook facing the rear."""
+        m = MOUNT_SPECS[self.op_hook]
+        h = cradle_floor_z(m) + STEEL_SPECS[self.track].top_h
+        zc = self.feed_front_rt + self.x_op * math.tan(self.a) - h / math.cos(self.a)
+        return {"zc": zc, "flat_rt": zc + h}
+
+    def op_rails_y(self) -> List[float]:
+        out = []
+        for k in range(self.lanes):
+            yc = (self.ys[k] + self.ys[k + 1]) / 2.0
+            out += [yc - self.op_rail_offset, yc + self.op_rail_offset]
+        return out
 
     @property
     def a(self) -> float:
@@ -362,23 +362,24 @@ class RackBuilder:
                 p1 = cr + rot_rear.multVec(Vector(track_origin(mr)[0], 0, cradle_floor_z(mr)))
                 self.track(p0, p1, a, f"tầng {name}")
                 continue
-            # sloped part up to the double mount, flat OP part behind it
+            # sloped part: ends on the junction pipe with a hook facing the front
             g = s.op_geometry()
+            mo = MOUNT_SPECS[s.op_hook]
             cb = Vector(s.x_op, y, g["zc"])
-            rphi = rot_slope(g["phi"])
-            self.mount(s.double, cb, rphi)
-            x_in = track_origin(MOUNT_SPECS[s.double])[0]
-            d = rot.multVec(Vector(1, 0, 0))
-            pa = cb + rphi.multVec(Vector(-g["x_out"], 0, g["zf"]))
-            p1 = pa + d * ((g["x_out"] - x_in) / math.cos(a - g["phi"]))
+            self.mount(s.op_hook, cb, rot_rear)
+            p1 = cb + rot_rear.multVec(Vector(track_origin(mo)[0], 0, cradle_floor_z(mo)))
             self.track(p0, p1, a, "tầng tiến (đoạn dốc)")
-            qa = cb + rphi.multVec(Vector(g["x_out"], 0, g["zf"]))
-            f0 = qa - Vector((g["x_out"] - x_in) / math.cos(g["phi"]), 0, 0)
-            cr = Vector(x1, y, zc[x1])
-            rr = RZ180
-            self.mount(r_code, cr, rr)
-            f1 = cr + rr.multVec(Vector(track_origin(mr)[0], 0, cradle_floor_z(mr)))
-            self.track(f0, f1, 0.0, "tầng tiến (đoạn phẳng OP)")
+        if op:  # flat OP rails, from the junction pipe to the rear pipe
+            g = s.op_geometry()
+            mo = MOUNT_SPECS[s.op_hook]
+            for y in s.op_rails_y():
+                cb = Vector(s.x_op, y, g["zc"])
+                self.mount(s.op_hook, cb, Rotation())
+                f0 = cb + Vector(track_origin(mo)[0], 0, cradle_floor_z(mo))
+                cr = Vector(x1, y, zc[x1])
+                self.mount(r_code, cr, RZ180)
+                f1 = cr + RZ180.multVec(Vector(track_origin(mr)[0], 0, cradle_floor_z(mr)))
+                self.track(f0, f1, 0.0, "tầng tiến (đoạn phẳng OP)")
         return zc
 
     # ------------------------------------------------------------------ crates

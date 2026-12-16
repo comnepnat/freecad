@@ -124,7 +124,7 @@ def main():
                                         "guide_z": s.guide_z("return"),
                                         "stopper_z": round(s.rt("return", s.lp) + s.stop_above_rt, 1)},
         },
-        "op_station": ({"note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua PM-4010DA "
+        "op_station": ({"note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua chỗ nối (2 móc PM-4010A trên 1 thanh đỡ, ray OP ±90 / ray dốc ±140) "
                                 "xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
                         "flat_from_x": round(s.x_op, 1), "roller_top": round(s.rt("feed", s.lp), 1),
                         "rear_stopper_z": round(s.op_stop_z, 1)} if s.op_len > 0 else None),

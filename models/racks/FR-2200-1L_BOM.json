@@ -20,7 +20,7 @@
   }
  },
  "op_station": {
-  "note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua PM-4010DA xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
+  "note": "Đoạn sau tầng tiến nằm phẳng: OP đặt thùng bỏ hàng, đầy thì đẩy qua chỗ nối (2 móc PM-4010A trên 1 thanh đỡ, ray OP ±90 / ray dốc ±140) xuống đoạn dốc, trôi về vị trí bơm dầu ở đầu trước",
   "flat_from_x": 1487.0,
   "roller_top": 977.9,
   "rear_stopper_z": 1050.0
@@ -91,7 +91,7 @@
   },
   {
    "item": "Placon PL-401F_WM",
-   "length_mm": 1456.8,
+   "length_mm": 1457.0,
    "qty": 2,
    "use": [
     "Placon PL-401F_WM tầng tiến (đoạn dốc)"
@@ -99,7 +99,7 @@
   },
   {
    "item": "Placon PL-401F_WM",
-   "length_mm": 647.8,
+   "length_mm": 648.0,
    "qty": 2,
    "use": [
     "Placon PL-401F_WM tầng tiến (đoạn phẳng OP)"
@@ -115,9 +115,8 @@
   "NU-0600": 58,
   "PJ-110C": 8,
   "PL-401F_WM": 6,
-  "PM-4010A": 2,
+  "PM-4010A": 6,
   "PM-4010B": 6,
-  "PM-4010DA": 2,
   "PM-4010E": 6,
   "TS-0440": 58,
   "WB-0625": 58
