@@ -127,16 +127,16 @@ def main():
     top = s.post_top + 2.0
     rt_f0, rt_op = s.rt("feed", 0), s.rt("feed", lp)
     rt_r0, rt_r1 = s.rt("return", 0), s.rt("return", lp)
-    stop_f = rt_f0 + s.stop_above_rt
-    stop_r = rt_r1 + s.stop_above_rt
+    stop_f, stop_r = s.stop_z("feed"), s.stop_z("return")
+    gz_f, gz_r = s.guide_plan("feed")[0][0], s.guide_plan("return")[0][0]
     sh.dim(P(-ro, top), P(lp + ro, top), 14, text=f"{lp + 2 * ro:.0f}")
     for x0, x1 in zip(xs[:-1], xs[1:]):
         sh.dim(P(x0, top), P(x1, top), 7, text=f"{x1 - x0:.1f}".rstrip("0").rstrip("."))
     sh.dim(P(-ro, 0), P(-ro, top), -31, vertical=True, text=f"{top:.0f}")
     # heights at the front (left)
     for z, lab in ((rt_f0, f"{rt_f0:.0f} mặt con lăn"), (stop_f, f"{stop_f:.0f} chặn"),
-                   (s.guide_z("feed"), f"{s.guide_z('feed'):.0f} dẫn hướng"),
-                   (rt_r0, f"{rt_r0:.0f} mặt con lăn"), (s.guide_z("return"), f"{s.guide_z('return'):.0f} dẫn hướng"),
+                   (gz_f, f"{gz_f:.0f} khớp dẫn hướng"),
+                   (rt_r0, f"{rt_r0:.0f} mặt con lăn"), (gz_r, f"{gz_r:.0f} khớp dẫn hướng"),
                    (s.bottom_beam_z, f"{s.bottom_beam_z:.0f} giằng")):
         x, y = P(-ro - 1, z)
         sh.level(x - 1.5, y, lab)
@@ -197,7 +197,7 @@ def main():
     sh.text(tb[0] + 3, tb[1] + 38, "Tầng trên: OP (sau, phẳng) → dốc → vị trí bơm dầu (trước)", size=5.8, va="center")
     sh.text(tb[0] + 3, tb[1] + 26, f"Tầng dưới: hồi thùng rỗng về OP, dốc {s.slope_deg:g}°.  Thùng {s.crate} 610×420×150, {s.crate_kg:g} kg",
             size=5.8, va="center")
-    sh.text(tb[0] + 3, tb[1] + 14, "Ống Ø28 LP-1100, khớp HJ-1 / HJ-4 (+ bulông M4 xuyên), Placon PL-401F, PM-4010A/B/E",
+    sh.text(tb[0] + 3, tb[1] + 14, "Ống Ø28 LP-1100, khớp HJ-1/2/3/7/12 (+ bulông M4 xuyên), Placon PL-401F, PM-4010A/E",
             size=5.4, va="center")
     sh.text(tb[0] + 3, tb[1] + 5, "Đơn vị: mm    Tỉ lệ 1:10 (A3)    Cao độ tính từ sàn", size=5.8, va="center")
     # cut list
@@ -210,10 +210,11 @@ def main():
     for k, ((item, L), n) in enumerate(sorted(rows.items(), key=lambda kv: (kv[0][0], -kv[0][1]))):
         sh.text(300, y0 - 4 - 4.2 * k, f"{item:16s} L = {L:7.1f}   × {n}", size=5.8, family="DejaVu Sans Mono")
     parts = b.counts
-    k0 = len(rows) + 1
-    for k, code in enumerate(("HJ-1", "HJ-4", "PM-4010A", "PM-4010B", "PM-4010E", "TS-0440", "AD-3012SS", "PJ-110C")):
-        if code in parts:
-            sh.text(300, y0 - 4 - 4.2 * (k0 + k), f"{code:16s} × {parts[code]}", size=5.8, family="DejaVu Sans Mono")
+    codes = [c for c in ("HJ-1", "HJ-2", "HJ-3", "HJ-4", "HJ-7", "HJ-12", "PM-4010A", "PM-4010B", "PM-4010E",
+                         "TS-0440", "AD-3012SS", "PJ-110C") if c in parts]
+    sh.text(362, y0 + 4, "PHỤ KIỆN", size=7, weight="bold")
+    for k, code in enumerate(codes):
+        sh.text(362, y0 - 4 - 4.2 * k, f"{code:10s} × {parts[code]}", size=5.8, family="DejaVu Sans Mono")
 
     out_dir = os.path.join(REPO_ROOT, "docs", "drawings")
     os.makedirs(out_dir, exist_ok=True)
