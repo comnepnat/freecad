@@ -7,11 +7,11 @@ leveling feet with CN-3010MS cap nuts, PJ-110C top caps, H150 crates.
 
 Frame (world):
   - X along the lanes, X = 0 is the front (picking side) post axis, X = LP the rear.
-  - Y across the rack, centred; posts on a 3 x 3 grid (X: 0, LP/2, LP; Y: -W/2, 0, +W/2).
+  - Y across the rack, centred; posts on a 3 x (lanes + 1) grid (X: 0, LP/2, LP; Y: one line per lane side).
   - Z up from the floor.
 
 Every number below is a parameter; defaults follow the request:
-length 2.2 m, top level about 1.1 m, H150 crates (610 along the lane), 25 kg each.
+length 2.2 m, 1 lane, top level about 1.1 m, H150 crates (610 along the lane), 25 kg each.
 """
 
 import math
@@ -39,9 +39,8 @@ R = 14.0
 
 @dataclass
 class FlowRackSpec:
-    code: str = "FR-2200-2L"
     length: float = 2200.0  # overall, joint collar to joint collar
-    lanes: int = 2
+    lanes: int = 1
     crate: str = "H150"
     crate_kg: float = 25.0
     crates_per_lane: int = 3
@@ -61,6 +60,10 @@ class FlowRackSpec:
     notes: List[str] = field(default_factory=list)
 
     # ------------------------------------------------------------------ derived
+    @property
+    def code(self) -> str:
+        return f"FR-{self.length:g}-{self.lanes}L"
+
     @property
     def lp(self) -> float:  # post axis span along X
         return self.length - 2 * mj.R_O

@@ -2,7 +2,7 @@
 
 Usage:
   freecadcmd scripts/build_flow_rack.py
-  RACK_LENGTH=2200 RACK_LANES=2 RACK_SLOPE=3 freecadcmd scripts/build_flow_rack.py
+  RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=3 freecadcmd scripts/build_flow_rack.py
 """
 
 import json
@@ -73,7 +73,7 @@ def render(comps, path, eye, w, h):
 def main():
     s = FlowRackSpec(
         length=float(os.environ.get("RACK_LENGTH", 2200)),
-        lanes=int(os.environ.get("RACK_LANES", 2)),
+        lanes=int(os.environ.get("RACK_LANES", 1)),
         slope_deg=float(os.environ.get("RACK_SLOPE", 3.0)),
     )
     b = RackBuilder(s)
