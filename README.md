@@ -137,10 +137,10 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 
 Giá FIFO dài 2.2 m, 2 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng, 3 thùng/làn). File lắp `models/racks/FR-2200-2L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-2L_BOM.json`.
 
-- Kích thước bao: dài 2200 × rộng 977 × cao 1199 mm (đến nắp cột), 9 cột trên lưới 3 × 3.
+- Kích thước bao: dài 2200 × rộng 977 × cao 1200 mm (đến nắp cột), 9 cột trên lưới 3 × 3.
 - Tầng tiến (trên): mặt con lăn cao 1050 ở đầu lấy hàng, 1164 ở đầu nạp (dốc 3°), thanh chặn phía trước cao 1110.
 - Tầng hồi (dưới): mặt con lăn cao 650 phía trước, 536 phía sau (dốc 3° ngược lại), thanh chặn phía sau cao 596.
-- Thanh dẫn hướng Ø28 nằm ngang giữa các làn và hai bên (cao 1180 / 668), khe thùng – ống 12 mm mỗi bên.
+- Thanh dẫn hướng Ø28 nằm ngang giữa các làn và hai bên (cao 1182 / 668), khe thùng – ống 12 mm mỗi bên.
 - Vật tư: ống LP-1100 (9 × 1146.5, 18 × 1013.5, 16 × 402), 34 bộ `HJ-1`, 17 bộ `HJ-4`, 8 thanh Placon `PL-401F_WM` dài 2138 (2 thanh/làn/tầng), mỗi thanh 1 `PM-4010B` ở đầu thấp, 1 `PM-4010A` ở đầu cao, 1 `PM-4010E` đỡ giữa; 9 chân `AD-3012SS` + `CN-3010MS`, 9 nắp `PJ-110C`.
 - Kiểm tra: không va chạm giữa thùng, Placon, khớp, ống; chồng lấn chỉ ở chỗ kẹp PM ép lên ống và ren chân tăng chỉnh.
 - Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng.
