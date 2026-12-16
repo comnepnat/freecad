@@ -130,7 +130,26 @@ Thùng nhựa đặc (sóng bít) và khay linh kiện, tách riêng khỏi cata
 CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 ```
 
-## 9. Cấu trúc thư mục
+## 9. Giá con lăn 2 tầng FR-2200-2L (tầng trên tiến, tầng dưới hồi)
+
+![Giá con lăn FR-2200-2L](docs/images/FR-2200-2L_iso.png)
+![Hình chiếu cạnh](docs/images/FR-2200-2L_side.png)
+
+Giá FIFO dài 2.2 m, 2 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng, 3 thùng/làn). File lắp `models/racks/FR-2200-2L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-2L_BOM.json`.
+
+- Kích thước bao: dài 2200 × rộng 977 × cao 1199 mm (đến nắp cột), 9 cột trên lưới 3 × 3.
+- Tầng tiến (trên): mặt con lăn cao 1050 ở đầu lấy hàng, 1164 ở đầu nạp (dốc 3°), thanh chặn phía trước cao 1110.
+- Tầng hồi (dưới): mặt con lăn cao 650 phía trước, 536 phía sau (dốc 3° ngược lại), thanh chặn phía sau cao 596.
+- Thanh dẫn hướng Ø28 nằm ngang giữa các làn và hai bên (cao 1180 / 668), khe thùng – ống 12 mm mỗi bên.
+- Vật tư: ống LP-1100 (9 × 1146.5, 18 × 1013.5, 16 × 402), 34 bộ `HJ-1`, 17 bộ `HJ-4`, 8 thanh Placon `PL-401F_WM` dài 2138 (2 thanh/làn/tầng), mỗi thanh 1 `PM-4010B` ở đầu thấp, 1 `PM-4010A` ở đầu cao, 1 `PM-4010E` đỡ giữa; 9 chân `AD-3012SS` + `CN-3010MS`, 9 nắp `PJ-110C`.
+- Kiểm tra: không va chạm giữa thùng, Placon, khớp, ống; chồng lấn chỉ ở chỗ kẹp PM ép lên ống và ren chân tăng chỉnh.
+- Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng.
+
+```bash
+RACK_LENGTH=2200 RACK_LANES=2 RACK_SLOPE=3 freecadcmd scripts/build_flow_rack.py
+```
+
+## 10. Cấu trúc thư mục
 
 ```text
 ├── lib/
@@ -140,6 +159,7 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 │   ├── accessories.py     # Phụ kiện MT-5xxx, chân tăng chỉnh, phụ kiện Vimetco
 │   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
 │   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
+│   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -152,7 +172,8 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 │   ├── build_placon_mounts.py  # Dựng, kiểm tra và xuất đầu đỡ PM + nắp bịt
 │   ├── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
 │   ├── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh / khớp nhựa
-│   └── build_crates.py         # Dựng, kiểm tra và xuất thùng nhựa
+│   ├── build_crates.py         # Dựng, kiểm tra và xuất thùng nhựa
+│   └── build_flow_rack.py      # Dựng, kiểm tra va chạm, xuất giá con lăn + BOM
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
@@ -162,6 +183,7 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 ├── models/joints/plastic/ # 25 khớp nhựa (FCStd + STEP) + specs.json
 ├── models/accessories/    # accessories/ (39), adjusters/ (10), vimetco/ (5) + specs.json
 ├── models/crates/         # 29 thùng nhựa (FCStd + STEP) + specs.json
+├── models/racks/          # Giá FR-2200-2L (FCStd + STEP) + BOM
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
     ├── placon_steel.png   # Ảnh tổng hợp 19 mã Placon thép
@@ -172,10 +194,11 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
     ├── adjusters.png      # Ảnh tổng hợp chân tăng chỉnh / nắp / bích ren
     ├── vimetco_extras.png # Ảnh tổng hợp phụ kiện bổ sung từ Vimetco
     ├── plastic_joints.png # Ảnh tổng hợp khớp nhựa
-    └── crates.png         # Ảnh tổng hợp thùng nhựa
+    ├── crates.png         # Ảnh tổng hợp thùng nhựa
+    └── FR-2200-2L_*.png   # Ảnh giá con lăn 2 tầng
 ```
 
-## 10. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
+## 11. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
 
 Mặc định thư viện dùng tôn dập **`2.5 mm`** (cho đường kính ngoài `Ø33` như catalogue) và ống mẫu dày **`1.0 mm`** (Logiform `LP-1100`; `LP-1140` = `1.4 mm`, `LP-1200` = `2.0 mm`). Bạn có thể đổi độ dày tôn, đường kính hoặc độ dày ống rồi chạy lại bằng `freecadcmd`:
 
