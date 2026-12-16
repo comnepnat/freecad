@@ -3,20 +3,20 @@
  "overall_mm": {
   "length": 2200,
   "width": 505,
-  "height": 1200
+  "height": 1050
  },
  "levels": {
   "feed (tầng trên, tiến)": {
-   "roller_top_front": 1050.0,
-   "roller_top_rear": 1163.6,
-   "guide_z": 1182,
-   "stopper_z": 1110.0
+   "roller_top_front": 900.0,
+   "roller_top_rear": 1013.6,
+   "guide_z": 1032,
+   "stopper_z": 960.0
   },
   "return (tầng dưới, hồi)": {
-   "roller_top_front": 650.0,
-   "roller_top_rear": 536.4,
-   "guide_z": 668,
-   "stopper_z": 596.4
+   "roller_top_front": 560.0,
+   "roller_top_rear": 446.4,
+   "guide_z": 578,
+   "stopper_z": 506.4
   }
  },
  "slope_deg": 3.0,
@@ -32,20 +32,20 @@
  "cut_list": [
   {
    "item": "LP-1100 Ø28",
-   "length_mm": 1146.5,
-   "qty": 6,
-   "use": [
-    "cột"
-   ]
-  },
-  {
-   "item": "LP-1100 Ø28",
    "length_mm": 1013.5,
    "qty": 12,
    "use": [
     "thanh dẫn hướng tầng hồi",
     "thanh dẫn hướng tầng tiến",
     "thanh giằng dưới"
+   ]
+  },
+  {
+   "item": "LP-1100 Ø28",
+   "length_mm": 996.5,
+   "qty": 6,
+   "use": [
+    "cột"
    ]
   },
   {
