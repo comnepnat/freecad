@@ -25,6 +25,7 @@ from lib import accessories as acc
 from lib import metal_joints as mj
 from lib import plastic_joints as pj
 from lib.crates import CRATES
+from lib.fasteners import make_nut_nu0600, make_socket_screw
 from lib.pipe import make_lean_pipe
 from lib.placon import STEEL_SPECS, build_placon
 from lib.placon_mounts import MOUNT_SPECS, cradle_floor_z, make_mount, track_origin
@@ -35,6 +36,13 @@ FOOT_COLOR = (0.55, 0.57, 0.60)
 CAP_COLOR = (0.15, 0.15, 0.16)
 STOP = 35.0  # pipe end distance from the joint centre (HJ-1 / HJ-4 arm stop)
 R = 14.0
+# Through bolts (drilled after assembly) so joints cannot slip on / off the pipes:
+# one across each collar + post, one across each arm socket + pipe end.
+PIN_D = 6.5  # drilled hole
+PIN_LEN = 40.0  # M6 x 40 socket head screw
+PIN_CODE = "WB-0640"
+PIN_ARM_X = STOP + 15.0  # hole 15 mm from the pipe end, in the middle of the 30 mm socket
+ARMS = {"HJ-1": (0.0,), "HJ-4": (0.0, 180.0)}
 
 
 @dataclass
@@ -106,7 +114,8 @@ class FlowRackSpec:
 
     @property
     def post_top(self) -> float:
-        return self.guide_z("feed") + mj.R_O
+        # 8 mm of post above the top collar so the PJ-110C cap clears the collar through bolt
+        return self.guide_z("feed") + mj.R_O + 8.0
 
     def rails_y(self) -> List[float]:
         out = []
@@ -137,7 +146,8 @@ class RackBuilder:
         self.comps: List[Dict] = []
         self.cut_list: List[Tuple[str, float]] = []
         self.counts: Dict[str, int] = {}
-        self._sets: Dict[str, List[Dict]] = {}
+        self._sets: Dict[str, Tuple[List[Dict], List[Part.Shape]]] = {}
+        self.drills: List[Part.Shape] = []
 
     # ------------------------------------------------------------------ helpers
     def add(self, name, label, shape, color, group):
@@ -147,17 +157,57 @@ class RackBuilder:
     def count(self, code, n=1):
         self.counts[code] = self.counts.get(code, 0) + n
 
+    def _pins(self, code: str):
+        """Hole cylinders and through bolts of a joint set, in the set frame."""
+        r, ro, L = PIN_D / 2.0, mj.R_O, 4 * mj.R_O
+        holes = [Part.makeCylinder(r, L, Vector(0, -L / 2, 0), Vector(0, 1, 0))]  # collar + post
+        bolts = [Placement(Vector(0, -ro, 0), mj.ROT_Z_TO_Y)]
+        nuts = [Placement(Vector(0, ro, 0), mj.ROT_Z_TO_Y)]
+        for a in ARMS[code]:  # arm socket + pipe end, vertical, head on top
+            c = Rotation(Vector(0, 1, 0), -a).multVec(Vector(PIN_ARM_X, 0, 0))
+            holes.append(Part.makeCylinder(r, L, c + Vector(0, 0, -L / 2), Vector(0, 0, 1)))
+            bolts.append(Placement(c + Vector(0, 0, ro), mj.ROT_Z_TO_MZ))
+            nuts.append(Placement(c + Vector(0, 0, -ro), mj.ROT_Z_TO_MZ))
+        return holes, bolts, nuts
+
     def joint(self, code: str, post: Tuple[float, float], z: float, arm_deg: float):
-        """HJ set with its collar on a post (axis Z) and arm(s) pointing at arm_deg in XY."""
+        """HJ set with its collar on a post (axis Z) and arm(s) pointing at arm_deg in XY,
+        drilled and pinned with through bolts."""
         if code not in self._sets:
-            self._sets[code] = mj.build_set(code)
+            holes, bolts, nuts = self._pins(code)
+            comps = []
+            for c in mj.build_set(code):
+                c = dict(c)
+                if c["group"] == "joint":
+                    c["shape"] = c["shape"].cut(holes)
+                comps.append(c)
+            bolt, nut = make_socket_screw(6.0, PIN_LEN), make_nut_nu0600()
+            comps += [{"label": PIN_CODE, "group": "fastener", "color": mj.BOLT_COLOR, "shape": mj.tf(bolt, b)}
+                      for b in bolts]
+            comps += [{"label": "NU-0600", "group": "fastener", "color": mj.NUT_COLOR, "shape": mj.tf(nut, n)}
+                      for n in nuts]
+            self._sets[code] = (comps, holes)
+        comps, holes = self._sets[code]
         pl = Placement(Vector(post[0], post[1], z), Rotation(Vector(0, 0, 1), arm_deg))
-        for c in self._sets[code]:
+        for c in comps:
             grp = "joint" if c["group"] == "joint" else "fastener"
             self.add(c["label"].split(" ")[0].replace("-", "_"), c["label"], mj.tf(c["shape"], pl), c["color"], grp)
             if grp == "fastener":
                 self.count(c["label"])
+        self.drills += [mj.tf(h, pl) for h in holes]
         self.count(code)
+
+    def drill_pipes(self):
+        """Cut the through-bolt holes into the posts and pipe ends."""
+        for c in self.comps:
+            if c["group"] != "pipe":
+                continue
+            bb = c["shape"].BoundBox
+            hits = [h for h in self.drills if h.BoundBox.intersect(bb)]
+            hits = [h for h in hits if c["shape"].common(h).Volume > 1e-3]
+            if hits:
+                c["shape"] = c["shape"].cut(hits)
+                c["holes"] = len(hits)
 
     def pipe(self, tag, p0: Vector, p1: Vector):
         sh = _pipe(p0, p1, self.s.pipe_wall)
@@ -285,6 +335,7 @@ class RackBuilder:
         self.zc = {"feed": self.level("feed"), "return": self.level("return")}
         self.crates("feed", s.crates_per_lane)
         self.crates("return", 1)
+        self.drill_pipes()
         return self.comps
 
 

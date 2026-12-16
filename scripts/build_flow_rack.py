@@ -130,10 +130,16 @@ def main():
         "load": load,
         "cut_list": rows,
         "parts": dict(sorted(b.counts.items())),
+        "through_bolts": {
+            "note": "Khoan Ø6.5 xuyên khớp + ống sau khi lắp, bắt M6x40 + đai ốc: 1 lỗ ở cổ ôm cột, "
+                    "1 lỗ ở mỗi tay khớp (cách đầu ống 15 mm)",
+            "bolts_M6x40": b.counts.get("WB-0640", 0),
+            "holes_in_pipes": sum(c.get("holes", 0) for c in comps),
+        },
     }
     with open(os.path.join(out_dir, f"{s.code}_BOM.json"), "w", encoding="utf-8") as f:
         json.dump(bom, f, ensure_ascii=False, indent=1)
-    print(json.dumps({k: bom[k] for k in ("overall_mm", "levels", "load", "parts")}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: bom[k] for k in ("overall_mm", "levels", "load", "parts", "through_bolts")}, ensure_ascii=False, indent=1))
     for r in rows:
         print(f"  {r['item']:14s} L={r['length_mm']:7.1f} x{r['qty']:2d}  {', '.join(r['use'])}")
 

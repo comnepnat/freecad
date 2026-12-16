@@ -137,12 +137,16 @@ CRATE_CODES=A6,A8 freecadcmd scripts/build_crates.py
 
 Giá FIFO dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng, 3 thùng trên tầng tiến). File lắp `models/racks/FR-2200-1L.step` / `.FCStd`, bảng vật tư và chiều dài cắt ống trong `FR-2200-1L_BOM.json`.
 
-- Kích thước bao: dài 2200 × rộng 505 × cao 1050 mm (đến nắp cột), 6 cột.
+- Kích thước bao: dài 2200 × rộng 505 × cao 1058 mm (đến nắp cột), 6 cột.
 - Tầng tiến (trên): mặt con lăn cao 900 ở đầu lấy hàng, 1014 ở đầu nạp (dốc 3°), miệng thùng cao khoảng 1050–1164; thanh chặn phía trước cao 960.
 - Tầng hồi (dưới): mặt con lăn cao 560 phía trước, 446 phía sau (dốc 3° ngược lại), thanh chặn phía sau cao 506.
 - Thanh dẫn hướng Ø28 nằm ngang hai bên làn (cao 1032 / 578), khe thùng – ống 12 mm mỗi bên.
-- Vật tư: ống LP-1100 (6 × 996.5, 12 × 1013.5, 8 × 402), 28 bộ `HJ-1`, 6 bộ `HJ-4`, 4 thanh Placon `PL-401F_WM` dài 2138 (2 thanh/tầng), mỗi thanh 1 `PM-4010B` ở đầu thấp, 1 `PM-4010A` ở đầu cao, 1 `PM-4010E` đỡ giữa; 6 chân `AD-3012SS` + `CN-3010MS`, 6 nắp `PJ-110C`.
-- Kiểm tra: không va chạm giữa thùng, Placon, khớp, ống; chồng lấn chỉ ở chỗ kẹp PM ép lên ống và ren chân tăng chỉnh.
+- Vật tư: ống LP-1100 (6 × 1004.5, 12 × 1013.5, 8 × 402), 28 bộ `HJ-1`, 6 bộ `HJ-4`, 4 thanh Placon `PL-401F_WM` dài 2138 (2 thanh/tầng), mỗi thanh 1 `PM-4010B` ở đầu thấp, 1 `PM-4010A` ở đầu cao, 1 `PM-4010E` đỡ giữa; 6 chân `AD-3012SS` + `CN-3010MS`, 6 nắp `PJ-110C`.
+- Bulông xuyên chống trượt: mỗi khớp khoan Ø6.5 xuyên qua khớp + ống sau khi lắp và bắt bulông M6×40 (`WB-0640`, giả định mã) + đai ốc `NU-0600`: 1 lỗ ngang qua cổ ôm và cột, 1 lỗ đứng qua mỗi tay khớp, cách đầu ống 15 mm — tổng 74 bulông, 74 lỗ trên ống.
+
+![Bulông xuyên khớp](docs/images/FR-2200-1L_joint_pins.png)
+
+- Kiểm tra: không va chạm giữa thùng, Placon, khớp, ống, bulông; chồng lấn chỉ ở chỗ kẹp PM ép lên ống và ren chân tăng chỉnh.
 - Tham số trong `lib/flow_rack.py` (`FlowRackSpec`): chiều dài, số làn, độ dốc, chiều cao từng tầng, loại thùng.
 
 ```bash
