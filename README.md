@@ -157,6 +157,9 @@ Giá dài 2.2 m, 1 làn, thùng `H150` (610 dọc theo giá, 25 kg/thùng). Quy 
 RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=2 freecadcmd scripts/build_flow_rack.py
 ```
 
+Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đứng, bằng + bảng cắt): [docs/drawings/FR-2200-1L_2D.pdf](docs/drawings/FR-2200-1L_2D.pdf), dựng lại bằng `freecadcmd scripts/draw_flow_rack.py` (~10–15 phút).
+
+
 ## 10. Cấu trúc thư mục
 
 ```text
@@ -181,7 +184,8 @@ RACK_LENGTH=2200 RACK_LANES=1 RACK_SLOPE=2 freecadcmd scripts/build_flow_rack.py
 │   ├── build_metal_joints.py   # Dựng, kiểm tra và xuất khớp kim loại H-xx / HJ-xx
 │   ├── build_accessories.py    # Dựng, kiểm tra và xuất phụ kiện / chân tăng chỉnh / khớp nhựa
 │   ├── build_crates.py         # Dựng, kiểm tra và xuất thùng nhựa
-│   └── build_flow_rack.py      # Dựng, kiểm tra va chạm, xuất giá con lăn + BOM
+│   ├── build_flow_rack.py      # Dựng, kiểm tra va chạm, xuất giá con lăn + BOM
+│   └── draw_flow_rack.py       # Bản vẽ 2D có kích thước (PDF/PNG) của giá con lăn
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
 ├── models/placon/mounts/  # 30 mã đầu đỡ PM (FCStd + STEP) + specs.json
