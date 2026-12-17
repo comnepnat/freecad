@@ -38,10 +38,14 @@ Bộ **HJ-2** gồm 6 chi tiết thành phần được lắp sẵn theo đúng 
 │   └── joints/
 │       └── hj2.py         # Dựng hình H-2, H-3 và cụm lắp HJ-2
 ├── scripts/
-│   └── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh
-├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
+│   ├── build_hj2.py       # Script chạy headless tạo toàn bộ file CAD & ảnh HJ-2
+│   └── build_pblsn4.py    # Script dựng tham số hóa đầy đủ lịch sử PartDesign cho PBLSN4
+├── models/
+│   ├── hj2/               # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
+│   └── pblsn4/            # File PBLSN4.FCStd (đầy đủ lịch sử + Params) & bản vẽ gốc pblsn4.dxf
 └── docs/images/
-    └── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
+    ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn HJ-2
+    └── pblsn4_iso.png     # Ảnh xem trước mô hình 3D PBLSN4
 ```
 
 ## 4. Tùy chỉnh độ dày tôn & dựng lại bằng FreeCAD
@@ -57,3 +61,13 @@ WALL_THICKNESS=2.0 freecadcmd scripts/build_hj2.py
 ```
 
 Các file `.FCStd`, `.step` (giữ nguyên cấu trúc cụm lắp ráp `App::Part`) và `.stl` sẽ được cập nhật tự động trong `models/hj2/`.
+
+## 5. Khớp nối chữ thập 2 mảnh `PBLSN4` (tôn dập 2.75 mm, đầy đủ lịch sử PartDesign)
+
+![PBLSN4 Isometric Preview](docs/images/pblsn4_iso.png)
+
+- **File mô hình:** [`models/pblsn4/PBLSN4.FCStd`](models/pblsn4/PBLSN4.FCStd) (bản vẽ DXF gốc: [`models/pblsn4/pblsn4.dxf`](models/pblsn4/pblsn4.dxf), script dựng lại: [`scripts/build_pblsn4.py`](scripts/build_pblsn4.py)).
+- **Thông số chính (liên kết bảng `Params` trong file `.FCStd`):**
+  - Kích thước bao: `130 × 33 × 33 mm` (`Ø33 mm` ngoài, `Ø27.5 mm` trong, tôn dập `2.75 mm`).
+  - Lỗ đứng xuyên suốt `Ø27.5 mm` tại tâm `X = 0`; 2 ống ngang lồng sâu `30 mm` mỗi đầu (`|X| = 35 → 65 mm`).
+  - Hốc dập bắt bulông/đai ốc M6 (đáy tại `Y = ±10.5 mm`, lỗ bulông `Ø6.5 mm` tại `X = ±25.25 mm`), lỗ chốt ngang `Ø6.0 mm` tại `X = ±49.0 mm`, khe hở siết `2.1724 mm` tách 2 nửa đối xứng.
