@@ -24,8 +24,9 @@ from FreeCAD import Vector  # noqa: E402
 import numpy as np  # noqa: E402
 
 from lib.al28.config import Al28Config, PIPE_SPECS  # noqa: E402
-from lib.al28.fasteners import make_bolt_m6  # noqa: E402
+from lib.al28.fasteners import make_bolt_m6, make_socket_bolt  # noqa: E402
 from lib.al28.joints import SET_DEFS, build_set  # noqa: E402
+import lib.al28.joints_extra  # noqa: E402,F401  (registers the remaining sets)
 from lib.al28.profiles import make_al_pipe, pipe_g_per_m, profile_face  # noqa: E402
 from lib.export_utils import (  # noqa: E402
     _rasterize_panel,
@@ -38,7 +39,10 @@ from lib.export_utils import (  # noqa: E402
 CATALOG_G = {  # g per piece, Leanway product photos
     "AJ-01": 26.8, "AJ-04": 61.3, "AJ-09": 47.0, "AJ-13": 47.5, "AJ-13B": 36.3,
     "AJ-45R": 23.4, "AJ-45L": 23.4, "AJ-08": 11.4, "AJ-08A": 11.4,
+    "AJ-01B": 16.9, "AJ-03": 67.3, "AJ-05": 16.1, "AJ-05A": 13.4, "AJ-06": 30.9, "AJ-06A": 32.0,
+    "AJ-07": 13.6, "AJ-08W": 28.9, "AJ-45W": 47.8, "ACS-70": 52.0,
 }
+DENSITY_OVERRIDE = {"VMC-EC-D28A": 0.95e-3, "VMC-EC-D28N": 0.95e-3}  # PE/PP plastic caps
 PIPE_DEMO_LEN = 1000.0
 
 
@@ -77,7 +81,7 @@ def _tess(comps, dev=0.12):
 def render_sets(set_meshes, out_path: str) -> None:
     from PIL import Image, ImageDraw, ImageFont
 
-    pw, ph, cols = 560, 440, 4
+    pw, ph, cols = 520, 410, 5
     rows = (len(set_meshes) + cols - 1) // cols
     canvas = Image.new("RGB", (pw * cols, ph * rows + 40), (247, 249, 252))
     d = ImageDraw.Draw(canvas)
@@ -91,7 +95,7 @@ def render_sets(set_meshes, out_path: str) -> None:
         d.text((x + 14, y + 10), code, fill=(15, 23, 42), font=fb)
         d.text((x + 14, y + 34), desc, fill=(71, 85, 105), font=fr)
     d.text((14, ph * rows + 11),
-           "Hệ ống nhôm định hình Ø28 – khớp đúc AJ (vỏ Ø33, ống lồng 23 mm), bulông M6 + đai ốc M6. "
+           "Hệ ống nhôm định hình Ø28 – khớp đúc AJ (vỏ Ø33, ống lồng 23 mm), bulông M6 (ACS-70: M8). "
            "Gốc (0,0,0) = giao điểm tâm ống.", fill=(51, 65, 85), font=fr)
     canvas.save(out_path)
 
@@ -144,6 +148,7 @@ def main() -> None:
     for length in (20, 25):
         export_single_part(f"WB-06{length}_M6x{length}", make_bolt_m6(float(length)), fast_dir,
                            export_fcstd=False, export_stl=False)
+    export_single_part("BT-0835_M8x35", make_socket_bolt(8, 35.0), fast_dir, export_fcstd=False, export_stl=False)
 
     set_meshes = []
     for set_code, sd in SET_DEFS.items():
@@ -153,10 +158,11 @@ def main() -> None:
         out_dir = os.path.join(out_root, set_code)
         set_rep = {"parts": {}}
         for c in comps_p:
+            base = c["label"].rsplit("_", 1)[0] if c["label"].endswith(("_1", "_2")) else c["label"]
             dens = cfg.density if c["group"] in ("joint", "pipe") else 7.85e-3
+            dens = DENSITY_OVERRIDE.get(base, dens)
             info = validate_shape(c["name"], c["shape"], dens)
             if c["group"] == "joint":
-                base = c["label"].rsplit("_", 1)[0] if c["label"].endswith(("_1", "_2")) else c["label"]
                 set_rep["parts"][c["label"]] = {"mass_g": info["mass_g"], "catalog_g": CATALOG_G.get(base),
                                                 "bbox": info["bbox"]}
                 print(f"  [OK] {c['label']:10s} mass {info['mass_g']:6.2f} g (catalogue {CATALOG_G.get(base)} g)",
@@ -166,7 +172,7 @@ def main() -> None:
         print(f"  Interference: {len(overlaps)} pairs checked, max {set_rep['max_overlap_mm3']} mm3", flush=True)
 
         exported = set()
-        for c in comps[:2]:
+        for c in (c for c in comps if c["group"] == "joint"):
             base = c["label"].rsplit("_", 1)[0] if c["label"].endswith(("_1", "_2")) else c["label"]
             if base not in exported:
                 export_single_part(base, c["shape"], out_dir)

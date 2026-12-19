@@ -348,6 +348,8 @@ def build_set(set_code: str, cfg: Al28Config, include_pipes: bool = False,
               pipe_code: str = "ASP-1120") -> List[Dict]:
     """Components (dicts with name/label/shape/color/group/explode_vec) of one AJA set."""
     sd = SET_DEFS[set_code]
+    if "custom" in sd:
+        return sd["custom"](cfg, include_pipes, pipe_code)
     if set_code == "AJA-13B":
         from lib.al28.config import PIPE_SPECS
         half_a = sd["half"](cfg, PIPE_SPECS[pipe_code].wall)
