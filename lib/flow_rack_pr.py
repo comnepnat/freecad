@@ -22,6 +22,8 @@ from typing import Dict, List, Tuple
 from FreeCAD import Placement, Rotation, Vector
 import Part
 
+import FreeCAD
+
 from lib import flow_rack as fr
 from lib import metal_joints as mj
 from lib.accessories import ACC_BY_CODE, LFM60_PIPE_Z
@@ -38,6 +40,9 @@ INSERT = "VMC-BS-2808S-M12"
 PLUG = "VMC-EC-D28"
 # HJ-10 = H-10 collar + 1 arm, same through-bolt hole as HJ-1 on its arm
 fr.ARMS.setdefault(TEE, fr.ARMS["HJ-1"])
+ELBOW = "VMC-HJ-90W"  # 90° elbow: post top + beam end
+ELBOW_ARM = 65.0  # arm end from the elbow corner (W81.5 = 65 + R_O)
+fr.ARMS.setdefault(ELBOW, (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0))))
 COLLAR_GAP = 36.0  # min. distance between two HJ-7 collars (H-5, 33 high) stacked on one post
 GUIDE_SPLIT = 40.0  # span offsets 40 / 80 above the roller top: >= COLLAR_GAP where two spans meet
 
@@ -49,6 +54,7 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     saddle: str = ""
     foot_z: float = LFM60_PIPE_Z
     guide_split: float = GUIDE_SPLIT  # guide offsets alternate ± guide_split / 2 span by span
+    rear_elbow: bool = True  # rear posts end in VMC-HJ-90W elbows carrying the OP stopper
 
     @property
     def code(self) -> str:
@@ -62,7 +68,7 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     def span_offset(self, k: int, n: int) -> float:
         if n == 1:
             return self.guide_above_rt
-        return self.guide_above_rt + (self.guide_split / 2.0) * (-1 if k % 2 == 0 else 1)
+        return self.guide_above_rt + (self.guide_split / 2.0) * (1 if k % 2 == 0 else -1)
 
     def guide_spans(self, level: str) -> List[Tuple[float, float, float, float, float]]:
         """(x0, x1, angle, pivot z at x0 + p, pivot z at x1 - p) of each guide span: one pipe
@@ -94,15 +100,35 @@ class FlowRackPRSpec(fr.FlowRackSpec):
         return max(self.rt(level, x) + self.stop_above_rt, max(self.collars(level, x)) + 2 * mj.R_O + 3.0)
 
     @property
+    def elbow_rear(self) -> bool:
+        return self.rear_elbow and self.op_len > 0
+
+    @property
     def op_stop_z(self) -> float:
-        return max(self.rt("feed", self.lp) + self.stop_above_rt, max(self.collars("feed", self.lp)) + 2 * mj.R_O + 3.0)
+        """Rear (OP) stopper: above the top guide collar; with the elbow, the elbow's down arm
+        (65 mm) must clear that collar too."""
+        top = max(self.collars("feed", self.lp)) + mj.R_O
+        need = top + (ELBOW_ARM if self.elbow_rear else mj.R_O) + 3.0
+        return max(self.rt("feed", self.lp) + self.stop_above_rt, need)
+
+    def post_top_at(self, x: float) -> float:
+        """Pipe end of the posts on line x (inside the elbow arm on the rear line)."""
+        if self.elbow_rear and abs(x - self.lp) < 1e-6:
+            return self.op_stop_z - fr.STOP
+        tops = [z + mj.R_O for z in self.collars("feed", x)]
+        if abs(x) < 1e-6:
+            tops.append(self.stop_z("feed") + mj.R_BUSH + mj.T)
+        if abs(x - self.lp) < 1e-6 and self.op_len > 0:
+            tops.append(self.op_stop_z + mj.R_BUSH + mj.T)
+        return max(tops) + 3.0
 
     @property
     def post_top(self) -> float:
-        tops = [self.stop_z("feed")] + [z for x in self.xs for z in self.collars("feed", x)]
-        if self.op_len > 0:
-            tops.append(self.op_stop_z)
-        return max(tops) + mj.R_O
+        """Overall height (elbow corner top on the rear line)."""
+        tops = [self.post_top_at(x) for x in self.xs]
+        if self.elbow_rear:
+            tops.append(self.op_stop_z + mj.R_O)
+        return max(tops)
 
     def check_collars(self):
         """Every pair of collars on one post at least COLLAR_GAP apart (support beams included)."""
@@ -131,6 +157,44 @@ class RackBuilderPR(fr.RackBuilder):
                 c["group"] = "joint"
         for key in [k for k in self.counts if k.startswith("PJ-140A")]:
             del self.counts[key]
+
+    def joint_at(self, code: str, pl: Placement, inside: Vector):
+        """Joint set at any placement, M4 through bolts in its arm holes (heads towards `inside`)."""
+        rot = pl.Rotation
+        flips = tuple(rot.multVec(Vector(*u) * -1.0).dot(inside) < 0 for _, u in fr.ARMS[code])
+        key = (code, flips)
+        if key not in self._sets:
+            holes, bolts, nuts = self._pins(code, flips)
+            comps = []
+            for c in mj.build_set(code):
+                c = dict(c)
+                if c["group"] == "joint":
+                    c["shape"] = c["shape"].cut(holes)
+                comps.append(c)
+            bolt, nut = fr.make_socket_screw(4.0, fr.PIN_LEN), fr._nut_m4()
+            comps += [{"label": fr.PIN_CODE, "group": "fastener", "color": mj.BOLT_COLOR, "shape": mj.tf(bolt, b)}
+                      for b in bolts]
+            comps += [{"label": fr.NUT_CODE, "group": "fastener", "color": mj.NUT_COLOR, "shape": mj.tf(nut, n)}
+                      for n in nuts]
+            self._sets[key] = (comps, holes)
+        comps, holes = self._sets[key]
+        for c in comps:
+            grp = "fastener" if c["group"] == "fastener" else "joint"
+            self.add(c["label"].split(" ")[0].replace("-", "_"), c["label"], mj.tf(c["shape"], pl), c["color"], grp)
+            if grp == "fastener":
+                self.count(c["label"])
+        self.drills += [mj.tf(h, pl) for h in holes]
+        self.count(code)
+
+    def elbow_beam(self, tag, x, z):
+        """Beam along Y between two post tops, VMC-HJ-90W elbows (down arm on the post)."""
+        ys = self.s.ys
+        if len(ys) != 2:
+            raise ValueError("elbow top beam needs exactly 2 posts across")
+        for y, sy in ((ys[0], 1.0), (ys[1], -1.0)):
+            pl = Placement(Vector(x, y, z), rot_cols(Vector(0, sy, 0), Vector(0, 0, -1)))
+            self.joint_at(ELBOW, pl, Vector(self.s.lp / 2.0 - x, 0, 0))
+        self.pipe(tag, Vector(x, ys[0] + fr.STOP, z), Vector(x, ys[1] - fr.STOP, z))
 
     def beam_y(self, tag, x, z):
         ys = self.s.ys
@@ -185,7 +249,9 @@ class RackBuilderPR(fr.RackBuilder):
             self.beam_y(f"thanh đỡ Placon tầng {name} {pos}", x, zc[x])
         if feed:
             self.beam_y("thanh chặn tầng tiến (vị trí bơm dầu)", xs[0], s.stop_z(level))
-            if s.op_len > 0:
+            if s.elbow_rear:
+                self.elbow_beam("thanh chặn sau vị trí OP (đỉnh cột, HJ-90)", xs[-1], s.op_stop_z)
+            elif s.op_len > 0:
                 self.beam_y("thanh chặn sau vị trí OP", xs[-1], s.op_stop_z)
         else:
             self.beam_y("thanh chặn tầng hồi", xs[-1], s.stop_z(level))
@@ -216,14 +282,18 @@ class RackBuilderPR(fr.RackBuilder):
         plug = mj.tf(ACC_BY_CODE[PLUG].build(), Placement(Vector(), Rotation(Vector(1, 0, 0), 180)))
         for x in s.xs:
             for y in s.ys:
-                self.pipe("cột", Vector(x, y, s.foot_z), Vector(x, y, s.post_top))
+                top = s.post_top_at(x)
+                self.pipe("cột", Vector(x, y, s.foot_z), Vector(x, y, top))
                 self.add("LFM60", FOOT, mj.tf(foot, Placement(Vector(x, y, 0), Rotation())), FOOT_COLOR, "foot")
                 self.add("BS2808S", INSERT, mj.tf(insert, Placement(Vector(x, y, s.foot_z - 1.5), Rotation())),
                          FOOT_COLOR, "foot")
-                self.add("EC_D28", PLUG, mj.tf(plug, Placement(Vector(x, y, s.post_top + 3.0), Rotation())),
-                         PLUG_COLOR, "cap")
-                for c in (FOOT, INSERT, PLUG):
+                for c in (FOOT, INSERT):
                     self.count(c)
+                if s.elbow_rear and abs(x - s.lp) < 1e-6:
+                    continue  # post end inside the elbow
+                self.add("EC_D28", PLUG, mj.tf(plug, Placement(Vector(x, y, top + 3.0), Rotation())),
+                         PLUG_COLOR, "cap")
+                self.count(PLUG)
         self.bottom_frame()
         self.zc = {"feed": self.level("feed"), "return": self.level("return")}
         if s.op_len > 0:
@@ -234,3 +304,10 @@ class RackBuilderPR(fr.RackBuilder):
         self.crates("return", 1)
         self.drill_pipes()
         return self.comps
+
+
+def rot_cols(x: Vector, z: Vector) -> Rotation:
+    """Rotation mapping local X -> x and local Z -> z (orthonormal)."""
+    y = z.cross(x)
+    m = FreeCAD.Matrix(x.x, y.x, z.x, 0, x.y, y.y, z.y, 0, x.z, y.z, z.z, 0, 0, 0, 0, 1)
+    return Rotation(m)

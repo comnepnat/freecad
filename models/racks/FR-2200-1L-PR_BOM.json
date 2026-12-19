@@ -4,7 +4,12 @@
  "overall_mm": {
   "length": 2200,
   "width": 505,
-  "height": 887
+  "height": 893
+ },
+ "post_top_mm": {
+  "0": 838.7,
+  "1487": 850.2,
+  "2167": 841.4
  },
  "post_lines_x_mm": [
   0.0,
@@ -19,8 +24,8 @@
     40.0,
     80.0
    ],
-   "stopper_z": 777.2,
-   "stopper_above_roller_mm": 77.2
+   "stopper_z": 817.2,
+   "stopper_above_roller_mm": 117.2
   },
   "return (tầng dưới, hồi)": {
    "roller_top_front": 360.0,
@@ -29,14 +34,14 @@
     40.0,
     80.0
    ],
-   "stopper_z": 401.5,
-   "stopper_above_roller_mm": 117.2
+   "stopper_z": 361.5,
+   "stopper_above_roller_mm": 77.2
   }
  },
  "op_station": {
   "flat_from_x": 1487.0,
   "roller_top": 751.9,
-  "rear_stopper_z": 867.9
+  "rear_stopper_z": 876.4
  },
  "slope_deg": 2.0,
  "track_span_mm": 1488,
@@ -45,7 +50,8 @@
   "HJ-1 -> VMC-HJ-10W (khớp T cổ ôm trên bạc PJ-140A)",
   "Bỏ hàng cột giữa x = 743.5 (không có PM-4010E): ray dốc tầng tiến nhịp 1.49 m chỉ đỡ 2 đầu bằng PM-4010A",
   "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
-  "Không có HJ-12: mỗi nhịp ống dẫn hướng có HJ-7 riêng ở 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ HJ-7 xếp chồng, ống dẫn hướng nhịp chẵn/lẻ cao 40 / 80 mm trên mặt con lăn",
+  "Không có HJ-12: mỗi nhịp ống dẫn hướng có HJ-7 riêng ở 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ HJ-7 xếp chồng, ống dẫn hướng nhịp 1 / nhịp 2 cao 80 / 40 mm trên mặt con lăn",
+  "2 cột sau kết thúc bằng khớp góc VMC-HJ-90W, thanh chặn sau vị trí OP nối 2 đỉnh cột (bỏ 2 HJ-10 + 2 nút bịt)",
   "Chân AD-3012SS + CN-3010MS -> chân inox VMC-LFM-60-12-100S + bích ren VMC-BS-2808S-M12",
   "Nắp PJ-110C -> nút bịt VMC-EC-D28"
  ],
@@ -66,8 +72,22 @@
    ]
   },
   {
-   "length_mm": 802.9,
-   "qty": 6,
+   "length_mm": 768.7,
+   "qty": 2,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 759.9,
+   "qty": 2,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 757.2,
+   "qty": 2,
    "use": [
     "cột"
    ]
@@ -97,7 +117,7 @@
    "length_mm": 402.0,
    "qty": 12,
    "use": [
-    "thanh chặn sau vị trí OP",
+    "thanh chặn sau vị trí OP (đỉnh cột, HJ-90)",
     "thanh chặn tầng hồi",
     "thanh chặn tầng tiến (vị trí bơm dầu)",
     "thanh giằng dưới ngang",
@@ -135,26 +155,27 @@
   }
  ],
  "parts_in_PR": {
-  "HJ-10": 18,
+  "HJ-10": 16,
   "HJ-2": 4,
   "HJ-3": 2,
   "HJ-7": 16,
   "PL-401F_WM": 8,
   "PM-4010A": 16,
   "VMC-BS-2808S-M12": 6,
-  "VMC-EC-D28": 6,
+  "VMC-EC-D28": 4,
+  "VMC-HJ-90W": 2,
   "VMC-LFM-60-12-100S": 6
  },
  "hardware_not_in_PR": {
-  "NU-0400": 32,
+  "NU-0400": 34,
   "NU-0600 (PM)": 32,
-  "TS-0440": 32,
+  "TS-0440": 34,
   "WB-0612": 16,
   "WB-0640": 16
  },
  "hardware_with_joint_sets": {
-  "NU-0600": 64,
-  "WB-0625": 64
+  "NU-0600": 66,
+  "WB-0625": 66
  },
  "pm_fasteners": [
   {
@@ -182,5 +203,5 @@
    "qty": 16
   }
  ],
- "through_bolt_holes_in_pipes": 32
+ "through_bolt_holes_in_pipes": 34
 }

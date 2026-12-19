@@ -1,5 +1,5 @@
 """Build, check and export the two racks redesigned from the purchase request list only
-(PR 20260822 "Vật tư sản xuất"): FR-2200-1L-PR (crate flow rack) and DC-1520-4L-PR
+(PR 20260822 "Vật tư sản xuất"): FR-2200-1L-PR (crate flow rack) and DC-1530-4L-PR
 (door closer FIFO rack). Writes models/racks/<code>.FCStd/.step/_BOM.json, docs/images/<code>_*.png
 and docs/PR_racks_BOM.md (usage of both racks against the PR quantities, cutting plans).
 
@@ -199,7 +199,8 @@ def build_fr(out_dir, img_dir):
     bom = {
         "code": s.code,
         "based_on": "FR-2200-1L (models/racks/FR-2200-1L*): cùng quy trình, chiều cao, độ dốc, thùng H150",
-        "overall_mm": {"length": round(s.lp + 33), "width": round(s.ys[-1] - s.ys[0] + 33), "height": round(s.post_top + 3)},
+        "overall_mm": {"length": round(s.lp + 33), "width": round(s.ys[-1] - s.ys[0] + 33), "height": round(s.post_top)},
+        "post_top_mm": {f"{x:g}": round(s.post_top_at(x), 1) for x in s.xs},
         "post_lines_x_mm": [round(x, 1) for x in s.xs],
         "levels": {"feed (tầng trên, tiến)": level("feed"), "return (tầng dưới, hồi)": level("return")},
         "op_station": {"flat_from_x": round(s.x_op, 1), "roller_top": round(s.rt("feed", s.lp), 1),
@@ -212,7 +213,8 @@ def build_fr(out_dir, img_dir):
             "Bỏ hàng cột giữa x = 743.5 (không có PM-4010E): ray dốc tầng tiến nhịp 1.49 m chỉ đỡ 2 đầu bằng PM-4010A",
             "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
             "Không có HJ-12: mỗi nhịp ống dẫn hướng có HJ-7 riêng ở 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ HJ-7 xếp chồng, "
-            "ống dẫn hướng nhịp chẵn/lẻ cao 40 / 80 mm trên mặt con lăn",
+            "ống dẫn hướng nhịp 1 / nhịp 2 cao 80 / 40 mm trên mặt con lăn",
+            "2 cột sau kết thúc bằng khớp góc VMC-HJ-90W, thanh chặn sau vị trí OP nối 2 đỉnh cột (bỏ 2 HJ-10 + 2 nút bịt)",
             "Chân AD-3012SS + CN-3010MS -> chân inox VMC-LFM-60-12-100S + bích ren VMC-BS-2808S-M12",
             "Nắp PJ-110C -> nút bịt VMC-EC-D28",
         ],
@@ -232,6 +234,8 @@ def build_fr(out_dir, img_dir):
     y0, x = s.ys[0], s.xs[1]
     near = crop(comps, (x - 260, y0 - 70, 240), (x + 260, y0 + 200, 900))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_junction.png"), panel(near, (-1.0, -1.2, 0.5), 1200, 1100, 0.3))
+    rear = crop(comps, (s.lp - 200, y0 - 70, 680), (s.lp + 70, y0 + 230, s.post_top + 20))
+    _write_png_rgb(os.path.join(img_dir, f"{s.code}_rear_top.png"), panel(rear, (1.0, -1.2, 0.6), 1100, 1000, 0.3))
     print("  images written", flush=True)
     return s, b, comps, bom, bad or clashes
 
@@ -248,16 +252,15 @@ def build_dc(out_dir, img_dir):
     bom = {
         "code": s.code,
         "based_on": "handoff/fifo-door-closer (giá inox 4 làn, thân xếp dọc, 12 con mỗi chiều)",
-        "overall_mm": {"length": round(s.length), "width": round(s.width + 33), "height": round(s.post_top + 3)},
+        "overall_mm": {"length": round(s.length), "width": round(s.width + 33), "height": round(s.post_top)},
         "body_assumed_mm_kg": [s.body_l, s.body_w, s.body_h, s.body_kg],
         "lanes": {n: round(y, 1) for n, y in s.lanes()},
         "lane_clear_width_mm": round(s.guide_pitch - 28, 1),
         "guides_y_mm": {"A": ga, "B": gb},
         "slope_deg": s.slope_deg,
         "roller_top_mm": {"exit (thấp)": round(s.exit_rt, 1), "entry (cao)": round(s.rt("A", 0), 1)},
-        "beams_z_mm": {"P (đầu ra: PM-4010BR + chặn + dẫn hướng làn ra)": round(s.z_p, 1),
-                       "Q (đầu vào: móc PM-4010A)": round(s.z_q, 1),
-                       "G (dẫn hướng làn vào)": round(s.z_g, 1)},
+        "beams_z_mm": {"P (đầu ra: PM-4010BR + chặn + dẫn hướng làn ra, khung trên HJ-2)": round(s.z_p, 1),
+                       "G (đầu vào: PM-4010BR + vách sau + dẫn hướng làn vào, đỉnh cột HJ-90)": round(s.z_g, 1)},
         "stop": f"ống P (Ø28) cao hơn mặt con lăn {s.e + 14:.1f} mm ở đầu ra, tâm cao hơn {s.e:.1f} mm",
         "guide_above_roller_mm": round(s.e, 1),
         "capacity": {"per_lane": s.per_lane, "per_direction": s.per_lane * s.lanes_a,
@@ -276,10 +279,12 @@ def build_dc(out_dir, img_dir):
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_iso.png"), panel(comps, (-1.0, -1.3, 0.8), 1400, 1000))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_side.png"), panel(comps, (0.0, -1.0, 0.0), 1400, 700))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_top.png"), panel(comps, (0.0, -0.001, 1.0), 1400, 700))
-    # End 1 close-up: B exit (BR stop on P) beside A entry (hook on Q, guide T on G)
+    # End 1 close-up: B exit (BR stop on P) beside A entry (BR on G, guide T on G)
     z0 = s.exit_rt - 80
     near = crop(comps, (-60, ga[1] - 50, z0), (380, gb[1] + 50, s.z_g + 60), keep_crates=True)
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_end1.png"), panel(near, (-1.0, -0.9, 0.7), 1300, 1100, 0.3))
+    corner = crop(comps, (-70, -70, s.z_p - 60), (200, 200, s.post_top + 20))
+    _write_png_rgb(os.path.join(img_dir, f"{s.code}_top_corner.png"), panel(corner, (-1.0, -1.2, 0.7), 1000, 1000, 0.3))
     print("  images written", flush=True)
     return s, b, comps, bom, bad or clashes
 
@@ -323,8 +328,10 @@ def write_md(results):
             if used > qty:
                 left = f"**THIẾU {used - qty}**"
         L.append(f"| {line} | {desc} (`{code}`) | {qty:g} {unit} | {a} | {b_} | {used} | {left} |")
-    L += ["", "Không dùng: `PM-4011C` (đầu nối máng, không cần vì mỗi ray là 1 đoạn liền), Placon 80 `PL-801M_WL` + "
-          "`PM-8010A/BR` (để dành, xem phương án trong README), `VMC-HJ-90W`, `HJ-3` chỉ dùng 2, `HJ-4` không dùng; "
+    L += ["", "`VMC-HJ-90W` dùng ở đỉnh cột: 4 cột DC (thanh G) và 2 cột sau FR (thanh chặn sau OP). 2 cột trước và 2 cột giữa "
+          "FR không dùng được vì ngay dưới đỉnh cột có cổ HJ-7 (tay khớp góc ôm 65 mm đỉnh cột). "
+          "Không dùng: `PM-4011C` (đầu nối máng, không cần vì mỗi ray là 1 đoạn liền), Placon 80 `PL-801M_WL` + "
+          "`PM-8010A/BR` (để dành, xem phương án trong README), `HJ-4`; `HJ-3` chỉ dùng 2; "
           "bảng tên `NP-0215` không vẽ (treo tùy chỗ).", "",
           "## Ốc vít ngoài PR (mua lẻ)", "", "| Mã | Dùng cho | FR | DC | Tổng |", "|---|---|---:|---:|---:|"]
     keys = sorted(set(fbom["hardware_not_in_PR"]) | set(dbom["hardware_not_in_PR"]))

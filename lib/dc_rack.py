@@ -5,13 +5,15 @@ the list) with gravity roller lanes, keeping the layout decided there: 2 groups 
 opposite directions behind 2 stations, bodies lying lengthwise (240 x 50 x 70, ~2 kg, assumed),
 6 bodies per lane, 2 lanes per direction = 12 bodies per direction.
 
-  - one PL-401F_WM track per lane; entry (high) end on a PM-4010A hook, exit (low) end hanging
-    in a PM-4010BR: the Ø28 pipe it hangs from sticks out above the rollers and stops the bodies;
+  - one PL-401F_WM track per lane hanging in a PM-4010BR at both ends: at the exit (low) end the
+    Ø28 pipe sticks out 25 mm above the rollers and stops the bodies, at the entry (high) end the
+    same pipe is the back wall (bodies are put down onto the rollers in front of it);
   - Ø28 guide pipes on both sides of every lane, parallel to the rollers, on VMC-HJ-10W T joints
     turned to the slope on cross beams (the HJ-10 collar turns on its PJ-140A bushing);
-  - 4 posts only. At each end 3 cross beams between the posts: P (exit: BR + guides of the lanes
-    leaving there), Q (entry hooks of the lanes coming in), G (entry guides). P is the top of a
-    closed side frame (HJ-2 at the corners, side rails along the rack); bottom frame at z = 150.
+  - 4 posts only. At each end 2 cross beams between the posts: P (exit: BR + guides of the lanes
+    leaving there) and G (entry: BR + guides of the lanes coming in), G higher by lp * tan(slope).
+    P is the top of a closed side frame (HJ-2 at the corners, side rails along the rack); the posts
+    end at G in VMC-HJ-90W elbows; bottom frame at z = 150.
 
 Frame: X along the rack (End 1 at X = 0, End 2 at X = lp), Y across, Z up.
 Group A lanes run End 1 -> End 2, group B lanes End 2 -> End 1.
@@ -29,12 +31,12 @@ from lib import flow_rack as fr
 from lib import metal_joints as mj
 from lib.accessories import ACC_BY_CODE, LFM60_PIPE_Z
 from lib.flow_rack_pr import (FOOT, FOOT_COLOR, INSERT, PIPE_CODE, PLUG, PLUG_COLOR, STAINLESS, TEE,
-                              RackBuilderPR)
+                              RackBuilderPR, rot_cols)
 from lib.placon import STEEL_SPECS
 from lib.placon_mounts import MOUNT_SPECS, cradle_floor_z, track_origin
 
 BODY_COLOR = (0.47, 0.55, 0.68)
-COLLAR_MIN = 40.0  # min. distance between two HJ-10 collars on one post (bushing 37 long)
+ELBOW_CLEAR = 65.0 + mj.R_O + 3.0  # G elbow down arm (65) above the P corner collar (HJ-2, 16.5) + 3
 TEE_CLEAR = 86.0  # first guide T on a beam, from the post axis (post T arm 65 + T bushing 18.5 + 2.5)
 
 
@@ -54,8 +56,7 @@ class DoorCloserRackSpec:
     slope_deg: float = 3.3
     exit_rt: float = 860.0  # roller top at the exit (low) ends (lane middle ~900 like the sheet design)
     track: str = "PL-401F_WM"
-    hook: str = "PM-4010A"
-    stop_mount: str = "PM-4010BR"
+    stop_mount: str = "PM-4010BR"  # both ends
     bottom_beam_z: float = 150.0
     pipe_wall: float = 0.8
     foot_z: float = LFM60_PIPE_Z
@@ -81,13 +82,14 @@ class DoorCloserRackSpec:
 
     @property
     def entry_x(self) -> float:
-        """Body back face from the entry post line (behind the G beam, Ø28)."""
-        return fr.R + 1.0
+        """Body back face from the entry post line: in front of the PM-4010BR plate around G."""
+        m = MOUNT_SPECS[self.stop_mount]
+        return m.gap / 2.0 + m.t + 1.0
 
     @property
     def exit_clear(self) -> float:
         """Body front face (bottom edge) from the exit post line: in front of the PM-4010BR plate around
-        the pipe, plus the lean of the top edge towards the Q beam on the slope."""
+        the pipe, plus the lean of the top edge towards the G beam on the slope."""
         m = MOUNT_SPECS[self.stop_mount]
         return m.gap / 2.0 + m.t + 1.0 + self.body_h * math.sin(self.a)
 
@@ -127,18 +129,18 @@ class DoorCloserRackSpec:
         return self.exit_rt + self.e / math.cos(self.a)
 
     @property
-    def z_q(self) -> float:
-        oz_f = cradle_floor_z(MOUNT_SPECS[self.hook])
-        oz_r = cradle_floor_z(MOUNT_SPECS[self.stop_mount])
-        return self.z_p + self.lp * math.tan(self.a) + (oz_r - oz_f) / math.cos(self.a)
-
-    @property
     def z_g(self) -> float:
         return self.z_p + self.lp * math.tan(self.a)
 
     @property
     def post_top(self) -> float:
-        return self.z_g + mj.R_BUSH + mj.T + 6.0
+        """Overall height: top of the VMC-HJ-90W elbows on the post tops (beam G)."""
+        return self.z_g + mj.R_O
+
+    @property
+    def post_end(self) -> float:
+        """Post pipe end, inside the elbow's down arm."""
+        return self.z_g - fr.STOP
 
     def rt(self, group: str, x: float) -> float:
         """Roller top (vertical) at X for group A (falls to End 2) or B (falls to End 1)."""
@@ -147,22 +149,13 @@ class DoorCloserRackSpec:
 
     def check(self) -> List[str]:
         out = []
-        if self.z_q - self.z_p < COLLAR_MIN:
-            out.append(f"Q - P = {self.z_q - self.z_p:.1f} < {COLLAR_MIN}: tăng độ dốc")
-        if self.z_g - self.z_q < COLLAR_MIN:
-            out.append(f"G - Q = {self.z_g - self.z_q:.1f} < {COLLAR_MIN}")
+        if self.z_g - self.z_p < ELBOW_CLEAR:
+            out.append(f"G - P = {self.z_g - self.z_p:.1f} < {ELBOW_CLEAR}: tăng độ dốc")
         usable = self.lp - self.entry_x - self.exit_clear
         need = self.per_lane * self.body_l + (self.per_lane - 1) * self.body_gap
         if usable < need:
             out.append(f"làn {usable:.0f} < {need:.0f} mm cho {self.per_lane} thân")
         return out
-
-
-def _rot_cols(x: Vector, z: Vector) -> Rotation:
-    """Rotation mapping local X -> x and local Z -> z (orthonormal)."""
-    y = z.cross(x)
-    m = FreeCAD.Matrix(x.x, y.x, z.x, 0, x.y, y.y, z.y, 0, x.z, y.z, z.z, 0, 0, 0, 0, 1)
-    return Rotation(m)
 
 
 def make_body(s: DoorCloserRackSpec) -> Part.Shape:
@@ -183,39 +176,12 @@ class DoorCloserRackBuilder(RackBuilderPR):
         super().__init__(spec)
 
     # ------------------------------------------------------------ joints on beams
-    def joint_at(self, code: str, pl: Placement, inside: Vector):
-        rot = pl.Rotation
-        flips = tuple(rot.multVec(Vector(*u) * -1.0).dot(inside) < 0 for _, u in fr.ARMS[code])
-        key = (code, flips)
-        if key not in self._sets:
-            holes, bolts, nuts = self._pins(code, flips)
-            comps = []
-            for c in mj.build_set(code):
-                c = dict(c)
-                if c["group"] == "joint":
-                    c["shape"] = c["shape"].cut(holes)
-                comps.append(c)
-            bolt, nut = fr.make_socket_screw(4.0, fr.PIN_LEN), fr._nut_m4()
-            comps += [{"label": fr.PIN_CODE, "group": "fastener", "color": mj.BOLT_COLOR, "shape": mj.tf(bolt, b)}
-                      for b in bolts]
-            comps += [{"label": fr.NUT_CODE, "group": "fastener", "color": mj.NUT_COLOR, "shape": mj.tf(nut, n)}
-                      for n in nuts]
-            self._sets[key] = (comps, holes)
-        comps, holes = self._sets[key]
-        for c in comps:
-            grp = "fastener" if c["group"] == "fastener" else "joint"
-            self.add(c["label"].split(" ")[0].replace("-", "_"), c["label"], mj.tf(c["shape"], pl), c["color"], grp)
-            if grp == "fastener":
-                self.count(c["label"])
-        self.drills += [mj.tf(h, pl) for h in holes]
-        self.count(code)
-
     def beam_tee(self, x: float, y: float, z: float, d: Vector) -> Vector:
         """HJ-10 with its collar on a cross beam (axis Y) at (x, y, z), arm along d (XZ plane).
         Returns the pipe end point (35 mm along the arm)."""
         d = Vector(d)
         d.normalize()
-        pl = Placement(Vector(x, y, z), _rot_cols(d, Vector(0, 1, 0)))
+        pl = Placement(Vector(x, y, z), rot_cols(d, Vector(0, 1, 0)))
         self.joint_at(TEE, pl, Vector(0, 0, -1))  # M4 heads under the guide arms
         return Vector(x, y, z) + d * fr.STOP
 
@@ -237,16 +203,13 @@ class DoorCloserRackBuilder(RackBuilderPR):
         lp = s.lp
         foot = ACC_BY_CODE[FOOT].build()
         insert = ACC_BY_CODE[INSERT].build()
-        plug = mj.tf(ACC_BY_CODE[PLUG].build(), Placement(Vector(), Rotation(Vector(1, 0, 0), 180)))
         for x in (0.0, lp):
             for y in s.ys:
-                self.pipe("cột", Vector(x, y, s.foot_z), Vector(x, y, s.post_top))
+                self.pipe("cột", Vector(x, y, s.foot_z), Vector(x, y, s.post_end))
                 self.add("LFM60", FOOT, mj.tf(foot, Placement(Vector(x, y, 0), Rotation())), FOOT_COLOR, "foot")
                 self.add("BS2808S", INSERT, mj.tf(insert, Placement(Vector(x, y, s.foot_z - 1.5), Rotation())),
                          FOOT_COLOR, "foot")
-                self.add("EC_D28", PLUG, mj.tf(plug, Placement(Vector(x, y, s.post_top + 3.0), Rotation())),
-                         PLUG_COLOR, "cap")
-                for c in (FOOT, INSERT, PLUG):
+                for c in (FOOT, INSERT):
                     self.count(c)
         for z, tag in ((s.bottom_beam_z, "giằng đáy"), (s.z_p, "khung trên")):
             for x in (0.0, lp):
@@ -257,8 +220,7 @@ class DoorCloserRackBuilder(RackBuilderPR):
                 self.pipe(f"thanh dọc {tag}", Vector(fr.STOP, y, z), Vector(lp - fr.STOP, y, z))
         for x in (0.0, lp):
             end = "đầu 1" if x == 0 else "đầu 2"
-            self.cross_beam(f"thanh ngang Q {end} (móc đầu vào)", x, s.z_q, corner=False)
-            self.cross_beam(f"thanh ngang G {end} (dẫn hướng làn vào)", x, s.z_g, corner=False)
+            self.elbow_beam(f"thanh ngang G {end} (dẫn hướng làn vào, đỉnh cột HJ-90)", x, s.z_g)
 
     def guides(self):
         s = self.s
@@ -277,14 +239,12 @@ class DoorCloserRackBuilder(RackBuilderPR):
 
     def lanes(self):
         s = self.s
-        hook, stop = MOUNT_SPECS[s.hook], MOUNT_SPECS[s.stop_mount]
         for name, yc in s.lanes():
-            if name.startswith("A"):  # End 1 hook (high) -> End 2 BR (low)
-                ang = -s.a
-                f_code, fz, r_code, rz = s.hook, s.z_q, s.stop_mount, s.z_p
-            else:  # End 1 BR (low) -> End 2 hook (high)
-                ang = s.a
-                f_code, fz, r_code, rz = s.stop_mount, s.z_p, s.hook, s.z_q
+            f_code = r_code = s.stop_mount
+            if name.startswith("A"):  # End 1 on G (high) -> End 2 on P (low)
+                ang, fz, rz = -s.a, s.z_g, s.z_p
+            else:  # End 1 on P (low) -> End 2 on G (high)
+                ang, fz, rz = s.a, s.z_p, s.z_g
             rot = fr.rot_slope(ang)
             rot_rear = rot.multiply(fr.RZ180)
             mf, mr = MOUNT_SPECS[f_code], MOUNT_SPECS[r_code]
