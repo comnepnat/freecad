@@ -268,12 +268,14 @@ PR_RACKS=DC freecadcmd scripts/build_pr_racks.py
 Giữ nguyên quy trình, chiều dài 2200, chiều cao mặt con lăn (tầng tiến 700 → 752, OP phẳng 752; tầng hồi 360 → 284), dốc 2°, thùng H150. Thay đổi do thiếu vật tư:
 
 - `HJ-1` → `VMC-HJ-10W`; ống LP-1100 → ống inox 0.8; chân/nắp → chân inox Ø60 + bích ren, nút bịt D28.
-- Không có `PM-4010E` (đỡ giữa) → **bỏ hàng cột giữa x = 743.5**, còn 6 cột (x = 0 / 1487 / 2167). Ray dốc tầng tiến nhịp 1.49 m chỉ đỡ 2 đầu: máng PL-401F (I ≈ 19 900 mm⁴) với 2 thùng 25 kg võng ~2.5 mm, ứng suất ~48 MPa.
+- Không có `PM-4010E` (đỡ giữa) → ray nhịp 1.49 m (cả 2 tầng) là **1 thanh liền**, móc 2 đầu, **giữa nhịp gác lên ống đỡ** ngay dưới đáy máng (hở 0.2 mm) trên hàng cột x = 743.5 (8 cột). Cột giữa kết thúc bằng khớp góc `VMC-HJ-90W` mang ống đỡ tầng tiến, nên ống dẫn hướng tầng tiến chạy liền phía trên; ống đỡ tầng hồi gắn `VMC-HJ-10W`.
 - Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc `PM-4010A` đối đầu (ray ±140 phía trước, ±90 phía sau) như chỗ nối OP.
-- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng nhịp 1 / nhịp 2 cao **80 / 40 mm** trên mặt con lăn (trước là 60). Thanh chặn: tầng tiến 117 mm, tầng hồi 77 mm trên mặt con lăn.
-- **2 cột sau (x = 2167) kết thúc bằng khớp góc `VMC-HJ-90W`**: thanh chặn sau vị trí OP nối thẳng 2 đỉnh cột (z 876), bỏ được `HJ-10` + nút bịt ở đó. 4 cột còn lại (x = 0 và 1487) không dùng được HJ-90 vì ngay dưới đỉnh cột có cổ `HJ-7` của ống dẫn hướng, tay khớp góc dài 65 mm sẽ đâm vào.
+- **Chặn bằng đầu đỡ chìm `PM-4010BR`** ở mọi đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi): ray treo dưới ống, ống Ø28 nhô **25 mm** trên mặt con lăn làm chặn. Bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm); giá thấp còn 857 (trước 893).
+- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng xen kẽ **87 / 48 mm** trên mặt con lăn (tầng tiến: đoạn dốc 87, OP 48; tầng hồi 48 / 87 / 48, chia 3 đoạn vì cột giữa nhịp). `HJ-7` dùng hết 20/20.
 
-![Đỉnh cột sau: HJ-90 mang thanh chặn OP](docs/images/FR-2200-1L-PR_rear_top.png)
+![Cột giữa nhịp: HJ-90 mang ống đỡ ray tầng tiến, HJ-10 ống đỡ tầng hồi, 2 HJ-7 xếp chồng](docs/images/FR-2200-1L-PR_mid.png)
+![Đầu bơm dầu: ray treo PM-4010BR, ống đỡ làm chặn](docs/images/FR-2200-1L-PR_front_stop.png)
+![Cuối vị trí OP: PM-4010BR làm chặn](docs/images/FR-2200-1L-PR_rear_stop.png)
 
 ![Chỗ nối x = 1487: 2 HJ-7 xếp chồng, HJ-10 đỡ 2 móc PM-4010A](docs/images/FR-2200-1L-PR_junction.png)
 
@@ -294,4 +296,4 @@ PR không có tấm inox / vách ngăn nên làn chuyển sang **con lăn tự t
 ![Đầu 1: làn B ra (BR + chặn trên P), làn A vào (BR trên G)](docs/images/DC-1530-4L-PR_end1.png)
 ![Góc trên: HJ-90 ở đỉnh cột](docs/images/DC-1530-4L-PR_top_corner.png)
 
-Ốc vít ngoài PR (mua lẻ): bulông M4×40 xuyên ống chống trượt (70 bộ) và bulông M6 bắt đầu đỡ PM-4010A ở FR (32 bộ) — chi tiết trong `docs/PR_racks_BOM.md`.
+Ốc vít ngoài PR (mua lẻ): bulông M4×40 xuyên ống chống trượt (74 bộ) và bulông M6 bắt đầu đỡ PM-4010A ở FR (20 bộ) — chi tiết trong `docs/PR_racks_BOM.md`.

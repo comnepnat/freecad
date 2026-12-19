@@ -194,7 +194,9 @@ def build_fr(out_dir, img_dir):
         return {"roller_top_front": round(s.rt(lv, 0), 1), "roller_top_rear": round(s.rt(lv, s.lp), 1),
                 "guide_above_roller_mm": list(s.guide_offsets(lv)),
                 "stopper_z": round(s.stop_z(lv), 1),
-                "stopper_above_roller_mm": round(s.stop_z(lv) - s.rt(lv, low), 1)}
+                "stopper": "ống đỡ ray PM-4010BR (đầu thấp)",
+                "stopper_pipe_top_above_roller_mm": round(s.stop_top_above(lv, low), 1),
+                "mid_support_z": [round(s.mid_z(lv, x), 1) for x in s.mid_lines]}
 
     bom = {
         "code": s.code,
@@ -202,19 +204,23 @@ def build_fr(out_dir, img_dir):
         "overall_mm": {"length": round(s.lp + 33), "width": round(s.ys[-1] - s.ys[0] + 33), "height": round(s.post_top)},
         "post_top_mm": {f"{x:g}": round(s.post_top_at(x), 1) for x in s.xs},
         "post_lines_x_mm": [round(x, 1) for x in s.xs],
+        "mid_support_lines_x_mm": [round(x, 1) for x in s.mid_lines],
         "levels": {"feed (tầng trên, tiến)": level("feed"), "return (tầng dưới, hồi)": level("return")},
         "op_station": {"flat_from_x": round(s.x_op, 1), "roller_top": round(s.rt("feed", s.lp), 1),
-                       "rear_stopper_z": round(s.op_stop_z, 1)},
+                       "rear_stopper_z": round(s.op_stop_z, 1),
+                       "rear_stopper_pipe_top_above_roller_mm": round(s.stop_top_above("feed", s.lp), 1)},
         "slope_deg": s.slope_deg,
-        "track_span_mm": round(max(x1 - x0 for x0, x1 in zip(s.xs[:-1], s.xs[1:])) / math.cos(s.a)),
+        "track_span_mm": round(max(x1 - x0 for x0, x1 in zip(s.rail_lines[:-1], s.rail_lines[1:])) / math.cos(s.a)),
         "changes_vs_FR-2200-1L": [
             "Ống LP-1100 -> ống inox VMC-SUS-D2808 Ø28x0.8",
             "HJ-1 -> VMC-HJ-10W (khớp T cổ ôm trên bạc PJ-140A)",
-            "Bỏ hàng cột giữa x = 743.5 (không có PM-4010E): ray dốc tầng tiến nhịp 1.49 m chỉ đỡ 2 đầu bằng PM-4010A",
+            "Không có PM-4010E: ray nhịp 1.49 m (2 tầng) là 1 thanh liền, móc 2 đầu, giữa nhịp gác lên ống đỡ ngay dưới đáy máng "
+            "trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-10W",
+            "Đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi) treo PM-4010BR: ống đỡ nhô 25 mm trên mặt con lăn "
+            "làm chặn, bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm)",
             "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
             "Không có HJ-12: mỗi nhịp ống dẫn hướng có HJ-7 riêng ở 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ HJ-7 xếp chồng, "
-            "ống dẫn hướng nhịp 1 / nhịp 2 cao 80 / 40 mm trên mặt con lăn",
-            "2 cột sau kết thúc bằng khớp góc VMC-HJ-90W, thanh chặn sau vị trí OP nối 2 đỉnh cột (bỏ 2 HJ-10 + 2 nút bịt)",
+            "ống dẫn hướng xen kẽ 87 / 48 mm trên mặt con lăn (tầng tiến: dốc 87, OP 48; tầng hồi: 48 / 87 / 48)",
             "Chân AD-3012SS + CN-3010MS -> chân inox VMC-LFM-60-12-100S + bích ren VMC-BS-2808S-M12",
             "Nắp PJ-110C -> nút bịt VMC-EC-D28",
         ],
@@ -231,11 +237,17 @@ def build_fr(out_dir, img_dir):
 
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_iso.png"), panel(comps, (-1.0, -1.3, 0.75), 1400, 1000))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_side.png"), panel(comps, (0.0, -1.0, 0.0), 1400, 800))
-    y0, x = s.ys[0], s.xs[1]
+    y0, x = s.ys[0], s.rail_lines[1]
     near = crop(comps, (x - 260, y0 - 70, 240), (x + 260, y0 + 200, 900))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_junction.png"), panel(near, (-1.0, -1.2, 0.5), 1200, 1100, 0.3))
-    rear = crop(comps, (s.lp - 200, y0 - 70, 680), (s.lp + 70, y0 + 230, s.post_top + 20))
-    _write_png_rgb(os.path.join(img_dir, f"{s.code}_rear_top.png"), panel(rear, (1.0, -1.2, 0.6), 1100, 1000, 0.3))
+    rear = crop(comps, (s.lp - 260, y0 - 70, 680), (s.lp + 70, y0 + 230, s.post_top + 20))
+    _write_png_rgb(os.path.join(img_dir, f"{s.code}_rear_stop.png"), panel(rear, (1.0, -1.2, 0.6), 1100, 1000, 0.3))
+    front = crop(comps, (-70, y0 - 70, 600), (260, y0 + 230, s.post_top + 20))
+    _write_png_rgb(os.path.join(img_dir, f"{s.code}_front_stop.png"), panel(front, (-1.0, -1.2, 0.6), 1100, 1000, 0.3))
+    if s.mid_lines:
+        xm = s.mid_lines[0]
+        mid = crop(comps, (xm - 220, y0 - 70, 200), (xm + 220, y0 + 260, s.mid_z("feed", xm) + 60))
+        _write_png_rgb(os.path.join(img_dir, f"{s.code}_mid.png"), panel(mid, (-1.0, -1.2, 0.5), 1100, 1100, 0.3))
     print("  images written", flush=True)
     return s, b, comps, bom, bad or clashes
 
@@ -328,10 +340,12 @@ def write_md(results):
             if used > qty:
                 left = f"**THIẾU {used - qty}**"
         L.append(f"| {line} | {desc} (`{code}`) | {qty:g} {unit} | {a} | {b_} | {used} | {left} |")
-    L += ["", "`VMC-HJ-90W` dùng ở đỉnh cột: 4 cột DC (thanh G) và 2 cột sau FR (thanh chặn sau OP). 2 cột trước và 2 cột giữa "
-          "FR không dùng được vì ngay dưới đỉnh cột có cổ HJ-7 (tay khớp góc ôm 65 mm đỉnh cột). "
+    L += ["", "`VMC-HJ-90W` dùng ở đỉnh cột: 4 cột DC (thanh G) và 2 cột giữa nhịp FR (ống đỡ ray tầng tiến). Các cột "
+          "khác của FR không dùng được vì ngay dưới đỉnh cột có cổ HJ-7 (tay khớp góc ôm 65 mm đỉnh cột). "
+          "`PM-4010BR` (đầu đỡ chìm) ở mọi đầu thấp của ray: ống đỡ nhô 25 mm trên mặt con lăn làm chặn. "
+          "**`HJ-7` dùng hết 20/20** (ống dẫn hướng tầng hồi chia 3 đoạn vì cột giữa nhịp): không còn dự phòng. "
           "Không dùng: `PM-4011C` (đầu nối máng, không cần vì mỗi ray là 1 đoạn liền), Placon 80 `PL-801M_WL` + "
-          "`PM-8010A/BR` (để dành, xem phương án trong README), `HJ-4`; `HJ-3` chỉ dùng 2; "
+          "`PM-8010A/BR` (để dành, xem phương án trong README), `HJ-4`; "
           "bảng tên `NP-0215` không vẽ (treo tùy chỗ).", "",
           "## Ốc vít ngoài PR (mua lẻ)", "", "| Mã | Dùng cho | FR | DC | Tổng |", "|---|---|---:|---:|---:|"]
     keys = sorted(set(fbom["hardware_not_in_PR"]) | set(dbom["hardware_not_in_PR"]))

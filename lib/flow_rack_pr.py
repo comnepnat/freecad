@@ -6,12 +6,18 @@ crate, stoppers and guide height. What changes, because only these items are ava
 
   - pipe: Vimetco VMC-SUS-D2808, stainless SUS201 Ø28 x 0.8 (instead of LP-1100);
   - T joints at the side posts: VMC-HJ-10W (collar on a PJ-140A bushing) instead of HJ-1;
-  - no PM-4010E middle saddle: the 743.5 post line is dropped, the sloped feed rails span
-    front post -> OP junction (1.49 m) on hooks only, and the return rails are split in two on the
-    junction pipe with two single PM-4010A hooks (outer pair ±140 at the front, inner pair ±90 at
-    the rear), like the OP junction of the feed level;
+  - no PM-4010E middle saddle: the rails span front post -> junction (1.49 m) in one piece,
+    hooked at both ends; the return rails are split in two on the junction pipe with two single
+    PM-4010A hooks (outer pair ±140 at the front, inner pair ±90 at the rear), like the OP
+    junction of the feed level. Mid-span support (mid_support): a post line in the middle of every
+    span longer than mid_support_over, with a cross pipe right under the Placon underside of each
+    level (the rail rests on it). Those posts end in VMC-HJ-90W elbows carrying the feed support
+    pipe, so the feed guides run over them in one piece; the return guides are split on them;
   - no HJ-12: every guide span has its own HJ-7 at both ends. Where two spans meet on one post
     the two HJ-7 collars are stacked: the span offsets alternate guide_above_rt ± guide_split / 2;
+  - stops: the low ends (oil pump end of the feed level, rear of the OP station, rear of the
+    return level) hang in PM-4010BR: the Ø28 pipe they hang from stands 25 mm above the rollers and
+    is the stopper, so no separate stopper beams. Guide offsets 87 / 48 (>= 36 above that pipe);
   - feet: VMC-LFM-60-12-100S on VMC-BS-2808S-M12 inserts; post tops: VMC-EC-D28 plugs.
 """
 
@@ -44,7 +50,7 @@ ELBOW = "VMC-HJ-90W"  # 90° elbow: post top + beam end
 ELBOW_ARM = 65.0  # arm end from the elbow corner (W81.5 = 65 + R_O)
 fr.ARMS.setdefault(ELBOW, (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0))))
 COLLAR_GAP = 36.0  # min. distance between two HJ-7 collars (H-5, 33 high) stacked on one post
-GUIDE_SPLIT = 40.0  # span offsets 40 / 80 above the roller top: >= COLLAR_GAP where two spans meet
+GUIDE_SPLIT = 39.0  # span offsets 48 / 87 above the roller top: >= COLLAR_GAP + slope over 70 mm where two spans meet
 
 
 @dataclass
@@ -54,27 +60,71 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     saddle: str = ""
     foot_z: float = LFM60_PIPE_Z
     guide_split: float = GUIDE_SPLIT  # guide offsets alternate ± guide_split / 2 span by span
-    rear_elbow: bool = True  # rear posts end in VMC-HJ-90W elbows carrying the OP stopper
+    guide_above_rt: float = 67.5
+    rear_elbow: bool = False  # rear posts end in VMC-HJ-90W elbows carrying a separate OP stopper
+    stop_mount: str = "PM-4010BR"  # low rail ends: the pipe above the rollers is the stopper ("" = hooks + stopper beams)
+    mid_support: bool = True  # post line + pipe under the rails in the middle of long spans
+    mid_support_over: float = 1000.0
+    mid_gap: float = 0.2  # rail underside above the support pipe
 
     @property
     def code(self) -> str:
         return f"FR-{self.length:g}-{self.lanes}L-PR"
 
+    # ------------------------------------------------------------ post lines
+    @property
+    def rail_lines(self) -> List[float]:
+        """Post lines carrying the hook pipes (rail ends)."""
+        return fr.FlowRackSpec.xs.fget(self)
+
+    @property
+    def mid_lines(self) -> List[float]:
+        if not self.mid_support:
+            return []
+        xl = self.rail_lines
+        return [(x0 + x1) / 2.0 for x0, x1 in zip(xl[:-1], xl[1:]) if x1 - x0 > self.mid_support_over]
+
+    @property
+    def xs(self) -> List[float]:  # every post line (bottom frame, posts, feet)
+        return sorted(self.rail_lines + self.mid_lines)
+
+    def is_mid(self, x: float) -> bool:
+        return any(abs(x - m) < 1e-6 for m in self.mid_lines)
+
+    def mid_z(self, level: str, x: float) -> float:
+        """Axis of the support pipe under the Placon underside at x."""
+        a = self.span_angle(level, x)
+        return self.rt(level, x) - (STEEL_SPECS[self.track].top_h + self.mid_gap + mj.R_O) / math.cos(a)
+
+    def elbow_top(self, x: float) -> bool:
+        """Posts of line x end in a VMC-HJ-90W elbow (no plug)."""
+        return self.is_mid(x) or (self.elbow_rear and abs(x - self.lp) < 1e-6)
+
     # ------------------------------------------------------------ spans / guides
     def spans(self, level: str) -> List[Tuple[float, float, float]]:
-        xs = self.xs
+        """Rail spans (hook to hook)."""
+        xs = self.rail_lines
+        return [(x0, x1, self.span_angle(level, x0)) for x0, x1 in zip(xs[:-1], xs[1:])]
+
+    def guide_lines(self, level: str) -> List[float]:
+        """Feed guides pass over the mid posts (elbow below them), return guides are split there."""
+        return self.rail_lines if level == "feed" else self.xs
+
+    def guide_span_list(self, level: str) -> List[Tuple[float, float, float]]:
+        xs = self.guide_lines(level)
         return [(x0, x1, self.span_angle(level, x0)) for x0, x1 in zip(xs[:-1], xs[1:])]
 
     def span_offset(self, k: int, n: int) -> float:
+        """Offsets alternate ± guide_split / 2, the last span (rear) on the low side."""
         if n == 1:
             return self.guide_above_rt
-        return self.guide_above_rt + (self.guide_split / 2.0) * (1 if k % 2 == 0 else -1)
+        return self.guide_above_rt + (self.guide_split / 2.0) * (1 if (n - 1 - k) % 2 == 1 else -1)
 
     def guide_spans(self, level: str) -> List[Tuple[float, float, float, float, float]]:
         """(x0, x1, angle, pivot z at x0 + p, pivot z at x1 - p) of each guide span: one pipe
         between the H-6 arms of two HJ-7, parallel to the roller line, span_offset above it."""
         p = fr.HINGE_PIVOT
-        sp = self.spans(level)
+        sp = self.guide_span_list(level)
         out = []
         for k, (x0, x1, a) in enumerate(sp):
             off = self.span_offset(k, len(sp))
@@ -82,7 +132,8 @@ class FlowRackPRSpec(fr.FlowRackSpec):
         return out
 
     def guide_offsets(self, level: str) -> Tuple[float, float]:
-        offs = [self.span_offset(k, len(self.spans(level))) for k in range(len(self.spans(level)))]
+        n = len(self.guide_span_list(level))
+        offs = [self.span_offset(k, n) for k in range(n)]
         return min(offs), max(offs)
 
     def collars(self, level: str, x: float) -> List[float]:
@@ -95,8 +146,29 @@ class FlowRackPRSpec(fr.FlowRackSpec):
                 out.append(z1)
         return out
 
+    # ------------------------------------------------------------ rail ends / stops
+    def end_mount(self, level: str, x: float) -> str:
+        """Mount at rail line x of a level: PM-4010BR at the low ends (stops), hooks elsewhere."""
+        if self.stop_mount:
+            if level == "feed" and (abs(x) < 1e-6 or (self.op_len > 0 and abs(x - self.lp) < 1e-6)):
+                return self.stop_mount
+            if level == "return" and abs(x - self.lp) < 1e-6:
+                return self.stop_mount
+        return self.hook_low
+
+    def hook_z(self, level: str, x: float) -> float:
+        """Axis of the pipe carrying the rail ends at rail line x."""
+        a = self.span_angle(level, x - 1.0 if x > 1e-6 else 0.0)  # span ending at x
+        m = MOUNT_SPECS[self.end_mount(level, x)]
+        return self.rt(level, x) - (cradle_floor_z(m) + STEEL_SPECS[self.track].top_h) / math.cos(a)
+
+    def stop_top_above(self, level: str, x: float) -> float:
+        return self.hook_z(level, x) + fr.R - self.rt(level, x)
+
     def stop_z(self, level: str) -> float:
         x = 0.0 if level == "feed" else self.lp
+        if self.stop_mount:
+            return self.hook_z(level, x)
         return max(self.rt(level, x) + self.stop_above_rt, max(self.collars(level, x)) + 2 * mj.R_O + 3.0)
 
     @property
@@ -107,6 +179,8 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     def op_stop_z(self) -> float:
         """Rear (OP) stopper: above the top guide collar; with the elbow, the elbow's down arm
         (65 mm) must clear that collar too."""
+        if self.stop_mount:
+            return self.hook_z("feed", self.lp)
         top = max(self.collars("feed", self.lp)) + mj.R_O
         need = top + (ELBOW_ARM if self.elbow_rear else mj.R_O) + 3.0
         return max(self.rt("feed", self.lp) + self.stop_above_rt, need)
@@ -115,7 +189,11 @@ class FlowRackPRSpec(fr.FlowRackSpec):
         """Pipe end of the posts on line x (inside the elbow arm on the rear line)."""
         if self.elbow_rear and abs(x - self.lp) < 1e-6:
             return self.op_stop_z - fr.STOP
+        if self.is_mid(x):
+            return self.mid_z("feed", x) - fr.STOP
         tops = [z + mj.R_O for z in self.collars("feed", x)]
+        if self.stop_mount:
+            return max(tops) + 3.0
         if abs(x) < 1e-6:
             tops.append(self.stop_z("feed") + mj.R_BUSH + mj.T)
         if abs(x - self.lp) < 1e-6 and self.op_len > 0:
@@ -126,15 +204,26 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     def post_top(self) -> float:
         """Overall height (elbow corner top on the rear line)."""
         tops = [self.post_top_at(x) for x in self.xs]
+        tops += [self.mid_z("feed", x) + mj.R_O for x in self.mid_lines]
         if self.elbow_rear:
             tops.append(self.op_stop_z + mj.R_O)
         return max(tops)
 
     def check_collars(self):
-        """Every pair of collars on one post at least COLLAR_GAP apart (support beams included)."""
+        """Every pair of collars on one post at least COLLAR_GAP apart (mid support collars included)."""
         bad = []
         for x in self.xs:
-            zs = sorted(self.collars("feed", x) + self.collars("return", x))
+            zs = self.collars("feed", x) + self.collars("return", x)
+            if not self.is_mid(x):
+                zs += [self.hook_z("feed", x), self.hook_z("return", x)]
+            if self.is_mid(x):
+                zs.append(self.mid_z("return", x))
+                if max(zs) + mj.R_O + 3.0 > self.mid_z("feed", x) - ELBOW_ARM:
+                    bad.append((x, max(zs), self.mid_z("feed", x)))
+                guide = min(z0 for x0, x1, a, z0, z1 in self.guide_spans("feed") if x0 < x < x1)
+                if self.mid_z("feed", x) + mj.R_O + 3.0 > guide - fr.R:
+                    bad.append((x, self.mid_z("feed", x), guide))
+            zs = sorted(zs)
             for a, b in zip(zs[:-1], zs[1:]):
                 if b - a < COLLAR_GAP - 1e-6:
                     bad.append((x, a, b))
@@ -234,20 +323,22 @@ class RackBuilderPR(fr.RackBuilder):
         s = self.s
         feed = level == "feed"
         name = "tiến" if feed else "hồi"
-        code = s.hook_low
-        m = MOUNT_SPECS[code]
-        h = cradle_floor_z(m) + STEEL_SPECS[s.track].top_h
-        ox, oz = track_origin(m)
         spans = s.spans(level)
-        zc: Dict[float, float] = {}
-        for x0, x1, a in spans:  # hook pipe below the roller line (both ends of every span)
-            for x in (x0, x1):
-                zc.setdefault(x, s.rt(level, x) - h / math.cos(a))
-        xs = s.xs
+        xs = s.rail_lines
+        zc: Dict[float, float] = {x: s.hook_z(level, x) for x in xs}
         for x in xs:
             pos = "trước" if x == xs[0] else ("sau" if x == xs[-1] else ("nối OP" if feed and s.op_len > 0 else "nối 2 đoạn ray"))
-            self.beam_y(f"thanh đỡ Placon tầng {name} {pos}", x, zc[x])
-        if feed:
+            stop = " + chặn (PM-4010BR)" if s.end_mount(level, x) == s.stop_mount else ""
+            self.beam_y(f"thanh đỡ Placon tầng {name} {pos}{stop}", x, zc[x])
+        for x in s.mid_lines:  # rail rests on a pipe in the middle of the span
+            tag = f"thanh đỡ giữa nhịp tầng {name}"
+            if feed:
+                self.elbow_beam(tag + " (đỉnh cột, HJ-90)", x, s.mid_z(level, x))
+            else:
+                self.beam_y(tag, x, s.mid_z(level, x))
+        if s.stop_mount:
+            pass  # the PM-4010BR pipes are the stops
+        elif feed:
             self.beam_y("thanh chặn tầng tiến (vị trí bơm dầu)", xs[0], s.stop_z(level))
             if s.elbow_rear:
                 self.elbow_beam("thanh chặn sau vị trí OP (đỉnh cột, HJ-90)", xs[-1], s.op_stop_z)
@@ -266,12 +357,15 @@ class RackBuilderPR(fr.RackBuilder):
                 tag = "tầng tiến (đoạn dốc)"
             else:
                 tag = f"tầng hồi (đoạn {k + 1})"
+            m0, m1 = s.end_mount(level, x0), s.end_mount(level, x1)
+            o0 = Vector(track_origin(MOUNT_SPECS[m0])[0], 0, cradle_floor_z(MOUNT_SPECS[m0]))
+            o1 = Vector(track_origin(MOUNT_SPECS[m1])[0], 0, cradle_floor_z(MOUNT_SPECS[m1]))
             for y in self._rails(off):
                 c0, c1 = Vector(x0, y, zc[x0]), Vector(x1, y, zc[x1])
-                self.mount(code, c0, rot)
-                self.mount(code, c1, rot_rear)
-                p0 = c0 + rot.multVec(Vector(ox, 0, oz))
-                p1 = c1 + rot_rear.multVec(Vector(ox, 0, oz))
+                self.mount(m0, c0, rot)
+                self.mount(m1, c1, rot_rear)
+                p0 = c0 + rot.multVec(o0)
+                p1 = c1 + rot_rear.multVec(o1)
                 self.track(p0, p1, a, tag)
         return zc
 
@@ -289,7 +383,7 @@ class RackBuilderPR(fr.RackBuilder):
                          FOOT_COLOR, "foot")
                 for c in (FOOT, INSERT):
                     self.count(c)
-                if s.elbow_rear and abs(x - s.lp) < 1e-6:
+                if s.elbow_top(x):
                     continue  # post end inside the elbow
                 self.add("EC_D28", PLUG, mj.tf(plug, Placement(Vector(x, y, top + 3.0), Rotation())),
                          PLUG_COLOR, "cap")
