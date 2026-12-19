@@ -438,6 +438,23 @@ def vmc_bs2820_m12():
                     (11.45, 12)])
 
 
+def vmc_bs2808s_m12():
+    """Threaded insert M12x1.25 for Ø28 x 0.8 stainless pipe (bore 26.4): flange Ø28 x 1.5 under the
+    pipe end, body Ø26.2 x 20 inside, M12 hole (core Ø10.2)."""
+    return revolve([(5.1, 0), (14.0, 0), (14.0, 1.5), (13.1, 1.5), (13.1, 21.5), (5.1, 21.5)])
+
+
+LFM60_PIPE_Z = 81.5  # pipe end above the floor with VMC-LFM-60-12-100S + VMC-BS-2808S-M12 (adjustable)
+
+
+def vmc_lfm60():
+    """Solid stainless leveling foot Ø60 x M12 x H100: pad Ø60 with a domed hub, M12 stud to z = 100,
+    lock nut M12 (AF 19) under the insert flange (insert flange bottom at z = LFM60_PIPE_Z - 1.5)."""
+    base = revolve([(0, 0), (30, 0), (30, 6), (26, 10), (12, 16), (12, 20), (0, 20)])
+    nut_top = LFM60_PIPE_Z - 1.5
+    return base.fuse([cyl(6.0, 85.0, (0, 0, 15)), hexagon_prism(19, nut_top - 10.0, nut_top)])
+
+
 def vmc_ec_d28():
     s = revolve([(0, 0), (14, 0), (14, 3), (0, 3)])
     s = s.fuse(tube(10.0, 8.5, 18.0, (0, 0, 2.5)))
@@ -542,6 +559,10 @@ ACC: List[Acc] = [
     Acc("VMC-EC-D28", "vimetco", None, "plastic", "Inner end plug for Ø28 pipe (ribbed)", vmc_ec_d28, "kích thước giả định"),
     Acc("VMC-EC-D28N", "vimetco", None, "plastic", "Outer end cap for Ø28 pipe", vmc_ec_d28n, "kích thước giả định"),
     Acc("VMC-CL-28P", "vimetco", None, "plastic", "Table-top clamp for Ø28 pipe, 65 x 34 x 31", vmc_cl28p, SHEET),
+    Acc("VMC-BS-2808S-M12", "vimetco", None, "steel", "Threaded insert M12x1.25 for Ø28 x 0.8 stainless pipe",
+        vmc_bs2808s_m12, "bích Ø28 x 1.5, thân Ø26.2 x 20 giả định (lòng ống inox 0.8 = Ø26.4)"),
+    Acc("VMC-LFM-60-12-100S", "vimetco", None, "steel", "Solid stainless leveling foot Ø60 x M12 x H100 (1200 kg / 4 feet)",
+        vmc_lfm60, "đế Ø60 có lõi Ø24, đai ốc khóa M12 (s19) giả định; KT Ø60xM12xH100 theo trang vimetco"),
 ]
 
 ACC_BY_CODE: Dict[str, Acc] = {a.code: a for a in ACC}

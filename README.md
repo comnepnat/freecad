@@ -181,6 +181,8 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
 │   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
 │   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi), khung đáy, dẫn hướng dốc
+│   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-10, không đỡ giữa)
+│   ├── dc_rack.py         # Giá FIFO door closer 4 làn con lăn (vật tư PR)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -196,6 +198,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── build_crates.py         # Dựng, kiểm tra và xuất thùng nhựa
 │   ├── build_flow_rack.py      # Dựng, kiểm tra va chạm, xuất giá con lăn + BOM
 │   ├── draw_flow_rack.py       # Bản vẽ 2D có kích thước (PDF/PNG) của giá con lăn
+│   ├── build_pr_racks.py       # 2 giá theo vật tư PR + bảng vật tư / bảng cắt (docs/PR_racks_BOM.md)
 │   └── build_pblsn4.py    # Script dựng tham số hóa đầy đủ lịch sử PartDesign cho PBLSN4
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
 ├── models/placon/steel/   # 19 mã Placon thép (FCStd + STEP) + specs.json
@@ -206,7 +209,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 ├── models/joints/plastic/ # 25 khớp nhựa (FCStd + STEP) + specs.json
 ├── models/accessories/    # accessories/ (39), adjusters/ (10), vimetco/ (5) + specs.json
 ├── models/crates/         # 29 thùng nhựa (FCStd + STEP) + specs.json
-├── models/racks/          # Giá FR-2200-1L (FCStd + STEP) + BOM
+├── models/racks/          # Giá FR-2200-1L, FR-2200-1L-PR, DC-1520-4L-PR (FCStd + STEP) + BOM
 ├── models/pblsn4/         # File PBLSN4.FCStd (đầy đủ lịch sử + Params) & bản vẽ gốc pblsn4.dxf
 └── docs/images/
     ├── hj2_views.png      # Ảnh kiểm tra 4 góc nhìn
@@ -248,3 +251,43 @@ File lưới xem trước WebGL (`hj2_preview_mesh.json`) được ghi vào thư
   - Kích thước bao: `130 × 33 × 33 mm` (`Ø33 mm` ngoài, `Ø27.5 mm` trong, tôn dập `2.75 mm`).
   - Lỗ đứng xuyên suốt `Ø27.5 mm` tại tâm `X = 0`; 2 ống ngang lồng sâu `30 mm` mỗi đầu (`|X| = 35 → 65 mm`).
   - Hốc dập bắt bulông/đai ốc M6 (đáy tại `Y = ±10.5 mm`, lỗ bulông `Ø6.5 mm` tại `X = ±25.25 mm`), lỗ chốt ngang `Ø6.0 mm` tại `X = ±49.0 mm`, khe hở siết `2.1724 mm` tách 2 nửa đối xứng.
+
+## 13. Hai giá dựng lại chỉ bằng vật tư trong PR 20260822 ("Vật tư sản xuất")
+
+Chỉ dùng các mã có trong PR: ống inox `VMC-SUS-D2808` Ø28×0.8, khớp Vimetco `HJ-2/3/4/7/10/90`, chân inox `VMC-LFM-60-12-100S` + bích ren `VMC-BS-2808S-M12`, nút bịt `VMC-EC-D28`, Placon `PL-401F_WM` (+ `PL-801M_WL`), đầu đỡ `PM-4010A/BR`, `PM-4011C`, `PM-8010A/BR`. Bảng dùng/còn lại so với PR, bảng cắt ống 6 m và Placon 4 m: [`docs/PR_racks_BOM.md`](docs/PR_racks_BOM.md).
+
+```bash
+freecadcmd scripts/build_pr_racks.py      # cả 2 giá (~5 phút, có kiểm tra va chạm)
+PR_RACKS=DC freecadcmd scripts/build_pr_racks.py
+```
+
+### 13.1 `FR-2200-1L-PR` — giá con lăn thùng H150 (thay cho FR-2200-1L)
+
+![FR-2200-1L-PR](docs/images/FR-2200-1L-PR_iso.png)
+
+Giữ nguyên quy trình, chiều dài 2200, chiều cao mặt con lăn (tầng tiến 700 → 752, OP phẳng 752; tầng hồi 360 → 284), dốc 2°, thùng H150. Thay đổi do thiếu vật tư:
+
+- `HJ-1` → `VMC-HJ-10W`; ống LP-1100 → ống inox 0.8; chân/nắp → chân inox Ø60 + bích ren, nút bịt D28.
+- Không có `PM-4010E` (đỡ giữa) → **bỏ hàng cột giữa x = 743.5**, còn 6 cột (x = 0 / 1487 / 2167). Ray dốc tầng tiến nhịp 1.49 m chỉ đỡ 2 đầu: máng PL-401F (I ≈ 19 900 mm⁴) với 2 thùng 25 kg võng ~2.5 mm, ứng suất ~48 MPa.
+- Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc `PM-4010A` đối đầu (ray ±140 phía trước, ±90 phía sau) như chỗ nối OP.
+- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng nhịp 1 / nhịp 2 cao **40 / 80 mm** trên mặt con lăn (trước là 60). Thanh chặn: tầng tiến 77 mm, sau OP 116 mm, tầng hồi 117 mm trên mặt con lăn.
+
+![Chỗ nối x = 1487: 2 HJ-7 xếp chồng, HJ-10 đỡ 2 móc PM-4010A](docs/images/FR-2200-1L-PR_junction.png)
+
+### 13.2 `DC-1520-4L-PR` — giá FIFO thân door closer (thay cho giá tấm inox đẩy tay)
+
+![DC-1520-4L-PR](docs/images/DC-1520-4L-PR_iso.png)
+![Hình chiếu cạnh](docs/images/DC-1520-4L-PR_side.png)
+
+PR không có tấm inox / vách ngăn nên làn chuyển sang **con lăn tự trôi**, giữ bố trí cũ (`handoff/fifo-door-closer` trên nhánh `claude/wonderful-volta-5qkyev`): 4 làn A1, A2 (Đầu 1 → Đầu 2), B1, B2 (Đầu 2 → Đầu 1), thân xếp dọc, 6 con/làn = 12 con mỗi chiều.
+
+- Kích thước: dài 1520 × rộng 599 × cao 985, 4 cột. Mặt con lăn 860 ở đầu ra, 946 ở đầu vào (dốc **3.3°**, giữa làn ~900 như bản tấm inox).
+- Mỗi làn 1 thanh `PL-401F_WM` dài 1455: đầu vào móc `PM-4010A`, đầu ra treo `PM-4010BR` — chính ống Ø28 phía trên nhô 25 mm khỏi mặt con lăn làm chặn.
+- Mỗi đầu giá 3 thanh ngang: **P** (z 871: đầu ra BR + chặn + dẫn hướng làn ra; cùng 2 thanh dọc hai bên thành khung trên kín, `HJ-2` ở góc), **Q** (z 912: móc đầu vào), **G** (z 957: dẫn hướng làn vào). Khung giằng đáy z = 150, `HJ-2` ở góc.
+- Ống dẫn hướng Ø28 hai bên mỗi làn, dốc song song mặt con lăn (tâm cao hơn 11.4 mm), gắn bằng `VMC-HJ-10W` xoay theo dốc trên thanh P / G. Làn rộng thông thủy 62 (thân 50 + 6 mỗi bên); 2 ống dẫn hướng giữa nhóm A / B cách nhau 34 vì chúng cắt chéo nhau khi nhìn cạnh.
+- Độ dốc tối thiểu do khớp: 2 cổ `HJ-10` trên 1 cột phải cách ≥ 40 mm (bạc dài 37), nên dốc ≥ ~3.3°; muốn dốc nhỏ hơn (~1.7°) thì gộp Q vào P (1 thanh chung).
+- **Giả định chưa đo:** thân 240 × 50 × 70, ~2 kg, đáy phẳng. Con lăn PL-401F chỉ dài 26 mm (thân rộng 50 nằm trên 1 hàng con lăn, ống dẫn hướng giữ thân không lật). Cần thử trượt thật: nếu 3.3° không tự trôi hết làn hoặc va đập mạnh ở chặn thì chỉnh `slope_deg` trong `lib/dc_rack.py`. Phương án dự phòng: làn bằng Placon 80 `PL-801M_WL` (8 m đủ 4 làn 1.45 m, `PM-8010A/BR` 6 cái đủ 4 làn) — thân nằm trên nhiều bánh hơn, nhưng làn phải rộng hơn (giá ~750).
+
+![Đầu 1: làn B ra (BR + chặn), làn A vào (móc A, dẫn hướng trên G)](docs/images/DC-1520-4L-PR_end1.png)
+
+Ốc vít ngoài PR (mua lẻ): bulông M4×40 xuyên ống chống trượt (68 bộ) và bulông M6 bắt đầu đỡ PM (40 bộ) — chi tiết trong `docs/PR_racks_BOM.md`.

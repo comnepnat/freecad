@@ -1,0 +1,150 @@
+{
+ "code": "DC-1520-4L-PR",
+ "based_on": "handoff/fifo-door-closer (giá inox 4 làn, thân xếp dọc, 12 con mỗi chiều)",
+ "overall_mm": {
+  "length": 1520,
+  "width": 599,
+  "height": 985
+ },
+ "body_assumed_mm_kg": [
+  240.0,
+  50.0,
+  70.0,
+  2.0
+ ],
+ "lanes": {
+  "A1": 131.0,
+  "A2": 221.0,
+  "B1": 345.0,
+  "B2": 435.0
+ },
+ "lane_clear_width_mm": 62.0,
+ "guides_y_mm": {
+  "A": [
+   86.0,
+   176.0,
+   266.0
+  ],
+  "B": [
+   300.0,
+   390.0,
+   480.0
+  ]
+ },
+ "slope_deg": 3.3,
+ "roller_top_mm": {
+  "exit (thấp)": 860.0,
+  "entry (cao)": 945.7
+ },
+ "beams_z_mm": {
+  "P (đầu ra: PM-4010BR + chặn + dẫn hướng làn ra)": 871.4,
+  "Q (đầu vào: móc PM-4010A)": 912.2,
+  "G (dẫn hướng làn vào)": 957.2
+ },
+ "stop": "ống P (Ø28) cao hơn mặt con lăn 25.4 mm ở đầu ra, tâm cao hơn 11.4 mm",
+ "guide_above_roller_mm": 11.4,
+ "capacity": {
+  "per_lane": 6,
+  "per_direction": 12,
+  "lane_usable_mm": 1451.4
+ },
+ "cut_list_pipe": [
+  {
+   "length_mm": 1419.5,
+   "qty": 6,
+   "use": [
+    "ống dẫn hướng làn A",
+    "ống dẫn hướng làn B"
+   ]
+  },
+  {
+   "length_mm": 1417.0,
+   "qty": 4,
+   "use": [
+    "thanh dọc giằng đáy",
+    "thanh dọc khung trên"
+   ]
+  },
+  {
+   "length_mm": 900.2,
+   "qty": 4,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 496.0,
+   "qty": 8,
+   "use": [
+    "thanh ngang G đầu 1 (dẫn hướng làn vào)",
+    "thanh ngang G đầu 2 (dẫn hướng làn vào)",
+    "thanh ngang P đầu 1 (đầu ra + chặn + dẫn hướng làn ra)",
+    "thanh ngang P đầu 2 (đầu ra + chặn + dẫn hướng làn ra)",
+    "thanh ngang Q đầu 1 (móc đầu vào)",
+    "thanh ngang Q đầu 2 (móc đầu vào)",
+    "thanh ngang giằng đáy đầu 1",
+    "thanh ngang giằng đáy đầu 2"
+   ]
+  }
+ ],
+ "cut_list_placon": [
+  {
+   "length_mm": 1455.1,
+   "qty": 4,
+   "use": [
+    "Placon PL-401F_WM làn A1",
+    "Placon PL-401F_WM làn A2",
+    "Placon PL-401F_WM làn B1",
+    "Placon PL-401F_WM làn B2"
+   ]
+  }
+ ],
+ "parts_in_PR": {
+  "HJ-10": 20,
+  "HJ-2": 8,
+  "PL-401F_WM": 4,
+  "PM-4010A": 4,
+  "PM-4010BR": 4,
+  "VMC-BS-2808S-M12": 4,
+  "VMC-EC-D28": 4,
+  "VMC-LFM-60-12-100S": 4
+ },
+ "hardware_not_in_PR": {
+  "NU-0400": 36,
+  "NU-0600 (PM)": 8,
+  "TS-0440": 36,
+  "WB-0612": 4,
+  "WB-0640": 4
+ },
+ "hardware_with_joint_sets": {
+  "NU-0600": 36,
+  "WB-0625": 36
+ },
+ "pm_fasteners": [
+  {
+   "mount": "PM-4010A",
+   "fastener": "NU-0600",
+   "use": "bắt máng Placon",
+   "qty": 4
+  },
+  {
+   "mount": "PM-4010A",
+   "fastener": "NU-0600",
+   "use": "kẹp ống",
+   "qty": 4
+  },
+  {
+   "mount": "PM-4010A",
+   "fastener": "WB-0612",
+   "use": "bắt máng Placon",
+   "qty": 4
+  },
+  {
+   "mount": "PM-4010A",
+   "fastener": "WB-0640",
+   "use": "kẹp ống",
+   "qty": 4
+  }
+ ],
+ "through_bolt_holes_in_pipes": 36
+}
