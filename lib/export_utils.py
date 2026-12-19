@@ -498,8 +498,18 @@ im.save(m["path"])
         if k not in ("PYTHONHOME", "PYTHONPATH", "LD_LIBRARY_PATH", "PATH_TO_FREECAD_LIBDIR")
     }
     py_exe = "/opt/pyenv/shims/python3" if os.path.exists("/opt/pyenv/shims/python3") else "python3"
-    subprocess.run(
-        [py_exe, "-c", overlay_code, json.dumps(meta)],
-        env=clean_env,
-        check=True,
-    )
+    # Pass the overlay script through a UTF-8 file: its Vietnamese labels cannot go
+    # through argv when the process locale is ASCII-only (UnicodeEncodeError).
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".py", encoding="utf-8", delete=False
+    ) as tmp:
+        tmp.write(overlay_code)
+        overlay_path = tmp.name
+    try:
+        subprocess.run(
+            [py_exe, overlay_path, json.dumps(meta)],
+            env=clean_env,
+            check=True,
+        )
+    finally:
+        os.remove(overlay_path)

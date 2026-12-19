@@ -1,0 +1,513 @@
+{
+ "parts": [
+  {
+   "code": "PM-4010A",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 130.3,
+   "catalogue_g": 140,
+   "bbox": [
+    83.6,
+    45.0,
+    26.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010B",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 145.8,
+   "catalogue_g": 167,
+   "bbox": [
+    83.6,
+    45.0,
+    48.0
+   ],
+   "note": "Stop plate 22 mm above the clip.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010BP",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 163.8,
+   "catalogue_g": 184,
+   "bbox": [
+    83.6,
+    45.0,
+    46.5
+   ],
+   "note": "Pipe stub on top (21 mm).",
+   "assumed": [
+    "tube Ø21 x 1.6"
+   ]
+  },
+  {
+   "code": "PM-4010BR",
+   "kind": "hang",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.8,
+   "mass_g": 138.4,
+   "catalogue_g": 160,
+   "bbox": [
+    84.2,
+    44.0,
+    70.5
+   ],
+   "note": "Hangs under the pipe.",
+   "assumed": [
+    "total height",
+    "cradle wall"
+   ]
+  },
+  {
+   "code": "PM-4010BS",
+   "kind": "double",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 212.1,
+   "catalogue_g": 243,
+   "bbox": [
+    139.6,
+    45.0,
+    26.0
+   ],
+   "note": "Joins two tracks across a pipe.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010BW",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.8,
+   "mass_g": 145.5,
+   "catalogue_g": 170,
+   "bbox": [
+    84.2,
+    44.0,
+    41.0
+   ],
+   "note": "Same drawing as PM-4011BW.",
+   "assumed": [
+    "cradle drop"
+   ]
+  },
+  {
+   "code": "PM-4010C",
+   "kind": "splice",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 148.3,
+   "catalogue_g": 154,
+   "bbox": [
+    103.0,
+    44.0,
+    39.0
+   ],
+   "note": "Same drawing as PM-4011C.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010D",
+   "kind": "splice_tab",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.8,
+   "mass_g": 181.5,
+   "catalogue_g": 190,
+   "bbox": [
+    103.0,
+    44.0,
+    57.0
+   ],
+   "note": "Splice clipped on a pipe.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010DA",
+   "kind": "double",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 209.1,
+   "catalogue_g": 243,
+   "bbox": [
+    137.6,
+    45.0,
+    26.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010E",
+   "kind": "saddle",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 47.5,
+   "catalogue_g": 49,
+   "bbox": [
+    30.8,
+    44.0,
+    43.0
+   ],
+   "note": "Intermediate support on a pipe.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4010X",
+   "kind": "endstop",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 126.8,
+   "catalogue_g": 150,
+   "bbox": [
+    54.5,
+    45.0,
+    65.5
+   ],
+   "note": "End stop 36.5 mm above, clip 29 mm below.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4011A",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.8,
+   "mass_g": 115.7,
+   "catalogue_g": 130,
+   "bbox": [
+    83.2,
+    44.0,
+    26.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4011B",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.8,
+   "mass_g": 130.0,
+   "catalogue_g": 160,
+   "bbox": [
+    83.2,
+    44.0,
+    49.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4011BW",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.8,
+   "mass_g": 145.5,
+   "catalogue_g": 170,
+   "bbox": [
+    84.2,
+    44.0,
+    41.0
+   ],
+   "note": "",
+   "assumed": [
+    "cradle drop"
+   ]
+  },
+  {
+   "code": "PM-4011C",
+   "kind": "splice",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 148.3,
+   "catalogue_g": 154,
+   "bbox": [
+    103.0,
+    44.0,
+    39.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4011D",
+   "kind": "splice_tab",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 161.8,
+   "catalogue_g": 163,
+   "bbox": [
+    103.0,
+    44.0,
+    57.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4011DA",
+   "kind": "double",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 213.7,
+   "catalogue_g": 267,
+   "bbox": [
+    136.8,
+    43.5,
+    39.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-4012A",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 32.0,
+   "sheet_t": 2.0,
+   "mass_g": 144.7,
+   "catalogue_g": 163,
+   "bbox": [
+    89.8,
+    45.0,
+    29.0
+   ],
+   "note": "For Ø32 pipe.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4012B",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 32.0,
+   "sheet_t": 2.0,
+   "mass_g": 160.2,
+   "catalogue_g": 195,
+   "bbox": [
+    89.8,
+    45.0,
+    51.0
+   ],
+   "note": "For Ø32 pipe.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4020A",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 137.9,
+   "catalogue_g": 177,
+   "bbox": [
+    84.6,
+    45.0,
+    28.0
+   ],
+   "note": "For aluminium Placon PL-402F.",
+   "assumed": []
+  },
+  {
+   "code": "PM-4020B",
+   "kind": "hook",
+   "track_w": 40,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 153.4,
+   "catalogue_g": 182,
+   "bbox": [
+    84.6,
+    45.0,
+    50.0
+   ],
+   "note": "For aluminium Placon PL-402F.",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010A",
+   "kind": "hook",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 2.0,
+   "mass_g": 217.5,
+   "catalogue_g": 208,
+   "bbox": [
+    87.0,
+    85.0,
+    26.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010B",
+   "kind": "hook",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 198.0,
+   "catalogue_g": 202,
+   "bbox": [
+    86.2,
+    85.0,
+    48.0
+   ],
+   "note": "",
+   "assumed": [
+    "stop height"
+   ]
+  },
+  {
+   "code": "PM-8010BR",
+   "kind": "hang",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 224.7,
+   "catalogue_g": 243,
+   "bbox": [
+    82.8,
+    84.5,
+    75.5
+   ],
+   "note": "",
+   "assumed": [
+    "cradle wall"
+   ]
+  },
+  {
+   "code": "PM-8010C",
+   "kind": "splice",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 171.2,
+   "catalogue_g": 193,
+   "bbox": [
+    115.0,
+    84.5,
+    20.5
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010D",
+   "kind": "splice_tab",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.4,
+   "mass_g": 162.2,
+   "catalogue_g": 192,
+   "bbox": [
+    115.0,
+    84.5,
+    38.5
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010E",
+   "kind": "saddle",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 73.6,
+   "catalogue_g": 101,
+   "bbox": [
+    30.8,
+    84.5,
+    45.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010L",
+   "kind": "hook",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 142.3,
+   "catalogue_g": 176,
+   "bbox": [
+    86.2,
+    85.0,
+    26.0
+   ],
+   "note": "Clip on the left of the track.",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010R",
+   "kind": "hook",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 142.3,
+   "catalogue_g": 176,
+   "bbox": [
+    86.2,
+    85.0,
+    26.0
+   ],
+   "note": "Clip on the right of the track.",
+   "assumed": []
+  },
+  {
+   "code": "PM-8010X",
+   "kind": "endstop",
+   "track_w": 80,
+   "pipe_d": 28.0,
+   "sheet_t": 1.6,
+   "mass_g": 149.4,
+   "catalogue_g": 220,
+   "bbox": [
+    54.6,
+    84.5,
+    65.0
+   ],
+   "note": "",
+   "assumed": []
+  },
+  {
+   "code": "PJ-140ST",
+   "kind": "cap",
+   "track_w": 40,
+   "mass_g": 5.52,
+   "catalogue_g": 3.7,
+   "note": "40 type plastic cap, steel frame (PL-401)."
+  },
+  {
+   "code": "PJ-140AL",
+   "kind": "cap",
+   "track_w": 40,
+   "mass_g": 5.68,
+   "catalogue_g": 4.77,
+   "note": "40 type plastic cap, aluminium frame (tongue 14.5 mm)."
+  }
+ ]
+}

@@ -1,0 +1,834 @@
+{
+ "parts": [
+  {
+   "code": "H-1",
+   "mass_g": 70.5,
+   "catalogue_g": 73,
+   "bbox": [
+    81.5,
+    15.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "90° T/corner joint: collar + 1 arm (Ø33, 65, 30)",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "H-1B",
+   "mass_g": 60.4,
+   "catalogue_g": null,
+   "bbox": [
+    72.0,
+    15.3,
+    33.0
+   ],
+   "set_only": true,
+   "note": "90° open joint (snap-on collar), set HJ-1B",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; mép hở sau cổ ôm (giả định)"
+  },
+  {
+   "code": "H-2",
+   "mass_g": 95.4,
+   "catalogue_g": 98.0,
+   "bbox": [
+    63.8,
+    63.8,
+    33.0
+   ],
+   "set_only": false,
+   "note": "3-way 90° corner: H-2 inner corner + H-3 outer wrap (arms +X, +Y)",
+   "assumed": "như models/hj2: bulông cách tâm 22, khe 2.4, lỗ Ø4.2 tại 50 mm"
+  },
+  {
+   "code": "H-3",
+   "mass_g": 126.2,
+   "catalogue_g": 136.0,
+   "bbox": [
+    81.5,
+    81.5,
+    33.0
+   ],
+   "set_only": false,
+   "note": "3-way 90° corner: H-2 inner corner + H-3 outer wrap (arms +X, +Y)",
+   "assumed": "như models/hj2: bulông cách tâm 22, khe 2.4, lỗ Ø4.2 tại 50 mm"
+  },
+  {
+   "code": "H-4",
+   "mass_g": 111.4,
+   "catalogue_g": 116,
+   "bbox": [
+    130.0,
+    15.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Extender support, cross / 3-way: collar + 2 arms",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "H-5",
+   "mass_g": 38.2,
+   "catalogue_g": 44,
+   "bbox": [
+    60.5,
+    15.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Multi-angle extension: collar + pivot ear (35)",
+   "assumed": "tai bản lề dày 2.5 ở y = 4..6.5"
+  },
+  {
+   "code": "H-6",
+   "mass_g": 52.3,
+   "catalogue_g": 57,
+   "bbox": [
+    73.0,
+    15.3,
+    32.9
+   ],
+   "set_only": false,
+   "note": "Multi-angle arm, outer ear (pivot to end 64)",
+   "assumed": "tai ngoài y = 6.5..9, bulông kẹp cách chốt 21"
+  },
+  {
+   "code": "H-6B",
+   "mass_g": 52.1,
+   "catalogue_g": 39,
+   "bbox": [
+    72.0,
+    15.3,
+    32.9
+   ],
+   "set_only": false,
+   "note": "Multi-angle arm, inner ear (pivot to end 63)",
+   "assumed": "tai trong y = 4..6.5, bulông kẹp cách chốt 20"
+  },
+  {
+   "code": "H-7",
+   "mass_g": 66.3,
+   "catalogue_g": 52,
+   "bbox": [
+    44.5,
+    48.5,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Intersect joint, double lock (offset cross 90°)",
+   "assumed": "dạng đai + đế, bulông ở đế chéo; kích thước 40/25 chưa rõ"
+  },
+  {
+   "code": "H-7B",
+   "mass_g": 60.2,
+   "catalogue_g": 47,
+   "bbox": [
+    43.0,
+    48.5,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Intersect joint, single lock (offset cross 90°)",
+   "assumed": "như H-7, đai hẹp hơn"
+  },
+  {
+   "code": "H-8",
+   "mass_g": 54.2,
+   "catalogue_g": null,
+   "bbox": [
+    33.0,
+    15.3,
+    67.4
+   ],
+   "set_only": true,
+   "note": "Parallel pipe joint (pitch 34.5, width 33), set HJ-8",
+   "assumed": "vách giữa 2 ống, bulông ở giữa"
+  },
+  {
+   "code": "H-9",
+   "mass_g": 139.9,
+   "catalogue_g": null,
+   "bbox": [
+    81.5,
+    15.3,
+    66.7
+   ],
+   "set_only": true,
+   "note": "Double 90° parallel pipes to a single pipe (pitch 33.7), set HJ-9",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "H-10",
+   "mass_g": 69.4,
+   "catalogue_g": 66,
+   "bbox": [
+    83.5,
+    17.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "90° hinge / sliding joint on PJ-140A bushing",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; cổ ôm Ø32 cho bạc PJ-140A, 2 đai"
+  },
+  {
+   "code": "H-11",
+   "mass_g": 72.9,
+   "catalogue_g": 67,
+   "bbox": [
+    81.9,
+    17.3,
+    36.0
+   ],
+   "set_only": false,
+   "note": "Double hinge for parallel pipes on 2 PJ-140A (pitch 45, h 36)",
+   "assumed": "cổ ôm Ø32 cho bạc PJ-140A"
+  },
+  {
+   "code": "H-11B",
+   "mass_g": 67.8,
+   "catalogue_g": 67,
+   "bbox": [
+    76.8,
+    17.3,
+    36.0
+   ],
+   "set_only": false,
+   "note": "Single hinge for parallel pipes, 1 PJ-140A (pitch 41.9, h 36)",
+   "assumed": "1 cổ Ø32 (bạc) + 1 cổ Ø28"
+  },
+  {
+   "code": "H-12",
+   "mass_g": 46.9,
+   "catalogue_g": 63,
+   "bbox": [
+    88.0,
+    15.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Two-sided multi-angle: collar + 2 pivot ears (70)",
+   "assumed": "tai bản lề dày 2.5 ở y = 4..6.5"
+  },
+  {
+   "code": "VMC-H-12W",
+   "mass_g": 74.8,
+   "catalogue_g": 70,
+   "bbox": [
+    32.9,
+    44.6,
+    65.0
+   ],
+   "set_only": true,
+   "note": "Vimetco base foot for vertical pipe (set W91.5 x L65, 140 g)",
+   "assumed": "theo ảnh vimetco, cùng quy cách tay ống với HJ-2 (cổ 18, bulông cách 22, tôn 2.5); KL = 1/2 bộ; chân rộng 24, lỗ Ø6.5 cách mép 9"
+  },
+  {
+   "code": "H-13",
+   "mass_g": 104.5,
+   "catalogue_g": 97,
+   "bbox": [
+    84.5,
+    16.5,
+    84.5
+   ],
+   "set_only": false,
+   "note": "Radius 90° bend joint",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; bán kính uốn 20"
+  },
+  {
+   "code": "H-14",
+   "mass_g": 87.7,
+   "catalogue_g": 81,
+   "bbox": [
+    38.0,
+    48.5,
+    33.0
+   ],
+   "set_only": false,
+   "note": "45° support joint (offset cross 45°, width 38)",
+   "assumed": "dạng đai + đế, ống chéo 45° lệch tâm"
+  },
+  {
+   "code": "H-15A",
+   "mass_g": 38.1,
+   "catalogue_g": 43.0,
+   "bbox": [
+    68.0,
+    30.0,
+    2.5
+   ],
+   "set_only": false,
+   "note": "Mounting clamp: base plate H-15A + strap H-15B, 1 bolt WB-0610",
+   "assumed": "plate 68 x 30, feet at x = ±(14..27.5), M6 threaded hole at x = 22, slot at x = -31.5"
+  },
+  {
+   "code": "H-15B",
+   "mass_g": 37.1,
+   "catalogue_g": 38.0,
+   "bbox": [
+    55.0,
+    20.0,
+    30.5
+   ],
+   "set_only": false,
+   "note": "Mounting clamp: base plate H-15A + strap H-15B, 1 bolt WB-0610",
+   "assumed": "plate 68 x 30, feet at x = ±(14..27.5), M6 threaded hole at x = 22, slot at x = -31.5"
+  },
+  {
+   "code": "H-16",
+   "mass_g": 53.3,
+   "catalogue_g": 54,
+   "bbox": [
+    76.0,
+    15.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "90° flat with slotted ear, pipe to plate (76)",
+   "assumed": "rãnh 6.5 x 31 trên tai"
+  },
+  {
+   "code": "H-16B",
+   "mass_g": 55.0,
+   "catalogue_g": 54,
+   "bbox": [
+    76.0,
+    15.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Flat shelf hinge (76, hole at 40)",
+   "assumed": "lỗ Ø10 tại 40, 2 lỗ Ø4.5 cho vít M4"
+  },
+  {
+   "code": "H-17",
+   "mass_g": 72.8,
+   "catalogue_g": 71,
+   "bbox": [
+    83.5,
+    17.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "90° joint, oversized collar",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; 'oversized' hiểu là cổ ôm Ø32"
+  },
+  {
+   "code": "H-18",
+   "mass_g": 76.5,
+   "catalogue_g": 69,
+   "bbox": [
+    85.0,
+    15.3,
+    32.9
+   ],
+   "set_only": false,
+   "note": "Pipe extension joint (85 long, 30 insertion each side)",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "H-19",
+   "mass_g": 71.6,
+   "catalogue_g": 64,
+   "bbox": [
+    67.5,
+    32.8,
+    32.9
+   ],
+   "set_only": false,
+   "note": "90° joint with flat end for aluminium profile",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; bích Ø7 1 lỗ/nửa"
+  },
+  {
+   "code": "H-20",
+   "mass_g": 101.9,
+   "catalogue_g": 97,
+   "bbox": [
+    130.0,
+    17.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Extender support swivel joint on PJ-140A bushing",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; cổ ôm Ø32 cho bạc PJ-140A"
+  },
+  {
+   "code": "H-21",
+   "mass_g": 112.1,
+   "catalogue_g": 104,
+   "bbox": [
+    130.0,
+    17.3,
+    33.0
+   ],
+   "set_only": false,
+   "note": "Extender support oversized T joint",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; 'oversized' hiểu là cổ ôm Ø32"
+  },
+  {
+   "code": "H-22",
+   "mass_g": 70.4,
+   "catalogue_g": 74.6,
+   "bbox": [
+    82.0,
+    15.6,
+    33.0
+   ],
+   "set_only": false,
+   "note": "90° interchangeable joint 28/28.6 (collar Ø28.6, arm Ø27.6)",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; Ø27.6/Ø28.6 đọc từ hình"
+  },
+  {
+   "code": "H-23",
+   "mass_g": 71.1,
+   "catalogue_g": 75.7,
+   "bbox": [
+    81.3,
+    15.6,
+    33.5
+   ],
+   "set_only": false,
+   "note": "90° interchangeable joint 28/28.6 (collar Ø27.6, arm Ø28.6)",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; Ø27.6/Ø28.6 đọc từ hình"
+  },
+  {
+   "code": "H-45A",
+   "mass_g": 67.2,
+   "catalogue_g": 64.0,
+   "bbox": [
+    74.1,
+    15.3,
+    74.1
+   ],
+   "set_only": false,
+   "note": "45° support joint: collar + 45° arm (A/B mirror pair)",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; tay 45° xuất phát từ tâm ống đứng"
+  },
+  {
+   "code": "H-45B",
+   "mass_g": 67.2,
+   "catalogue_g": 64.0,
+   "bbox": [
+    74.1,
+    15.3,
+    74.1
+   ],
+   "set_only": false,
+   "note": "45° support joint: collar + 45° arm (A/B mirror pair)",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5; tay 45° xuất phát từ tâm ống đứng"
+  },
+  {
+   "code": "VMC-H-90W",
+   "mass_g": 111.0,
+   "catalogue_g": 96,
+   "bbox": [
+    81.5,
+    15.3,
+    81.5
+   ],
+   "set_only": true,
+   "note": "Vimetco 90° elbow joint (set W81.5 x L81.5, 192 g)",
+   "assumed": "theo ảnh vimetco, cùng quy cách tay ống với HJ-2 (cổ 18, bulông cách 22, tôn 2.5); KL = 1/2 bộ"
+  },
+  {
+   "code": "H-108",
+   "mass_g": 111.7,
+   "catalogue_g": 106,
+   "bbox": [
+    100.7,
+    15.3,
+    83.4
+   ],
+   "set_only": false,
+   "note": "108° joint to bend pipe",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "H-162",
+   "mass_g": 112.0,
+   "catalogue_g": 108,
+   "bbox": [
+    131.9,
+    15.3,
+    52.2
+   ],
+   "set_only": false,
+   "note": "162° joint to connect pipe",
+   "assumed": "chưa có bản vẽ: cổ dẹt 18, bulông cách tâm 22, tôn 2.5"
+  },
+  {
+   "code": "VMC-H-11W-01",
+   "mass_g": 64.4,
+   "catalogue_g": null,
+   "bbox": [
+    57.5,
+    33.0,
+    30.5
+   ],
+   "set_only": true,
+   "note": "Pipe-to-plate clamp: strap H-11W-01 + plate H-11W-02, 1 bolt M6x12",
+   "assumed": "chỉ có ảnh: đai rộng 33, tấm 67.5 x 40 x 4, lỗ Ø9 ở đầu tấm, vít M6 ren vào tấm"
+  },
+  {
+   "code": "VMC-H-11W-02",
+   "mass_g": 81.9,
+   "catalogue_g": null,
+   "bbox": [
+    67.5,
+    40.0,
+    4.0
+   ],
+   "set_only": true,
+   "note": "Pipe-to-plate clamp: strap H-11W-01 + plate H-11W-02, 1 bolt M6x12",
+   "assumed": "chỉ có ảnh: đai rộng 33, tấm 67.5 x 40 x 4, lỗ Ø9 ở đầu tấm, vít M6 ren vào tấm"
+  }
+ ],
+ "sets": [
+  {
+   "code": "HJ-1",
+   "bom": {
+    "H-1": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 151.8,
+   "note": "2× H-1, 1 bolt"
+  },
+  {
+   "code": "HJ-1B",
+   "bom": {
+    "H-1B": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 131.8,
+   "note": "2× H-1B, 1 bolt"
+  },
+  {
+   "code": "HJ-2",
+   "bom": {
+    "H-2": 1,
+    "H-3": 1,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 243.4,
+   "note": "H-2 + H-3, 2 bolts (3-way corner)"
+  },
+  {
+   "code": "HJ-3",
+   "bom": {
+    "H-4": 1,
+    "H-2": 2,
+    "WB-0625": 3,
+    "NU-0600": 3
+   },
+   "steel_mass_g": 335.0,
+   "note": "2× H-2 + 1× H-4, 3 bolts (4-way outside corner)"
+  },
+  {
+   "code": "HJ-4",
+   "bom": {
+    "H-4": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 244.7,
+   "note": "2× H-4, 2 bolts"
+  },
+  {
+   "code": "HJ-5",
+   "bom": {
+    "H-2": 4,
+    "WB-0625": 4,
+    "NU-0600": 4
+   },
+   "steel_mass_g": 425.3,
+   "note": "4× H-2, 4 bolts (5-way)"
+  },
+  {
+   "code": "HJ-6",
+   "bom": {
+    "H-7": 2,
+    "WB-0612": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 140.7,
+   "note": "2× H-7, 1 bolt"
+  },
+  {
+   "code": "HJ-6B",
+   "bom": {
+    "H-7B": 2,
+    "WB-0612": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 128.3,
+   "note": "2× H-7B, 1 bolt"
+  },
+  {
+   "code": "HJ-7",
+   "bom": {
+    "H-5": 2,
+    "H-6": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 202.9,
+   "note": "2× H-5 + 2× H-6, 2 bolts (shown at 30°)"
+  },
+  {
+   "code": "HJ-7B",
+   "bom": {
+    "H-6": 2,
+    "H-6B": 2,
+    "WB-0625": 3,
+    "NU-0600": 3
+   },
+   "steel_mass_g": 241.7,
+   "note": "2× H-6 + 2× H-6B, 3 bolts (shown at 135°)"
+  },
+  {
+   "code": "HJ-8",
+   "bom": {
+    "H-8": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 119.3,
+   "note": "2× H-8, 1 bolt"
+  },
+  {
+   "code": "HJ-9",
+   "bom": {
+    "H-9": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 290.7,
+   "note": "2× H-9, 1 bolt"
+  },
+  {
+   "code": "HJ-10",
+   "bom": {
+    "H-10": 2,
+    "PJ-140A (bushing, simplified)": 1,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 149.7,
+   "note": "2× H-10 + PJ-140A, 1 bolt"
+  },
+  {
+   "code": "HJ-11",
+   "bom": {
+    "H-11": 2,
+    "PJ-140A (bushing, simplified)": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 156.7,
+   "note": "2× H-11 + 2× PJ-140A, 1 bolt"
+  },
+  {
+   "code": "HJ-11B",
+   "bom": {
+    "H-11B": 2,
+    "PJ-140A (bushing, simplified)": 1,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 146.5,
+   "note": "2× H-11B + PJ-140A, 1 bolt"
+  },
+  {
+   "code": "HJ-12",
+   "bom": {
+    "H-12": 2,
+    "H-6": 4,
+    "WB-0625": 4,
+    "NU-0600": 4
+   },
+   "steel_mass_g": 346.8,
+   "note": "2× H-12 + 4× H-6, 4 bolts (shown at 30°)"
+  },
+  {
+   "code": "HJ-13",
+   "bom": {
+    "H-13": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 230.8,
+   "note": "2× H-13, 2 bolts"
+  },
+  {
+   "code": "HJ-14",
+   "bom": {
+    "H-14": 2,
+    "WB-0612": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 183.4,
+   "note": "2× H-14, 1 bolt"
+  },
+  {
+   "code": "HJ-15",
+   "bom": {
+    "H-15A": 1,
+    "H-15B": 1,
+    "WB-0610": 1
+   },
+   "steel_mass_g": 80.6,
+   "note": "H-15A + H-15B, 1 bolt WB-0610"
+  },
+  {
+   "code": "HJ-16",
+   "bom": {
+    "H-16": 2
+   },
+   "steel_mass_g": 106.6,
+   "note": "2× H-16"
+  },
+  {
+   "code": "HJ-16B",
+   "bom": {
+    "H-16B": 2,
+    "TS-0408": 2
+   },
+   "steel_mass_g": 113.5,
+   "note": "2× H-16B, 2 screws TS-0408"
+  },
+  {
+   "code": "HJ-17",
+   "bom": {
+    "H-17": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 156.6,
+   "note": "2× H-17, 1 bolt"
+  },
+  {
+   "code": "HJ-18",
+   "bom": {
+    "H-18": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 163.9,
+   "note": "2× H-18, 1 bolt"
+  },
+  {
+   "code": "HJ-19",
+   "bom": {
+    "H-19": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 154.1,
+   "note": "2× H-19, 1 bolt"
+  },
+  {
+   "code": "HJ-20",
+   "bom": {
+    "H-20": 2,
+    "PJ-140A (bushing, simplified)": 1,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 225.6,
+   "note": "2× H-20 + PJ-140A, 2 bolts"
+  },
+  {
+   "code": "HJ-21",
+   "bom": {
+    "H-21": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 246.1,
+   "note": "2× H-21, 2 bolts"
+  },
+  {
+   "code": "HJ-22",
+   "bom": {
+    "H-22": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 151.7,
+   "note": "2× H-22, 1 bolt"
+  },
+  {
+   "code": "HJ-23",
+   "bom": {
+    "H-23": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 153.2,
+   "note": "2× H-23, 1 bolt"
+  },
+  {
+   "code": "HJ-45",
+   "bom": {
+    "H-45A": 1,
+    "H-45B": 1,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 145.3,
+   "note": "H-45A + H-45B, 1 bolt"
+  },
+  {
+   "code": "HJ-108",
+   "bom": {
+    "H-108": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 245.2,
+   "note": "2× H-108, 2 bolts"
+  },
+  {
+   "code": "HJ-162",
+   "bom": {
+    "H-162": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 245.9,
+   "note": "2× H-162, 2 bolts"
+  },
+  {
+   "code": "VMC-HJ-90W",
+   "bom": {
+    "VMC-H-90W": 2,
+    "WB-0625": 2,
+    "NU-0600": 2
+   },
+   "steel_mass_g": 243.9,
+   "note": "Vimetco: 2× H-90W, 2 bolts M6x25 (192 g)"
+  },
+  {
+   "code": "VMC-HJ-12W",
+   "bom": {
+    "VMC-H-12W": 2,
+    "WB-0625": 1,
+    "NU-0600": 1
+   },
+   "steel_mass_g": 160.5,
+   "note": "Vimetco: 2× H-12W, 1 bolt M6x25 (140 g)"
+  },
+  {
+   "code": "VMC-HJ-11W",
+   "bom": {
+    "VMC-H-11W-02": 1,
+    "VMC-H-11W-01": 1,
+    "WB-0610": 1
+   },
+   "steel_mass_g": 151.6,
+   "note": "Vimetco: H-11W-01 + H-11W-02, 1 bolt M6x12 (220 g)"
+  }
+ ]
+}
