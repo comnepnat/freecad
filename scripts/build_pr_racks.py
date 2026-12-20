@@ -214,8 +214,8 @@ def build_fr(out_dir, img_dir):
         "changes_vs_FR-2200-1L": [
             "Ống LP-1100 -> ống inox VMC-SUS-D2808 Ø28x0.8",
             "HJ-1 -> VMC-HJ-10W (khớp T cổ ôm trên bạc PJ-140A)",
-            "Không có PM-4010E: bỏ hàng cột giữa x = 743.5 (còn 3 hàng cột, 6 cột); ray nhịp 1.49 m (2 tầng) 1 thanh liền, chỉ đỡ 2 đầu "
-            "(2 thùng 25 kg võng ~2.5 mm); thêm thanh giằng dọc mỗi bên giữa 2 tầng (VMC-HJ-10W) cho nhịp dài",
+            "Không có PM-4010E: ray nhịp 1.49 m (2 tầng) là 1 thanh liền, móc 2 đầu, giữa nhịp gác lên ống đỡ ngay dưới đáy máng "
+            "trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-10W",
             "Đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi) treo PM-4010BR: ống đỡ nhô 25 mm trên mặt con lăn "
             "làm chặn, bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm)",
             "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
@@ -344,9 +344,10 @@ def write_md(results):
             if used > qty:
                 left = f"**THIẾU {used - qty}**"
         L.append(f"| {line} | {desc} (`{code}`) | {qty:g} {unit} | {a} | {b_} | {used} | {left} |")
-    L += ["", "`VMC-HJ-90W` dùng ở đỉnh 4 cột DC (thanh G). Các cột FR không dùng được vì ngay dưới đỉnh cột có cổ HJ-7 "
-          "(tay khớp góc ôm 65 mm đỉnh cột). "
+    L += ["", "`VMC-HJ-90W` dùng ở đỉnh cột: 4 cột DC (thanh G) và 2 cột giữa nhịp FR (ống đỡ ray tầng tiến). Các cột "
+          "khác của FR không dùng được vì ngay dưới đỉnh cột có cổ HJ-7 (tay khớp góc ôm 65 mm đỉnh cột). "
           "`PM-4010BR` (đầu đỡ chìm) ở mọi đầu thấp của ray: ống đỡ nhô 25 mm trên mặt con lăn làm chặn. "
+          "**`HJ-7` dùng hết 20/20** (ống dẫn hướng tầng hồi chia 3 đoạn vì cột giữa nhịp): không còn dự phòng. "
           "Không dùng: `PM-4011C` (đầu nối máng, không cần vì mỗi ray là 1 đoạn liền), Placon 80 `PL-801M_WL` + "
           "`PM-8010A/BR` (để dành, xem phương án trong README), `HJ-4`; "
           "bảng tên `NP-0215` không vẽ (treo tùy chỗ).", "",

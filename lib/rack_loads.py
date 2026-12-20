@@ -1,0 +1,246 @@
+"""Safe-load check of FR-2200-1L-PR (lib/flow_rack_pr.py): rails, support pipes, posts, feet, stops, tipping.
+
+Hand-calculation level (beam theory), every member checked with the geometry of the spec, the
+crates rolled over every position of each span (10 mm steps). Pure Python + numpy so the same
+numbers feed docs/FR-2200-1L-PR_tinh_tai.md and the load table of the 2D drawing.
+
+Assumptions (no manufacturer load data available here; see ASSUME):
+  - Placon PL-401F channel: steel, fy 205 MPa, E 200 GPa; section measured on the model
+    (A 140 mm2, I 19 858 mm4, neutral axis 12.66 mm above the underside, 34 mm high).
+  - Pipe VMC-SUS-D2808: SUS201 Ø28 x 0.8, fy 275 MPa (0.2 % proof, JIS G4305), E 193 GPa.
+  - Allowable stress fy / 1.67; crate load x 1.5 (placing, rolling); rail deflection <= L / 300
+    under the static load.
+  - Joint clamps (HJ, PM) and rollers: no published capacity here -> not calculated, load test.
+"""
+
+import math
+from dataclasses import dataclass
+from typing import Dict, List, Tuple
+
+import numpy as np
+
+G = 9.81
+ASSUME = {
+    "placon_fy": 205.0, "placon_E": 200e3, "placon_A": 139.9, "placon_I": 19858.0, "placon_c": 34.0 - 12.66,
+    "pipe_fy": 275.0, "pipe_E": 193e3, "pipe_D": 28.0, "pipe_t": 0.8,
+    "sf": 1.67, "dyn": 1.5, "defl": 300.0,
+    "empty_crate_kg": 2.0,
+    "roll_resist": 0.015,  # rolling resistance of the plastic rollers (fraction of the weight)
+    "k_stop": (100.0, 300.0),  # N/mm, stop pipe + crate wall in series, assumed range (impact)
+}
+
+
+def pipe_section(D=28.0, t=0.8) -> Tuple[float, float, float]:
+    d = D - 2 * t
+    A = math.pi / 4 * (D ** 2 - d ** 2)
+    I = math.pi / 64 * (D ** 4 - d ** 4)
+    return A, I, I / (D / 2)
+
+
+# ----------------------------------------------------------------------------- beams
+class Beam:
+    """Rail on simple supports at 0 and L, optionally a rigid support at xm (continuous)."""
+
+    def __init__(self, L: float, EI: float, xm: float = None, n: int = 1501):
+        self.L, self.EI, self.xm = L, EI, xm
+        self.x = np.linspace(0.0, L, n)
+        self.dx = self.x[1] - self.x[0]
+        if xm is not None:
+            self.Mu, self.yu = self._ss(self._point(xm, 1.0))
+
+    def _point(self, a, P):
+        q = np.zeros_like(self.x)
+        q[int(round(a / self.dx))] = P / self.dx
+        return q
+
+    def _ss(self, q):
+        x, L, dx = self.x, self.L, self.dx
+        R0 = np.trapezoid(q * (L - x), x) / L
+        V = R0 - np.cumsum(q) * dx
+        M = np.concatenate([[0.0], np.cumsum((V[:-1] + V[1:]) / 2) * dx])
+        th = np.cumsum(M) * dx
+        y = np.cumsum(th) * dx
+        y = (y - x / L * y[-1]) / self.EI  # sagging positive (downwards)
+        return M, y
+
+    def solve(self, q) -> Dict[str, float]:
+        """q: N/mm along the rail. Max |M|, max deflection, support reactions."""
+        M, y = self._ss(q)
+        total = np.trapezoid(q, self.x)
+        R_end0 = np.trapezoid(q * (self.L - self.x), self.x) / self.L
+        Rm = 0.0
+        if self.xm is not None:
+            k = int(round(self.xm / self.dx))
+            Rm = y[k] / self.yu[k]
+            M = M - Rm * self.Mu
+            y = y - Rm * self.yu
+            R_end0 -= Rm * (self.L - self.xm) / self.L
+        return {"M": float(np.abs(M).max()), "y": float(np.abs(y).max()), "R0": float(R_end0),
+                "R1": float(total - R_end0 - Rm), "Rm": float(Rm)}
+
+    def envelope(self, w_per_mm: float, patches: List[Tuple[float, float]], step: float = 10.0):
+        """Moving pattern of loaded patches (start, length relative to the pattern start), every position."""
+        span = max(s + l for s, l in patches)
+        out = {"M": 0.0, "y": 0.0, "R0": 0.0, "R1": 0.0, "Rm": 0.0}
+        for t in np.arange(0.0, max(self.L - span, 0.0) + 1e-6, step):
+            q = np.zeros_like(self.x)
+            for s, l in patches:
+                q[(self.x >= t + s) & (self.x <= t + s + l)] = w_per_mm
+            r = self.solve(q)
+            for k in out:
+                out[k] = max(out[k], r[k])
+        return out
+
+
+@dataclass
+class Check:
+    name: str
+    value: float  # at the reference crate mass
+    limit: float
+    unit: str
+    m_allow: float  # crate mass (kg) that reaches the limit
+    note: str = ""
+
+    @property
+    def ratio(self) -> float:
+        return self.value / self.limit
+
+
+def rail_checks(s, m: float) -> Tuple[List[Check], Dict]:
+    """All rail spans of both levels, crates rolled over every position."""
+    a = ASSUME
+    EI = a["placon_E"] * a["placon_I"]
+    Z = a["placon_I"] / a["placon_c"]
+    allow = a["placon_fy"] / a["sf"]
+    L_c, gap = s.crate_obj.L, 2.0
+    checks, reac = [], {}
+    w1 = m * G / 2.0 / L_c  # N/mm per rail (crate on 2 rails), static
+    pats = [[(0.0, L_c)], [(0.0, L_c), (L_c + gap, L_c)]]
+    for level, name in (("feed", "tiến"), ("return", "hồi")):
+        for k, (x0, x1, ang) in enumerate(s.spans(level)):
+            mids = [xm for xm in s.mid_lines if x0 < xm < x1]
+            L = (x1 - x0) / math.cos(ang)
+            xm = (mids[0] - x0) / math.cos(ang) if mids else None
+            beam = Beam(L, EI, xm)
+            env = {"M": 0.0, "y": 0.0, "R0": 0.0, "R1": 0.0, "Rm": 0.0}
+            for p in pats:
+                if sum(l for _, l in p) + (len(p) - 1) * gap <= L:
+                    e = beam.envelope(w1, p)
+                    for kk in env:
+                        env[kk] = max(env[kk], e[kk])
+            tag = f"Ray tầng {name} {x0:.0f}→{x1:.0f}" + (" (đỡ giữa)" if mids else "")
+            sig = env["M"] * a["dyn"] / Z
+            checks.append(Check(tag + ": ứng suất", sig, allow, "MPa", m * allow / sig))
+            lim = (L / 2 if mids else L) / a["defl"]
+            checks.append(Check(tag + ": độ võng", env["y"], lim, "mm", m * lim / env["y"]))
+            reac[(level, k)] = env
+            if mids:  # same span with the mid pipe not touching (foot not adjusted)
+                e2 = {"M": 0.0, "y": 0.0}
+                b2 = Beam(L, EI)
+                for p in pats:
+                    if sum(l for _, l in p) + (len(p) - 1) * gap <= L:
+                        e = b2.envelope(w1, p)
+                        e2 = {kk: max(e2[kk], e[kk]) for kk in e2}
+                sig2 = e2["M"] * a["dyn"] / Z
+                checks.append(Check(tag.replace(" (đỡ giữa)", "") + " nếu ống giữa không chạm: ứng suất", sig2, allow,
+                                    "MPa", m * allow / sig2, "chân cột giữa chưa chỉnh"))
+    return checks, reac
+
+
+def pipe_beam_checks(s, m: float, reac: Dict) -> List[Check]:
+    """Cross pipes between the two posts of a line: rail loads at 236 - offset from each post,
+    simply supported (the T joints are clamps, taken as pins: conservative)."""
+    a = ASSUME
+    _, I, Z = pipe_section(a["pipe_D"], a["pipe_t"])
+    allow = a["pipe_fy"] / a["sf"]
+    span = s.ys[-1] - s.ys[0]
+    out = []
+    # mid supports: rails of the long span (rail_offset)
+    for level, name in (("feed", "tiến"), ("return", "hồi")):
+        for k, (x0, x1, ang) in enumerate(s.spans(level)):
+            if not any(x0 < xm < x1 for xm in s.mid_lines):
+                continue
+            off = s.rail_offset if k % 2 == 0 else s.op_rail_offset
+            P = reac[(level, k)]["Rm"] * a["dyn"]
+            arm = span / 2 - off
+            sig = P * arm / Z
+            out.append(Check(f"Ống đỡ giữa nhịp tầng {name}", sig, allow, "MPa", m * allow / sig))
+    # hook / stop pipes on the rail lines: every rail end on that line
+    for level, name in (("feed", "tiến"), ("return", "hồi")):
+        spans = s.spans(level)
+        for x in s.rail_lines:
+            M = 0.0
+            for k, (x0, x1, ang) in enumerate(spans):
+                off = s.rail_offset if k % 2 == 0 else s.op_rail_offset
+                arm = span / 2 - off
+                if abs(x - x0) < 1e-6:
+                    M += reac[(level, k)]["R0"] * a["dyn"] * arm
+                if abs(x - x1) < 1e-6:
+                    M += reac[(level, k)]["R1"] * a["dyn"] * arm
+            if M > 0:
+                sig = M / Z
+                out.append(Check(f"Ống đỡ đầu ray tầng {name} x = {x:.0f}", sig, allow, "MPa", m * allow / sig))
+    return out
+
+
+def stop_impact(s, m: float) -> Dict:
+    """Crate rolling into the stop from the top of the slope (empty queue): energy method,
+    force shared by the two PM-4010BR plates at the rails (rail_offset), stop pipe pinned."""
+    a = ASSUME
+    _, I, Z = pipe_section(a["pipe_D"], a["pipe_t"])
+    L_roll = s.x_op - s.crate_obj.L
+    drop = L_roll * (math.sin(s.a) - a["roll_resist"] * math.cos(s.a))
+    v = math.sqrt(max(2 * G * drop / 1000.0, 0.0))
+    E = 0.5 * m * v * v  # J
+    arm = (s.ys[-1] - s.ys[0]) / 2 - s.rail_offset
+    out = {"v": v, "E": E, "cases": []}
+    for k in a["k_stop"]:
+        F = math.sqrt(2 * E * 1000.0 * k)
+        sig = F / 2 * arm / Z
+        out["cases"].append((k, F, sig))
+    return out
+
+
+def post_checks(s, m: float, reac: Dict, frame_kg: float) -> List[Check]:
+    a = ASSUME
+    A, I, Z = pipe_section(a["pipe_D"], a["pipe_t"])
+    allow = a["pipe_fy"] / a["sf"]
+    # heaviest post line: sum of the rail reactions arriving on it, half to each post
+    loads = {}
+    for level in ("feed", "return"):
+        for k, (x0, x1, ang) in enumerate(s.spans(level)):
+            r = reac[(level, k)]
+            loads[x0] = loads.get(x0, 0.0) + 2 * r["R0"]
+            loads[x1] = loads.get(x1, 0.0) + 2 * r["R1"]
+            for xm in s.mid_lines:
+                if x0 < xm < x1:
+                    loads[xm] = loads.get(xm, 0.0) + 2 * r["Rm"]
+    n_posts = len(s.xs) * len(s.ys)
+    P = max(loads.values()) / 2 * a["dyn"] + frame_kg * G / n_posts * 1.5
+    Lk = 2.0 * s.post_top  # sway frame, post taken as a cantilever from the floor (conservative)
+    Pcr = math.pi ** 2 * a["pipe_E"] * I / Lk ** 2
+    out = [Check("Cột: nén (ứng suất)", P / A, allow, "MPa", m * (allow * A) / P),
+           Check("Cột: mất ổn định (lực tới hạn Euler, hệ số 3)", P, Pcr / 3.0, "N", m * (Pcr / 3.0) / P,
+                 f"chiều dài tính toán {Lk:.0f} mm (K = 2)")]
+    foot = P  # VMC-LFM-60 M12 stud in compression: far below any limit, reported as load
+    out.append(Check("Chân M12: tải 1 chân", foot / G, 300.0, "kg", m * 300.0 / (foot / G),
+                     "giới hạn 300 kg/chân giả định, chưa có số của hãng"))
+    return out
+
+
+def tipping(s, frame_kg: float, m: float) -> Dict:
+    """Side push (across the lane) at the top-level roller height that lifts one side of feet."""
+    half = (s.ys[-1] - s.ys[0]) / 2
+    h = s.rt("feed", s.lp)
+    full = frame_kg + 3 * m + 3 * ASSUME["empty_crate_kg"]
+    return {"h": h, "empty_N": frame_kg * G * half / h, "full_N": full * G * half / h, "full_kg": full}
+
+
+def run(s, m: float, frame_kg: float) -> Dict:
+    rails, reac = rail_checks(s, m)
+    pipes = pipe_beam_checks(s, m, reac)
+    posts = post_checks(s, m, reac, frame_kg)
+    allc = rails + pipes + posts
+    gov = min(allc, key=lambda c: c.m_allow)
+    return {"m": m, "checks": allc, "reac": reac, "impact": stop_impact(s, m), "tip": tipping(s, frame_kg, m),
+            "governing": gov, "frame_kg": frame_kg}

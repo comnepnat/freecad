@@ -63,7 +63,7 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     guide_above_rt: float = 67.5
     rear_elbow: bool = False  # rear posts end in VMC-HJ-90W elbows carrying a separate OP stopper
     stop_mount: str = "PM-4010BR"  # low rail ends: the pipe above the rollers is the stopper ("" = hooks + stopper beams)
-    mid_support: bool = False  # post line + pipe under the rails in the middle of long spans
+    mid_support: bool = True  # post line + pipe under the rails in the middle of long spans
     side_tie: bool = True  # long spans without mid posts: a pipe along X on each side between the two levels
     mid_support_over: float = 1000.0
     mid_gap: float = 0.2  # rail underside above the support pipe

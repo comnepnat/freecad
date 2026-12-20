@@ -181,7 +181,8 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
 │   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
 │   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi), khung đáy, dẫn hướng dốc
-│   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-10, không đỡ giữa)
+│   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-10, đỡ giữa nhịp, chặn PM-4010BR)
+│   ├── rack_loads.py      # Tính tải an toàn FR-2200-1L-PR (ray, ống ngang, cột, chân, va đập, lật)
 │   ├── dc_rack.py         # Giá FIFO door closer 4 làn con lăn (vật tư PR)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
@@ -198,6 +199,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── build_crates.py         # Dựng, kiểm tra và xuất thùng nhựa
 │   ├── build_flow_rack.py      # Dựng, kiểm tra va chạm, xuất giá con lăn + BOM
 │   ├── draw_flow_rack.py       # Bản vẽ 2D có kích thước (PDF/PNG) của giá con lăn
+│   ├── draw_pr_rack.py         # Bản vẽ 2D + tờ tính tải của FR-2200-1L-PR
 │   ├── build_pr_racks.py       # 2 giá theo vật tư PR + bảng vật tư / bảng cắt (docs/PR_racks_BOM.md)
 │   └── build_pblsn4.py    # Script dựng tham số hóa đầy đủ lịch sử PartDesign cho PBLSN4
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
@@ -268,16 +270,20 @@ PR_RACKS=DC freecadcmd scripts/build_pr_racks.py
 Giữ nguyên quy trình, chiều dài 2200, chiều cao mặt con lăn (tầng tiến 700 → 752, OP phẳng 752; tầng hồi 360 → 284), dốc 2°, thùng H150. Thay đổi do thiếu vật tư:
 
 - `HJ-1` → `VMC-HJ-10W`; ống LP-1100 → ống inox 0.8; chân/nắp → chân inox Ø60 + bích ren, nút bịt D28.
-- Không có `PM-4010E` (đỡ giữa) → **bỏ hàng cột giữa x = 743.5**, còn 3 hàng cột (6 cột: x = 0 / 1487 / 2167). Ray nhịp 1.49 m (cả 2 tầng) là 1 thanh liền, chỉ đỡ 2 đầu: máng PL-401F (I ≈ 19 900 mm⁴) với 2 thùng 25 kg võng ~2.5 mm, ứng suất ~48 MPa. Để khung nhịp dài vững, thêm **thanh giằng dọc mỗi bên giữa 2 tầng** (z ≈ 578, `VMC-HJ-10W` 2 đầu): mỗi bên giá thành khung 2 tầng giằng cứng (đáy z 150 + giữa).
+- Không có `PM-4010E` (đỡ giữa) → ray nhịp 1.49 m (cả 2 tầng) là **1 thanh liền**, móc 2 đầu, **giữa nhịp gác lên ống đỡ** ngay dưới đáy máng (hở 0.2 mm) trên hàng cột x = 743.5 (8 cột). Cột giữa kết thúc bằng khớp góc `VMC-HJ-90W` mang ống đỡ tầng tiến, nên ống dẫn hướng tầng tiến chạy liền phía trên; ống đỡ tầng hồi gắn `VMC-HJ-10W`.
 - Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc `PM-4010A` đối đầu (ray ±140 phía trước, ±90 phía sau) như chỗ nối OP.
 - **Chặn bằng đầu đỡ chìm `PM-4010BR`** ở mọi đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi): ray treo dưới ống, ống Ø28 nhô **25 mm** trên mặt con lăn làm chặn. Bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm); giá thấp còn 857 (trước 893).
-- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng nhịp dài / nhịp ngắn cao **87 / 48 mm** trên mặt con lăn (cả 2 tầng).
+- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng xen kẽ **87 / 48 mm** trên mặt con lăn (tầng tiến: đoạn dốc 87, OP 48; tầng hồi 48 / 87 / 48, chia 3 đoạn vì cột giữa nhịp). `HJ-7` dùng hết 20/20.
 
-![Cột trước: thanh giằng dọc giữa 2 tầng (HJ-10), ống dẫn hướng tầng hồi (HJ-7)](docs/images/FR-2200-1L-PR_tie.png)
+![Cột giữa nhịp: HJ-90 mang ống đỡ ray tầng tiến, HJ-10 ống đỡ tầng hồi, 2 HJ-7 xếp chồng](docs/images/FR-2200-1L-PR_mid.png)
 ![Đầu bơm dầu: ray treo PM-4010BR, ống đỡ làm chặn](docs/images/FR-2200-1L-PR_front_stop.png)
 ![Cuối vị trí OP: PM-4010BR làm chặn](docs/images/FR-2200-1L-PR_rear_stop.png)
 
 ![Chỗ nối x = 1487: 2 HJ-7 xếp chồng, HJ-10 đỡ 2 móc PM-4010A](docs/images/FR-2200-1L-PR_junction.png)
+
+**Bản vẽ 2D + tính tải:** [`docs/drawings/FR-2200-1L-PR_2D.pdf`](docs/drawings/FR-2200-1L-PR_2D.pdf) (tờ 1 bản vẽ A3 1:10, tờ 2 tính tải), bảng tính chi tiết [`docs/FR-2200-1L-PR_tinh_tai.md`](docs/FR-2200-1L-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_pr_rack.py` (tính trong `lib/rack_loads.py`).
+
+![Bản vẽ 2D](docs/drawings/FR-2200-1L-PR_2D.png)
 
 ### 13.2 `DC-1530-4L-PR` — giá FIFO thân door closer (thay cho giá tấm inox đẩy tay)
 
