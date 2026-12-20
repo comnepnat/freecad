@@ -63,7 +63,8 @@ class FlowRackPRSpec(fr.FlowRackSpec):
     guide_above_rt: float = 67.5
     rear_elbow: bool = False  # rear posts end in VMC-HJ-90W elbows carrying a separate OP stopper
     stop_mount: str = "PM-4010BR"  # low rail ends: the pipe above the rollers is the stopper ("" = hooks + stopper beams)
-    mid_support: bool = True  # post line + pipe under the rails in the middle of long spans
+    mid_support: bool = False  # post line + pipe under the rails in the middle of long spans
+    side_tie: bool = True  # long spans without mid posts: a pipe along X on each side between the two levels
     mid_support_over: float = 1000.0
     mid_gap: float = 0.2  # rail underside above the support pipe
 
@@ -95,6 +96,30 @@ class FlowRackPRSpec(fr.FlowRackSpec):
         """Axis of the support pipe under the Placon underside at x."""
         a = self.span_angle(level, x)
         return self.rt(level, x) - (STEEL_SPECS[self.track].top_h + self.mid_gap + mj.R_O) / math.cos(a)
+
+    def tie_spans(self) -> List[Tuple[float, float]]:
+        if not self.side_tie or self.mid_support:
+            return []
+        xl = self.rail_lines
+        return [(x0, x1) for x0, x1 in zip(xl[:-1], xl[1:]) if x1 - x0 > self.mid_support_over]
+
+    def occupied(self, x: float) -> List[Tuple[float, float]]:
+        """Collar bands on post line x: HJ-7 guide collars (±16.5), HJ-10 rail pipe collars (±18.5)."""
+        out = [(z - mj.R_O, z + mj.R_O) for lv in ("feed", "return") for z in self.collars(lv, x)]
+        half = mj.R_BUSH + mj.T
+        if not self.is_mid(x):
+            out += [(z - half, z + half) for z in (self.hook_z("feed", x), self.hook_z("return", x))]
+        return sorted(out)
+
+    def tie_z(self, x0: float, x1: float) -> float:
+        """Side tie height: middle of the widest free band on both posts between the two levels."""
+        half = mj.R_BUSH + mj.T
+        bands = self.occupied(x0) + self.occupied(x1)
+        lo = max(b for a, b in bands if b < self.rt("feed", x0) - 60.0)  # top of the return level items
+        hi = min(a for a, b in bands if a > lo)
+        if hi - lo < 2 * half + 4.0:
+            raise ValueError(f"no room for a side tie between {lo:.0f} and {hi:.0f}")
+        return (lo + hi) / 2.0
 
     def elbow_top(self, x: float) -> bool:
         """Posts of line x end in a VMC-HJ-90W elbow (no plug)."""
@@ -389,6 +414,12 @@ class RackBuilderPR(fr.RackBuilder):
                          PLUG_COLOR, "cap")
                 self.count(PLUG)
         self.bottom_frame()
+        for x0, x1 in s.tie_spans():  # side ties along X between the two levels
+            z = s.tie_z(x0, x1)
+            for y in s.ys:
+                self.joint(TEE, (x0, y), z, 0.0)
+                self.joint(TEE, (x1, y), z, 180.0)
+                self.pipe("thanh giằng dọc giữa 2 tầng", Vector(x0 + fr.STOP, y, z), Vector(x1 - fr.STOP, y, z))
         self.zc = {"feed": self.level("feed"), "return": self.level("return")}
         if s.op_len > 0:
             self.crates("feed", s.crates_per_lane - 1)

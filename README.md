@@ -268,12 +268,12 @@ PR_RACKS=DC freecadcmd scripts/build_pr_racks.py
 Giữ nguyên quy trình, chiều dài 2200, chiều cao mặt con lăn (tầng tiến 700 → 752, OP phẳng 752; tầng hồi 360 → 284), dốc 2°, thùng H150. Thay đổi do thiếu vật tư:
 
 - `HJ-1` → `VMC-HJ-10W`; ống LP-1100 → ống inox 0.8; chân/nắp → chân inox Ø60 + bích ren, nút bịt D28.
-- Không có `PM-4010E` (đỡ giữa) → ray nhịp 1.49 m (cả 2 tầng) là **1 thanh liền**, móc 2 đầu, **giữa nhịp gác lên ống đỡ** ngay dưới đáy máng (hở 0.2 mm) trên hàng cột x = 743.5 (8 cột). Cột giữa kết thúc bằng khớp góc `VMC-HJ-90W` mang ống đỡ tầng tiến, nên ống dẫn hướng tầng tiến chạy liền phía trên; ống đỡ tầng hồi gắn `VMC-HJ-10W`.
+- Không có `PM-4010E` (đỡ giữa) → **bỏ hàng cột giữa x = 743.5**, còn 3 hàng cột (6 cột: x = 0 / 1487 / 2167). Ray nhịp 1.49 m (cả 2 tầng) là 1 thanh liền, chỉ đỡ 2 đầu: máng PL-401F (I ≈ 19 900 mm⁴) với 2 thùng 25 kg võng ~2.5 mm, ứng suất ~48 MPa. Để khung nhịp dài vững, thêm **thanh giằng dọc mỗi bên giữa 2 tầng** (z ≈ 578, `VMC-HJ-10W` 2 đầu): mỗi bên giá thành khung 2 tầng giằng cứng (đáy z 150 + giữa).
 - Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc `PM-4010A` đối đầu (ray ±140 phía trước, ±90 phía sau) như chỗ nối OP.
 - **Chặn bằng đầu đỡ chìm `PM-4010BR`** ở mọi đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi): ray treo dưới ống, ống Ø28 nhô **25 mm** trên mặt con lăn làm chặn. Bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm); giá thấp còn 857 (trước 893).
-- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng xen kẽ **87 / 48 mm** trên mặt con lăn (tầng tiến: đoạn dốc 87, OP 48; tầng hồi 48 / 87 / 48, chia 3 đoạn vì cột giữa nhịp). `HJ-7` dùng hết 20/20.
+- Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng nhịp dài / nhịp ngắn cao **87 / 48 mm** trên mặt con lăn (cả 2 tầng).
 
-![Cột giữa nhịp: HJ-90 mang ống đỡ ray tầng tiến, HJ-10 ống đỡ tầng hồi, 2 HJ-7 xếp chồng](docs/images/FR-2200-1L-PR_mid.png)
+![Cột trước: thanh giằng dọc giữa 2 tầng (HJ-10), ống dẫn hướng tầng hồi (HJ-7)](docs/images/FR-2200-1L-PR_tie.png)
 ![Đầu bơm dầu: ray treo PM-4010BR, ống đỡ làm chặn](docs/images/FR-2200-1L-PR_front_stop.png)
 ![Cuối vị trí OP: PM-4010BR làm chặn](docs/images/FR-2200-1L-PR_rear_stop.png)
 
