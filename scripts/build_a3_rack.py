@@ -42,7 +42,7 @@ import matplotlib.pyplot as plt
 from build_pr_racks import cut_rows, crop, nest, panel, pipe_pieces, run_check, track_pieces
 from draw_flow_rack import CRATE, DIM, FRAME, VIEWS, Sheet, project
 from lib import flow_rack as fr
-from lib.a3_rack import A3RackBuilder, A3RackSpec
+from lib.a3_rack import LEVELS, A3RackBuilder, A3RackSpec
 from lib.export_utils import _write_png_rgb, export_assembly
 
 PIPE_BAR, TRACK_BAR = 6000.0, 4000.0
@@ -95,18 +95,19 @@ def build(out_dir, img_dir):
                        "ống + khớp nhôm Ø28 tồn kho, Placon PL-401F + PM-4010BR còn dư PR 20260822",
         "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; "
                     "ống ngăn giữa 2 làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L; "
-                    "mép ngoài 2 làn biên chỉ ống dẫn hướng thấp trên khớp T",
+                    "mỗi tầng 1 ống dọc bên trên 2 cột = giằng khung + dẫn hướng mép ngoài làn biên",
         "overall_mm": {"length": round(s.length), "width": round(s.width + 2 * RO),
                        "height": round(max(s.post_top(x) for x in s.xs) + 3)},
         "post_axis_mm": {"along_x": round(s.lp, 1), "across_y": round(s.width, 1)},
         "post_top_mm": {"trước (x = 0)": round(s.post_top(0.0), 1), "sau (x = lp)": round(s.post_top(s.lp), 1)},
         "posts": 4,
-        "side_tie_z": s.tie_z,
+        "side_pipe_z": {lv: s.side_z(lv) for lv in LEVELS},
         "bin": {"code": s.crate, "size_mm": [c.L, c.W, s.crate_h], "kg_max": s.crate_kg, "per_lane": s.crates_per_lane,
                 "per_level": s.crates_per_lane * s.lanes},
         "lanes": {"count": s.lanes, "pitch_mm": round(s.pitch, 1), "guides_y_mm": [round(y, 1) for y in g],
                   "clear_between_guides_mm": round(s.pitch - 28, 1),
                   "rail_centres_from_lane_centre_mm": s.rail_offset,
+                  "rails_y_mm": [[round(y, 1) for y in s.rails_y(yc)] for yc in s.lane_centres()],
                   "usable_length_along_rollers_mm": round(s.lane_usable(), 1),
                   "needed_for_bins_mm": round(s.crates_per_lane * c.L + (s.crates_per_lane - 1) * s.crate_gap, 1)},
         "slope_deg": s.slope_deg,
@@ -184,11 +185,13 @@ def draw(s, b, comps):
                ls=(0, (4, 2)))
     f0, f1 = s.rt("top", 0), s.rt("top", lp)
     r0, r1 = s.rt("bottom", 0), s.rt("bottom", lp)
-    for z, lab in ((f0, f"{f0:.0f}"), (r0, f"{r0:.0f}"), (s.tie_z, f"{s.tie_z:.0f} giằng"),
+    for z, lab in ((f0, f"{f0:.0f}"), (r0, f"{r0:.0f}"),
                    (s.bottom_beam_z, f"{s.bottom_beam_z:.0f}"), (top_f, f"{top_f:.0f}")):
         x, y = P(-ro - 1, z)
         sh.level(x - 1.5, y, lab)
-    for z, lab in ((f1, f"{f1:.0f}"), (r1, f"{r1:.0f}")):
+    for z, lab in ((f1, f"{f1:.0f}"), (r1, f"{r1:.0f}"),
+                   (s.side_z("top"), f"{s.side_z('top'):.0f} ống bên"),
+                   (s.side_z("bottom"), f"{s.side_z('bottom'):.0f} ống bên")):
         x, y = P(lp + ro + 1, z)
         sh.level(x + 1.5, y, lab, side="right")
     sh.text(*P(lp / 2, 735), f"TẦNG TRÊN: dốc {s.slope_deg:g}°, trôi về TRƯỚC", size=5.5, ha="center")
@@ -212,7 +215,6 @@ def draw(s, b, comps):
     gd = s.dividers_y()[0]
     sh.dim(F(-gd, s.rt("top", 0.0)), F(-gd, gz + 14), 14, vertical=True,
            text=f"{s.guide_h + 14:.0f} ống ngăn", size=5.0)
-    sh.dim(F(-g[0], zl), F(0, zl), -3, text=f"{g[0]:.0f}", size=5.2)
     yc = s.lane_centres()[1]
     sh.dim(F(-(g[2] - 14), zl - 65), F(-(g[1] + 14), zl - 65), -3, text=f"{s.pitch - 28:.0f} lòng làn", size=5.2)
     rails = (yc - s.rail_offset, yc + s.rail_offset)
@@ -236,8 +238,8 @@ def draw(s, b, comps):
         f"- Mỗi làn 2 thùng A3 {s.crate_obj.L:g} x {s.crate_obj.W:g} x {H:g} (cạnh 370 dọc làn), dưới {s.crate_kg:g} kg/thùng.",
         f"- Đầu ray treo PM-4010BR ở cả 2 đầu: thanh ngang Ø28 nhô {s.e + 14:.0f} mm trên mặt con lăn = chặn (đầu thấp) / vách sau.",
         f"- Ống ngăn giữa 2 làn: khớp T trên thanh ngang + ống đứng ngắn + cút L, tâm ống cao {s.guide_h:.0f} (đỉnh {s.guide_h + 14:.0f}) trên mặt con lăn.",
-        f"- Mép ngoài 2 làn biên: ống dẫn hướng thấp, khớp T thẳng trên thanh ngang (đỉnh {s.e + 14:.0f}), cách đáy thùng {s.outer_clear:g}.",
-        f"- 4 cột góc, khung đáy z {s.bottom_beam_z:.0f} + giằng dọc mỗi bên z {s.tie_z:.0f}. Lòng làn {s.lane_usable():.0f} dọc con lăn.",
+        f"- Mỗi tầng 1 ống dọc bên nối 2 cột (z {s.side_z('bottom'):.0f} / {s.side_z('top'):.0f}): giằng khung + dẫn hướng mép ngoài, cách thùng >= {s.side_clear:g}.",
+        f"- 4 cột góc, khung đáy z {s.bottom_beam_z:.0f}. Lòng làn {s.lane_usable():.0f} dọc con lăn. Ray làn biên xích vào {s.rails_y(s.lane_centres()[0])[0] - s.lane_centres()[0] + s.rail_offset:.0f} tránh khớp cột.",
         f"- Ống nhôm Ø28 x {s.pipe_wall:g} (giả định, đo lại). Khớp nhôm theo hình bộ inox HJ cùng chức năng.",
         "- ▽ cao độ mặt con lăn / đỉnh cột, tính từ sàn.",
     ]

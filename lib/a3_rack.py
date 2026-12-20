@@ -3,8 +3,10 @@ aluminium Ø28 pipe and aluminium joints that match the stainless Vimetco HJ set
 and shape (HJ-2 / HJ-10), plus the PL-401F Placon and PM-4010BR left from PR 20260822.
 
 Layout (frame: X along the lanes, X = 0 front, X = lp rear; Y across, posts at Y = 0 / W; Z up):
-  - 4 corner posts; closed bottom frame at z = 150 (HJ-2 at the corners) and one side tie along X
-    on each side between the two levels (HJ-10 on the posts): the two side frames are rigid;
+  - 4 corner posts; closed bottom frame at z = 150 (HJ-2 at the corners);
+  - on each side, at each level, one horizontal side pipe along X between the two posts (HJ-10
+    on the posts), at the height of the bin sides: it is both the outer guide of the outer lane
+    and the longitudinal tie of the side frame. The posts stand close to the bins for that;
   - each level has one cross beam at each end (HJ-10 on the posts, full width, no inner posts):
     every lane hangs one PL-401F pair in PM-4010BR on the two beams. The Ø28 beam stands 25 mm
     above the rollers: stop at the low end, back wall at the high (loading) end;
@@ -12,9 +14,6 @@ Layout (frame: X along the lanes, X = 0 front, X = lp rear; Y across, posts at Y
     on each beam an HJ-10 T joint turned normal to the roller plane carries a short riser, a 90°
     L elbow (VMC-HJ-90W type) on its top turns into the divider pipe. Riser + elbow need
     2 x 65 mm of sleeves, so the divider axis is >= ~141 mm above the rollers;
-  - outer side of the two outer lanes: no neighbour lane, so only a low guide Ø28 straight on
-    the beams (HJ-10 T joint turned along the slope, axis at the beam height), close to the
-    tapered bin bottom; the bin rim passes over it.
 
 The two levels run in opposite directions, both carry full bins:
   top level:    loaded at the rear (high), picked at the front (low);
@@ -53,14 +52,14 @@ class A3RackSpec:
     crates_per_lane: int = 2
     crate_gap: float = 2.0  # rim to rim along the lane
     lane_clear: float = 8.0  # bin rim <-> divider pipe, each side
-    outer_clear: float = 8.0  # bin side <-> low outer guide pipe, at the pipe top
+    side_clear: float = 8.0  # bin side <-> side pipe (outer guide), at its widest point
+    rim_free: float = 15.0  # side pipe top this far under the bin rim
     bin_bottom_w: float = 255.0  # A3 tapered bottom across (crate model: ~292 x 255)
     riser_gap: float = 5.0  # bare riser between the T joint sleeve and the elbow sleeve
     rail_offset: float = 85.0  # Placon centre from the lane centre (bin bottom ~255 wide)
     slope_deg: float = 3.0
     top_low_rt: float = 800.0  # top level: roller top at the front (low, pick) end
     bottom_low_rt: float = 420.0  # bottom level: roller top at the rear (low, pick) end
-    tie_z: float = 0.0  # side tie along X between the levels (0 = middle of the free band)
     bottom_beam_z: float = 150.0
     track: str = "PL-401F_WM"
     stop_mount: str = "PM-4010BR"
@@ -75,10 +74,6 @@ class A3RackSpec:
             need = self.entry_x + self.exit_clear + self.crates_per_lane * c.L \
                 + (self.crates_per_lane - 1) * self.crate_gap + self.end_play
             self.length = math.ceil((need + 2 * mj.R_O) / 10.0) * 10.0
-        if self.tie_z <= 0:
-            lo = max(self.beam_z("bottom", x) for x in self.xs) + mj.R_BUSH + mj.T
-            hi = min(self.beam_z("top", x) for x in self.xs) - mj.R_BUSH - mj.T
-            self.tie_z = round((lo + hi) / 2.0)
 
     # ---------------------------------------------------------------- derived
     @property
@@ -123,33 +118,49 @@ class A3RackSpec:
         """Divider axis above the roller-top plane (normal)."""
         return self.e + self.riser
 
+    def side_z(self, level: str) -> float:
+        """Horizontal side pipe of a level: middle of the band where it clears the beam joints on
+        the posts and lies on the bin side (>= 30 above the rollers, rim_free under the rim)
+        over the whole lane."""
+        rts = [self.rt(level, x) for x in self.xs]
+        lo = max(max(self.beam_z(level, x) for x in self.xs) + 2 * (mj.R_BUSH + mj.T) + 3.0,
+                 max(rts) + 30.0 + fr.R)
+        hi = min(rts) + self.crate_h - self.rim_free - fr.R
+        return float(round((lo + hi) / 2.0))
+
+    def bin_half(self, h: float) -> float:
+        """Half width of the tapered bin at h above the rollers."""
+        return self.bin_bottom_w / 2.0 + (self.crate_obj.W - self.bin_bottom_w) / 2.0 * h / self.crate_h
+
     @property
     def outer_off(self) -> float:
-        """Low outer guide axis from the outer lane centre: bin side at the pipe-top height
-        + outer_clear + pipe radius."""
-        c = self.crate_obj
-        h = self.e + fr.R  # pipe top above the rollers
-        side = self.bin_bottom_w / 2.0 + (c.W - self.bin_bottom_w) / 2.0 * h / self.crate_h
-        return side + self.outer_clear + fr.R
+        """Post / side pipe axis from the outer lane centre: widest bin side at the pipe axis
+        + side_clear + pipe radius."""
+        side = max(self.bin_half(self.side_z(lv) - self.rt(lv, x)) for lv in LEVELS for x in self.xs)
+        return side + self.side_clear + fr.R
 
     def lane_centres(self) -> List[float]:
-        return [TEE_CLEAR + self.outer_off + k * self.pitch for k in range(self.lanes)]
+        return [self.outer_off + k * self.pitch for k in range(self.lanes)]
 
     def dividers_y(self) -> List[float]:
         """High dividers between two lanes."""
         return [c + self.pitch / 2.0 for c in self.lane_centres()[:-1]]
 
-    def outer_y(self) -> List[float]:
-        """Low guides on the outer side of the two outer lanes."""
-        lc = self.lane_centres()
-        return [lc[0] - self.outer_off, lc[-1] + self.outer_off]
+    def rails_y(self, yc: float) -> List[float]:
+        """Placon pair of the lane centred at yc, both shifted inward if the outer one would hit
+        the beam's HJ-10 on the post (post arm 65 + half cradle 22 + 3)."""
+        lim = 65.0 + MOUNT_SPECS[self.stop_mount].cradle_w / 2.0 + 3.0
+        ys = [yc - self.rail_offset, yc + self.rail_offset]
+        sh = max(0.0, lim - ys[0]) - max(0.0, ys[1] - (self.width - lim))
+        return [y + sh for y in ys]
 
     def guides_y(self) -> List[float]:
-        return sorted(self.outer_y() + self.dividers_y())
+        """Lane boundaries across: side pipes on the post lines + dividers."""
+        return [0.0] + self.dividers_y() + [self.width]
 
     @property
     def width(self) -> float:  # post axis to post axis across
-        return self.outer_y()[-1] + TEE_CLEAR
+        return self.lane_centres()[-1] + self.outer_off
 
     @property
     def ys(self) -> List[float]:
@@ -184,7 +195,8 @@ class A3RackSpec:
 
     def post_top(self, x: float) -> float:
         """Post pipe end: 3 mm above the highest collar on it (HJ-10 on its PJ-140A bushing)."""
-        return max(self.beam_z(lv, x) for lv in LEVELS) + mj.R_BUSH + mj.T + 3.0
+        return max([self.beam_z(lv, x) for lv in LEVELS] + [self.side_z(lv) for lv in LEVELS]) \
+            + mj.R_BUSH + mj.T + 3.0
 
     def lane_usable(self) -> float:
         """Free length along the rollers between the two BR beams (pipe faces)."""
@@ -193,13 +205,17 @@ class A3RackSpec:
     def check(self) -> List[str]:
         out = []
         for x in self.xs:
-            zs = sorted([self.bottom_beam_z, self.tie_z] + [self.beam_z(lv, x) for lv in LEVELS])
+            zs = sorted([self.bottom_beam_z] + [self.beam_z(lv, x) for lv in LEVELS]
+                        + [self.side_z(lv) for lv in LEVELS])
             for z0, z1 in zip(zs[:-1], zs[1:]):
                 if z1 - z0 < 2 * (mj.R_BUSH + mj.T) + 3.0:
                     out.append(f"cổ khớp trên cột x = {x:.0f}: {z0:.0f} / {z1:.0f} quá sát")
         clear = self.beam_z("top", 0.0) - mj.R_O - (self.rt("bottom", 0.0) + self.crate_h)
         if clear < 100.0:
             out.append(f"khe cấp thùng tầng dưới (phía trước) {clear:.0f} < 100 mm")
+        for lv in LEVELS:
+            if self.side_z(lv) + fr.R > min(self.rt(lv, x) for x in self.xs) + self.crate_h - 5.0:
+                out.append(f"ống dọc bên tầng {lv} cao quá miệng thùng")
         return out
 
     def level_info(self, level: str) -> Dict:
@@ -214,8 +230,8 @@ class A3RackSpec:
             "stop_pipe_top_above_roller_mm": round(self.e + fr.R, 1),
             "divider_axis_above_roller_mm": round(self.guide_h, 1),
             "divider_top_above_roller_mm": round(self.guide_h + fr.R, 1),
-            "outer_guide_axis_above_roller_mm": round(self.e, 1),
-            "outer_guide_top_above_roller_mm": round(self.e + fr.R, 1),
+            "side_pipe_z (giằng + dẫn hướng mép ngoài)": self.side_z(level),
+            "side_pipe_axis_above_roller_mm": [round(self.side_z(level) - self.rt(level, x), 1) for x in self.xs],
             "bin_top_max": round(self.rt(level, hi) + self.crate_h, 1),
         }
 
@@ -253,10 +269,6 @@ class A3RackBuilder(DoorCloserRackBuilder):
                 for c in (FOOT, INSERT, PLUG):
                     self.count(c)
         self.bottom_frame()
-        for y in s.ys:
-            self.joint(TEE, (0.0, y), s.tie_z, 0.0)
-            self.joint(TEE, (s.lp, y), s.tie_z, 180.0)
-            self.pipe("thanh giằng dọc giữa 2 tầng", Vector(fr.STOP, y, s.tie_z), Vector(s.lp - fr.STOP, y, s.tie_z))
 
     def level(self, level: str):
         s = self.s
@@ -269,10 +281,12 @@ class A3RackBuilder(DoorCloserRackBuilder):
             self.beam(f"thanh đỡ Placon tầng {name} {end} (PM-4010BR + {role} + dẫn hướng)", x, z)
         d = Vector(math.cos(a), 0, math.sin(a))
         n = Vector(-math.sin(a), 0, math.cos(a))  # roller-plane normal, up
-        for y in s.outer_y():  # low guide straight on the beams
-            p0 = self.beam_tee(0.0, y, z0, d)
-            p1 = self.beam_tee(s.lp, y, z1, d * -1.0)
-            self.pipe(f"ống dẫn hướng thấp mép ngoài tầng {name}", p0, p1)
+        zs = s.side_z(level)
+        for y in s.ys:  # side pipe on the posts: tie of the side frame + outer guide
+            self.joint(TEE, (0.0, y), zs, 0.0)
+            self.joint(TEE, (s.lp, y), zs, 180.0)
+            self.pipe(f"ống dọc bên tầng {name} (giằng + dẫn hướng mép ngoài)",
+                      Vector(fr.STOP, y, zs), Vector(s.lp - fr.STOP, y, zs))
         for y in s.dividers_y():
             corners = []
             for x, z, dd in ((0.0, z0, d), (s.lp, z1, d * -1.0)):
@@ -289,7 +303,7 @@ class A3RackBuilder(DoorCloserRackBuilder):
         m = MOUNT_SPECS[s.stop_mount]
         o = Vector(track_origin(m)[0], 0, cradle_floor_z(m))
         for yc in s.lane_centres():
-            for y in (yc - s.rail_offset, yc + s.rail_offset):
+            for y in s.rails_y(yc):
                 c0, c1 = Vector(0.0, y, z0), Vector(s.lp, y, z1)
                 self.mount(s.stop_mount, c0, rot)
                 self.mount(s.stop_mount, c1, rot_rear)
