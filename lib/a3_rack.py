@@ -8,8 +8,10 @@ Layout (frame: X along the lanes, X = 0 front, X = lp rear; Y across, posts at Y
   - each level has one cross beam at each end (HJ-10 on the posts, full width, no inner posts):
     every lane hangs one PL-401F pair in PM-4010BR on the two beams. The Ø28 beam stands 25 mm
     above the rollers: stop at the low end, back wall at the high (loading) end;
-  - side guides Ø28 on every lane boundary, parallel to the rollers, on HJ-10 T joints turned to
-    the slope on the two beams (as DC-1530-4L-PR, lib/dc_rack.py).
+  - lane dividers Ø28 on every lane boundary, parallel to the rollers, about as high as the bins:
+    on each beam an HJ-10 T joint turned normal to the roller plane carries a short riser, a 90°
+    L elbow (VMC-HJ-90W type) on its top turns into the divider pipe. Riser + elbow need
+    2 x 65 mm of sleeves, so the divider axis is >= ~141 mm above the rollers.
 
 The two levels run in opposite directions, both carry full bins:
   top level:    loaded at the rear (high), picked at the front (low);
@@ -30,7 +32,7 @@ from lib import metal_joints as mj
 from lib.accessories import ACC_BY_CODE, LFM60_PIPE_Z
 from lib.crates import CRATES
 from lib.dc_rack import TEE_CLEAR, DoorCloserRackBuilder
-from lib.flow_rack_pr import FOOT, FOOT_COLOR, INSERT, PLUG, PLUG_COLOR, TEE
+from lib.flow_rack_pr import ELBOW, ELBOW_ARM, FOOT, FOOT_COLOR, INSERT, PLUG, PLUG_COLOR, TEE, rot_cols
 from lib.placon import STEEL_SPECS
 from lib.placon_mounts import MOUNT_SPECS, cradle_floor_z, track_origin
 
@@ -47,7 +49,8 @@ class A3RackSpec:
     crate_kg: float = 5.0
     crates_per_lane: int = 2
     crate_gap: float = 2.0  # rim to rim along the lane
-    rim_gap: float = 10.0  # rim to rim between two lanes (rims pass over the low guide pipes)
+    lane_clear: float = 8.0  # bin rim <-> divider pipe, each side
+    riser_gap: float = 5.0  # bare riser between the T joint sleeve and the elbow sleeve
     rail_offset: float = 85.0  # Placon centre from the lane centre (bin bottom ~255 wide)
     slope_deg: float = 3.0
     top_low_rt: float = 800.0  # top level: roller top at the front (low, pick) end
@@ -103,7 +106,17 @@ class A3RackSpec:
 
     @property
     def pitch(self) -> float:
-        return self.crate_obj.W + self.rim_gap
+        return self.crate_obj.W + 2 * self.lane_clear + 2 * fr.R
+
+    @property
+    def riser(self) -> float:
+        """Beam axis -> elbow corner (divider axis), normal to the roller plane."""
+        return 2 * ELBOW_ARM + self.riser_gap
+
+    @property
+    def guide_h(self) -> float:
+        """Divider axis above the roller-top plane (normal)."""
+        return self.e + self.riser
 
     def guides_y(self) -> List[float]:
         return [TEE_CLEAR + k * self.pitch for k in range(self.lanes + 1)]
@@ -177,7 +190,8 @@ class A3RackSpec:
             "beam_z_low": round(self.beam_z(level, lo), 1),
             "beam_z_high": round(self.beam_z(level, hi), 1),
             "stop_pipe_top_above_roller_mm": round(self.e + fr.R, 1),
-            "guide_axis_above_roller_mm": round(self.e, 1),
+            "divider_axis_above_roller_mm": round(self.guide_h, 1),
+            "divider_top_above_roller_mm": round(self.guide_h + fr.R, 1),
             "bin_top_max": round(self.rt(level, hi) + self.crate_h, 1),
         }
 
@@ -230,10 +244,18 @@ class A3RackBuilder(DoorCloserRackBuilder):
             end = "trước" if x == 0 else "sau"
             self.beam(f"thanh đỡ Placon tầng {name} {end} (PM-4010BR + {role} + dẫn hướng)", x, z)
         d = Vector(math.cos(a), 0, math.sin(a))
+        n = Vector(-math.sin(a), 0, math.cos(a))  # roller-plane normal, up
         for y in s.guides_y():
-            p0 = self.beam_tee(0.0, y, z0, d)
-            p1 = self.beam_tee(s.lp, y, z1, d * -1.0)
-            self.pipe(f"ống dẫn hướng tầng {name}", p0, p1)
+            corners = []
+            for x, z, dd in ((0.0, z0, d), (s.lp, z1, d * -1.0)):
+                base = Vector(x, y, z)
+                p = self.beam_tee(x, y, z, n)  # T on the beam, arm up along n
+                c = base + n * s.riser
+                self.joint_at(ELBOW, Placement(c, rot_cols(dd, n * -1.0)), Vector(0, s.width / 2.0 - y, 0))
+                self.pipe(f"ống đứng ngắn ống ngăn làn tầng {name}", p, c - n * fr.STOP)
+                corners.append((c, dd))
+            (c0, d0), (c1, d1) = corners
+            self.pipe(f"ống ngăn làn tầng {name}", c0 + d0 * fr.STOP, c1 + d1 * fr.STOP)
         rot = fr.rot_slope(a)
         rot_rear = rot.multiply(fr.RZ180)
         m = MOUNT_SPECS[s.stop_mount]

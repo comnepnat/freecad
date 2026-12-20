@@ -55,6 +55,7 @@ NAMES = {
     "HJ-4": "Khớp chữ thập qua cột (nhôm, tương đương VMC-HJ-4W)",
     "HJ-10": "Khớp chữ T cổ ôm (nhôm, tương đương VMC-HJ-10W)",
     "HJ-7": "Khớp xoay bản lề (nhôm, tương đương VMC-HJ-7W)",
+    "VMC-HJ-90W": "Cút L 90° (nhôm, tương đương VMC-HJ-90W)",
     "PM-4010BR": "Đầu đỡ Placon PM-4010BR (còn dư PR 20260822)",
     "PL-401F_WM": "Placon 40 PL-401F_WM (còn dư PR 20260822)",
     "VMC-LFM-60-12-100S": "Chân Ø60 M12 L100",
@@ -67,7 +68,7 @@ NAMES = {
     "WB-0612": "Bulông M6x12 bắt máng Placon vào PM",
     "WB-0640": "Bulông M6x40 kẹp PM vào ống",
 }
-JOINTS = ("HJ-2", "HJ-3", "HJ-4", "HJ-10", "HJ-7")
+JOINTS = ("HJ-2", "HJ-3", "HJ-4", "HJ-10", "HJ-7", "VMC-HJ-90W")
 
 
 
@@ -92,8 +93,8 @@ def build(out_dir, img_dir):
         "code": s.code,
         "description": "Giá con lăn 3 làn, 2 tầng ngược chiều, mỗi làn 2 thùng A3 (370 dọc làn), 4 cột, "
                        "ống + khớp nhôm Ø28 tồn kho, Placon PL-401F + PM-4010BR còn dư PR 20260822",
-        "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu, "
-                    "ống dẫn hướng trên khớp T xoay theo dốc",
+        "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; "
+                    "ống ngăn làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L",
         "overall_mm": {"length": round(s.length), "width": round(s.width + 2 * RO),
                        "height": round(max(s.post_top(x) for x in s.xs) + 3)},
         "post_axis_mm": {"along_x": round(s.lp, 1), "across_y": round(s.width, 1)},
@@ -132,8 +133,8 @@ def build(out_dir, img_dir):
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_iso.png"), panel(comps, (-1.0, -1.3, 0.75), 1400, 1100))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_iso_rear.png"), panel(comps, (1.0, -1.3, 0.75), 1400, 1100))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_side.png"), panel(comps, (0.0, -1.0, 0.0), 1200, 1000))
-    front = crop(comps, (-70, -70, s.beam_z("bottom", 0.0) - 90), (330, g[1] + 60, s.post_top(0.0) + 20),
-                 keep_crates=True)
+    zt = s.beam_z("top", 0.0) + s.riser + 40  # above the top-level elbows
+    front = crop(comps, (-70, -70, s.beam_z("bottom", 0.0) - 90), (330, g[1] + 60, zt), keep_crates=True)
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_front_detail.png"), panel(front, (-1.0, -1.1, 0.6), 1200, 1100, 0.3))
     print("  images written", flush=True)
     return s, b, comps, bom, bad or clashes
@@ -145,16 +146,16 @@ def draw(s, b, comps):
     frame = [c["shape"] for c in comps if c["group"] in ("pipe", "joint", "mount", "track", "foot", "cap")]
     crates = [c["shape"] for c in comps if c["group"] == "crate"]
     W = s.width
-    origins = {"side": (40.0, 160.0), "front": (150.0 + W / 10.0, 160.0), "top": (40.0, 20.0)}
+    origins = {"side": (40.0, 160.0), "front": (150.0 + W / 10.0, 160.0), "top": (40.0, 12.0)}
     # projections are cached on paper with the view origin at (0, 0): moving a view needs no new projection
     cache = os.environ.get("A3_PROJ_CACHE", "")
     segs = {}
     if cache and os.path.exists(cache):
         with open(cache, "rb") as f:
             segs = pickle.load(f)
-        if segs.get("code") != s.code:
+        if segs.get("key") != repr(s):
             segs = {}
-    segs["code"] = s.code
+    segs["key"] = repr(s)
     for name, (d, f) in VIEWS.items():
         to_paper = sh.view((0.0, 0.0))
         conv = lambda x, y, f=f, tp=to_paper: tp(*f(x, y))
@@ -189,7 +190,6 @@ def draw(s, b, comps):
     for z, lab in ((f1, f"{f1:.0f}"), (r1, f"{r1:.0f}")):
         x, y = P(lp + ro + 1, z)
         sh.level(x + 1.5, y, lab, side="right")
-    sh.text(*P(-ro - 30, -150), "▽ cao độ mặt con lăn / đỉnh cột", size=5.2, color=DIM, ha="left")
     sh.text(*P(lp / 2, 735), f"TẦNG TRÊN: dốc {s.slope_deg:g}°, trôi về TRƯỚC", size=5.5, ha="center")
     sh.text(*P(lp / 2, 330), f"TẦNG DƯỚI: dốc {s.slope_deg:g}°, trôi về SAU", size=5.5, ha="center")
     gr = "#2e7d32"
@@ -207,6 +207,9 @@ def draw(s, b, comps):
     zl = s.beam_z("bottom", 0.0) - 75
     for y0, y1 in zip(g[:-1], g[1:]):
         sh.dim(F(-y1, zl), F(-y0, zl), -3, text=f"{y1 - y0:.0f}", size=5.2)
+    gz = s.rt("top", 0.0) + s.guide_h / math.cos(s.a)
+    sh.dim(F(-g[0], s.rt("top", 0.0)), F(-g[0], gz + 14), 14, vertical=True,
+           text=f"{s.guide_h + 14:.0f} ống ngăn", size=5.0)
     sh.dim(F(-g[0], zl), F(0, zl), -3, text=f"{g[0]:.0f}", size=5.2)
     yc = s.lane_centres()[1]
     sh.dim(F(-(g[2] - 14), zl - 65), F(-(g[1] + 14), zl - 65), -3, text=f"{s.pitch - 28:.0f} lòng làn", size=5.2)
@@ -219,7 +222,7 @@ def draw(s, b, comps):
     # ---------------------------------------------------------------- top view (H = X, V = Y)
     T = sh.view(origins["top"])
     sh.dim(T(lp + ro, -ro), T(lp + ro, W + ro), 6, vertical=True, text=f"{W + 2 * ro:.0f}")
-    sh.text(*T(lp / 2, W + 60), "HÌNH CHIẾU BẰNG", size=7.5, ha="center", weight="bold")
+    sh.text(*T(lp / 2, W + 45), "HÌNH CHIẾU BẰNG", size=7.5, ha="center", weight="bold")
 
     # ---------------------------------------------------------------- notes + title block + tables
     ax = sh.ax
@@ -229,10 +232,11 @@ def draw(s, b, comps):
         f"- Tầng trên: cấp thùng ở phía SAU (cao {f1:.0f}), thùng trôi về phía TRƯỚC (lấy ở {f0:.0f}).",
         f"- Tầng dưới: cấp thùng ở phía TRƯỚC (cao {r0:.0f}), thùng trôi về phía SAU (lấy ở {r1:.0f}).",
         f"- Mỗi làn 2 thùng A3 {s.crate_obj.L:g} x {s.crate_obj.W:g} x {H:g} (cạnh 370 dọc làn), dưới {s.crate_kg:g} kg/thùng.",
-        f"- Đầu ray treo PM-4010BR ở cả 2 đầu: thanh ngang Ø28 nhô {s.e + 14:.0f} mm trên mặt con lăn",
-        "  = chặn (đầu thấp) / vách sau (đầu cao). Ống dẫn hướng trên khớp T xoay theo dốc ở 2 thanh ngang.",
+        f"- Đầu ray treo PM-4010BR ở cả 2 đầu: thanh ngang Ø28 nhô {s.e + 14:.0f} mm trên mặt con lăn = chặn (đầu thấp) / vách sau.",
+        f"- Ống ngăn làn: khớp T trên thanh ngang + ống đứng ngắn + cút L, tâm ống cao {s.guide_h:.0f} (đỉnh {s.guide_h + 14:.0f}) trên mặt con lăn.",
         f"- 4 cột góc, khung đáy z {s.bottom_beam_z:.0f} + giằng dọc mỗi bên z {s.tie_z:.0f}. Lòng làn {s.lane_usable():.0f} dọc con lăn.",
         f"- Ống nhôm Ø28 x {s.pipe_wall:g} (giả định, đo lại). Khớp nhôm theo hình bộ inox HJ cùng chức năng.",
+        "- ▽ cao độ mặt con lăn / đỉnh cột, tính từ sàn.",
     ]
     for i, t in enumerate(notes):
         sh.text(165, 128 - 4.6 * i, t, size=5.3, weight="bold" if i == 0 else "normal")

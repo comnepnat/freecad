@@ -1,15 +1,15 @@
 {
  "code": "A3R-840-3L",
  "description": "Giá con lăn 3 làn, 2 tầng ngược chiều, mỗi làn 2 thùng A3 (370 dọc làn), 4 cột, ống + khớp nhôm Ø28 tồn kho, Placon PL-401F + PM-4010BR còn dư PR 20260822",
- "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu, ống dẫn hướng trên khớp T xoay theo dốc",
+ "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; ống ngăn làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L",
  "overall_mm": {
   "length": 840,
-  "width": 1150,
+  "width": 1252,
   "height": 878
  },
  "post_axis_mm": {
   "along_x": 807.0,
-  "across_y": 1117.0
+  "across_y": 1219.0
  },
  "post_top_mm": {
   "trước (x = 0)": 832.9,
@@ -30,14 +30,14 @@
  },
  "lanes": {
   "count": 3,
-  "pitch_mm": 315.0,
+  "pitch_mm": 349.0,
   "guides_y_mm": [
    86.0,
-   401.0,
-   716.0,
-   1031.0
+   435.0,
+   784.0,
+   1133.0
   ],
-  "clear_between_guides_mm": 287.0,
+  "clear_between_guides_mm": 321.0,
   "rail_centres_from_lane_centre_mm": 85.0,
   "usable_length_along_rollers_mm": 780.1,
   "needed_for_bins_mm": 742.0
@@ -51,7 +51,8 @@
    "beam_z_low": 811.4,
    "beam_z_high": 853.7,
    "stop_pipe_top_above_roller_mm": 25.4,
-   "guide_axis_above_roller_mm": 11.4,
+   "divider_axis_above_roller_mm": 146.4,
+   "divider_top_above_roller_mm": 160.4,
    "bin_top_max": 1002.3
   },
   "tầng dưới (cấp ở trước, lấy ở sau)": {
@@ -61,15 +62,16 @@
    "beam_z_low": 431.4,
    "beam_z_high": 473.7,
    "stop_pipe_top_above_roller_mm": 25.4,
-   "guide_axis_above_roller_mm": 11.4,
+   "divider_axis_above_roller_mm": 146.4,
+   "divider_top_above_roller_mm": 160.4,
    "bin_top_max": 622.3
   }
  },
  "cross_beam_check": {
-  "span_mm": 1047,
+  "span_mm": 1149,
   "load_N": 147,
-  "sag_mm": 3.5,
-  "stress_MPa": 29.7,
+  "sag_mm": 4.6,
+  "stress_MPa": 32.6,
   "pipe_wall_mm": 1.2,
   "note": "tải rải đều, nhôm E = 70 GPa, ống tròn trơn"
  },
@@ -81,7 +83,7 @@
  ],
  "cut_list_pipe": [
   {
-   "length_mm": 1047.0,
+   "length_mm": 1149.0,
    "qty": 6,
    "use": [
     "thanh giằng dưới ngang",
@@ -109,8 +111,8 @@
    "length_mm": 738.1,
    "qty": 8,
    "use": [
-    "ống dẫn hướng tầng dưới",
-    "ống dẫn hướng tầng trên"
+    "ống ngăn làn tầng dưới",
+    "ống ngăn làn tầng trên"
    ]
   },
   {
@@ -119,6 +121,14 @@
    "use": [
     "thanh giằng dưới dọc",
     "thanh giằng dọc giữa 2 tầng"
+   ]
+  },
+  {
+   "length_mm": 65.0,
+   "qty": 16,
+   "use": [
+    "ống đứng ngắn ống ngăn làn tầng dưới",
+    "ống đứng ngắn ống ngăn làn tầng trên"
    ]
   }
  ],
@@ -134,23 +144,29 @@
  ],
  "pipe_bars_6m": [
   [
-   1047.0,
-   1047.0,
-   1047.0,
-   1047.0,
-   1047.0,
-   738.1
+   1149.0,
+   1149.0,
+   1149.0,
+   1149.0,
+   1149.0,
+   65.0,
+   65.0,
+   65.0
   ],
   [
-   1047.0,
+   1149.0,
    793.7,
    793.7,
    751.4,
    751.4,
    738.1,
-   738.1
+   738.1,
+   65.0,
+   65.0,
+   65.0
   ],
   [
+   738.1,
    738.1,
    738.1,
    738.1,
@@ -158,10 +174,20 @@
    738.1,
    737.0,
    737.0,
-   737.0
+   65.0
   ],
   [
-   737.0
+   737.0,
+   737.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0
   ]
  ],
  "placon_bars_4m": [
@@ -194,11 +220,11 @@
    "name": "Khớp góc 3 chiều (nhôm, tương đương VMC-HJ-2W)"
   },
   "NU-0400": {
-   "qty": 36,
+   "qty": 68,
    "name": "Đai ốc M4"
   },
   "NU-0600": {
-   "qty": 36,
+   "qty": 68,
    "name": "Đai ốc M6 (đi kèm bộ khớp)"
   },
   "PL-401F_WM": {
@@ -210,7 +236,7 @@
    "name": "Đầu đỡ Placon PM-4010BR (còn dư PR 20260822)"
   },
   "TS-0440": {
-   "qty": 36,
+   "qty": 68,
    "name": "Bulông M4x40 xuyên ống (chống trượt)"
   },
   "VMC-BS-2808S-M12": {
@@ -221,14 +247,18 @@
    "qty": 4,
    "name": "Nút bịt đầu ống D28"
   },
+  "VMC-HJ-90W": {
+   "qty": 16,
+   "name": "Cút L 90° (nhôm, tương đương VMC-HJ-90W)"
+  },
   "VMC-LFM-60-12-100S": {
    "qty": 4,
    "name": "Chân Ø60 M12 L100"
   },
   "WB-0625": {
-   "qty": 36,
+   "qty": 68,
    "name": "Bulông M6x25 (đi kèm bộ khớp)"
   }
  },
- "through_bolt_holes_in_pipes": 36
+ "through_bolt_holes_in_pipes": 68
 }
