@@ -94,7 +94,8 @@ def build(out_dir, img_dir):
         "description": "Giá con lăn 3 làn, 2 tầng ngược chiều, mỗi làn 2 thùng A3 (370 dọc làn), 4 cột, "
                        "ống + khớp nhôm Ø28 tồn kho, Placon PL-401F + PM-4010BR còn dư PR 20260822",
         "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; "
-                    "ống ngăn làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L",
+                    "ống ngăn giữa 2 làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L; "
+                    "mép ngoài 2 làn biên chỉ ống dẫn hướng thấp trên khớp T",
         "overall_mm": {"length": round(s.length), "width": round(s.width + 2 * RO),
                        "height": round(max(s.post_top(x) for x in s.xs) + 3)},
         "post_axis_mm": {"along_x": round(s.lp, 1), "across_y": round(s.width, 1)},
@@ -208,7 +209,8 @@ def draw(s, b, comps):
     for y0, y1 in zip(g[:-1], g[1:]):
         sh.dim(F(-y1, zl), F(-y0, zl), -3, text=f"{y1 - y0:.0f}", size=5.2)
     gz = s.rt("top", 0.0) + s.guide_h / math.cos(s.a)
-    sh.dim(F(-g[0], s.rt("top", 0.0)), F(-g[0], gz + 14), 14, vertical=True,
+    gd = s.dividers_y()[0]
+    sh.dim(F(-gd, s.rt("top", 0.0)), F(-gd, gz + 14), 14, vertical=True,
            text=f"{s.guide_h + 14:.0f} ống ngăn", size=5.0)
     sh.dim(F(-g[0], zl), F(0, zl), -3, text=f"{g[0]:.0f}", size=5.2)
     yc = s.lane_centres()[1]
@@ -233,7 +235,8 @@ def draw(s, b, comps):
         f"- Tầng dưới: cấp thùng ở phía TRƯỚC (cao {r0:.0f}), thùng trôi về phía SAU (lấy ở {r1:.0f}).",
         f"- Mỗi làn 2 thùng A3 {s.crate_obj.L:g} x {s.crate_obj.W:g} x {H:g} (cạnh 370 dọc làn), dưới {s.crate_kg:g} kg/thùng.",
         f"- Đầu ray treo PM-4010BR ở cả 2 đầu: thanh ngang Ø28 nhô {s.e + 14:.0f} mm trên mặt con lăn = chặn (đầu thấp) / vách sau.",
-        f"- Ống ngăn làn: khớp T trên thanh ngang + ống đứng ngắn + cút L, tâm ống cao {s.guide_h:.0f} (đỉnh {s.guide_h + 14:.0f}) trên mặt con lăn.",
+        f"- Ống ngăn giữa 2 làn: khớp T trên thanh ngang + ống đứng ngắn + cút L, tâm ống cao {s.guide_h:.0f} (đỉnh {s.guide_h + 14:.0f}) trên mặt con lăn.",
+        f"- Mép ngoài 2 làn biên: ống dẫn hướng thấp, khớp T thẳng trên thanh ngang (đỉnh {s.e + 14:.0f}), cách đáy thùng {s.outer_clear:g}.",
         f"- 4 cột góc, khung đáy z {s.bottom_beam_z:.0f} + giằng dọc mỗi bên z {s.tie_z:.0f}. Lòng làn {s.lane_usable():.0f} dọc con lăn.",
         f"- Ống nhôm Ø28 x {s.pipe_wall:g} (giả định, đo lại). Khớp nhôm theo hình bộ inox HJ cùng chức năng.",
         "- ▽ cao độ mặt con lăn / đỉnh cột, tính từ sàn.",

@@ -8,10 +8,13 @@ Layout (frame: X along the lanes, X = 0 front, X = lp rear; Y across, posts at Y
   - each level has one cross beam at each end (HJ-10 on the posts, full width, no inner posts):
     every lane hangs one PL-401F pair in PM-4010BR on the two beams. The Ø28 beam stands 25 mm
     above the rollers: stop at the low end, back wall at the high (loading) end;
-  - lane dividers Ø28 on every lane boundary, parallel to the rollers, about as high as the bins:
+  - lane dividers Ø28 between two lanes, parallel to the rollers, about as high as the bins:
     on each beam an HJ-10 T joint turned normal to the roller plane carries a short riser, a 90°
     L elbow (VMC-HJ-90W type) on its top turns into the divider pipe. Riser + elbow need
-    2 x 65 mm of sleeves, so the divider axis is >= ~141 mm above the rollers.
+    2 x 65 mm of sleeves, so the divider axis is >= ~141 mm above the rollers;
+  - outer side of the two outer lanes: no neighbour lane, so only a low guide Ø28 straight on
+    the beams (HJ-10 T joint turned along the slope, axis at the beam height), close to the
+    tapered bin bottom; the bin rim passes over it.
 
 The two levels run in opposite directions, both carry full bins:
   top level:    loaded at the rear (high), picked at the front (low);
@@ -50,6 +53,8 @@ class A3RackSpec:
     crates_per_lane: int = 2
     crate_gap: float = 2.0  # rim to rim along the lane
     lane_clear: float = 8.0  # bin rim <-> divider pipe, each side
+    outer_clear: float = 8.0  # bin side <-> low outer guide pipe, at the pipe top
+    bin_bottom_w: float = 255.0  # A3 tapered bottom across (crate model: ~292 x 255)
     riser_gap: float = 5.0  # bare riser between the T joint sleeve and the elbow sleeve
     rail_offset: float = 85.0  # Placon centre from the lane centre (bin bottom ~255 wide)
     slope_deg: float = 3.0
@@ -118,12 +123,33 @@ class A3RackSpec:
         """Divider axis above the roller-top plane (normal)."""
         return self.e + self.riser
 
+    @property
+    def outer_off(self) -> float:
+        """Low outer guide axis from the outer lane centre: bin side at the pipe-top height
+        + outer_clear + pipe radius."""
+        c = self.crate_obj
+        h = self.e + fr.R  # pipe top above the rollers
+        side = self.bin_bottom_w / 2.0 + (c.W - self.bin_bottom_w) / 2.0 * h / self.crate_h
+        return side + self.outer_clear + fr.R
+
+    def lane_centres(self) -> List[float]:
+        return [TEE_CLEAR + self.outer_off + k * self.pitch for k in range(self.lanes)]
+
+    def dividers_y(self) -> List[float]:
+        """High dividers between two lanes."""
+        return [c + self.pitch / 2.0 for c in self.lane_centres()[:-1]]
+
+    def outer_y(self) -> List[float]:
+        """Low guides on the outer side of the two outer lanes."""
+        lc = self.lane_centres()
+        return [lc[0] - self.outer_off, lc[-1] + self.outer_off]
+
     def guides_y(self) -> List[float]:
-        return [TEE_CLEAR + k * self.pitch for k in range(self.lanes + 1)]
+        return sorted(self.outer_y() + self.dividers_y())
 
     @property
     def width(self) -> float:  # post axis to post axis across
-        return self.guides_y()[-1] + TEE_CLEAR
+        return self.outer_y()[-1] + TEE_CLEAR
 
     @property
     def ys(self) -> List[float]:
@@ -132,10 +158,6 @@ class A3RackSpec:
     @property
     def xs(self) -> List[float]:
         return [0.0, self.lp]
-
-    def lane_centres(self) -> List[float]:
-        g = self.guides_y()
-        return [(g[k] + g[k + 1]) / 2.0 for k in range(self.lanes)]
 
     @property
     def e(self) -> float:
@@ -192,6 +214,8 @@ class A3RackSpec:
             "stop_pipe_top_above_roller_mm": round(self.e + fr.R, 1),
             "divider_axis_above_roller_mm": round(self.guide_h, 1),
             "divider_top_above_roller_mm": round(self.guide_h + fr.R, 1),
+            "outer_guide_axis_above_roller_mm": round(self.e, 1),
+            "outer_guide_top_above_roller_mm": round(self.e + fr.R, 1),
             "bin_top_max": round(self.rt(level, hi) + self.crate_h, 1),
         }
 
@@ -245,7 +269,11 @@ class A3RackBuilder(DoorCloserRackBuilder):
             self.beam(f"thanh đỡ Placon tầng {name} {end} (PM-4010BR + {role} + dẫn hướng)", x, z)
         d = Vector(math.cos(a), 0, math.sin(a))
         n = Vector(-math.sin(a), 0, math.cos(a))  # roller-plane normal, up
-        for y in s.guides_y():
+        for y in s.outer_y():  # low guide straight on the beams
+            p0 = self.beam_tee(0.0, y, z0, d)
+            p1 = self.beam_tee(s.lp, y, z1, d * -1.0)
+            self.pipe(f"ống dẫn hướng thấp mép ngoài tầng {name}", p0, p1)
+        for y in s.dividers_y():
             corners = []
             for x, z, dd in ((0.0, z0, d), (s.lp, z1, d * -1.0)):
                 base = Vector(x, y, z)

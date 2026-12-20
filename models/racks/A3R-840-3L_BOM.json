@@ -1,15 +1,15 @@
 {
  "code": "A3R-840-3L",
  "description": "Giá con lăn 3 làn, 2 tầng ngược chiều, mỗi làn 2 thùng A3 (370 dọc làn), 4 cột, ống + khớp nhôm Ø28 tồn kho, Placon PL-401F + PM-4010BR còn dư PR 20260822",
- "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; ống ngăn làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L",
+ "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; ống ngăn giữa 2 làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L; mép ngoài 2 làn biên chỉ ống dẫn hướng thấp trên khớp T",
  "overall_mm": {
   "length": 840,
-  "width": 1252,
+  "width": 1210,
   "height": 878
  },
  "post_axis_mm": {
   "along_x": 807.0,
-  "across_y": 1219.0
+  "across_y": 1176.9
  },
  "post_top_mm": {
   "trước (x = 0)": 832.9,
@@ -33,9 +33,9 @@
   "pitch_mm": 349.0,
   "guides_y_mm": [
    86.0,
-   435.0,
-   784.0,
-   1133.0
+   414.0,
+   763.0,
+   1090.9
   ],
   "clear_between_guides_mm": 321.0,
   "rail_centres_from_lane_centre_mm": 85.0,
@@ -53,6 +53,8 @@
    "stop_pipe_top_above_roller_mm": 25.4,
    "divider_axis_above_roller_mm": 146.4,
    "divider_top_above_roller_mm": 160.4,
+   "outer_guide_axis_above_roller_mm": 11.4,
+   "outer_guide_top_above_roller_mm": 25.4,
    "bin_top_max": 1002.3
   },
   "tầng dưới (cấp ở trước, lấy ở sau)": {
@@ -64,14 +66,16 @@
    "stop_pipe_top_above_roller_mm": 25.4,
    "divider_axis_above_roller_mm": 146.4,
    "divider_top_above_roller_mm": 160.4,
+   "outer_guide_axis_above_roller_mm": 11.4,
+   "outer_guide_top_above_roller_mm": 25.4,
    "bin_top_max": 622.3
   }
  },
  "cross_beam_check": {
-  "span_mm": 1149,
+  "span_mm": 1107,
   "load_N": 147,
-  "sag_mm": 4.6,
-  "stress_MPa": 32.6,
+  "sag_mm": 4.1,
+  "stress_MPa": 31.4,
   "pipe_wall_mm": 1.2,
   "note": "tải rải đều, nhôm E = 70 GPa, ống tròn trơn"
  },
@@ -83,7 +87,7 @@
  ],
  "cut_list_pipe": [
   {
-   "length_mm": 1149.0,
+   "length_mm": 1106.9,
    "qty": 6,
    "use": [
     "thanh giằng dưới ngang",
@@ -111,6 +115,8 @@
    "length_mm": 738.1,
    "qty": 8,
    "use": [
+    "ống dẫn hướng thấp mép ngoài tầng dưới",
+    "ống dẫn hướng thấp mép ngoài tầng trên",
     "ống ngăn làn tầng dưới",
     "ống ngăn làn tầng trên"
    ]
@@ -125,7 +131,7 @@
   },
   {
    "length_mm": 65.0,
-   "qty": 16,
+   "qty": 8,
    "use": [
     "ống đứng ngắn ống ngăn làn tầng dưới",
     "ống đứng ngắn ống ngăn làn tầng trên"
@@ -144,17 +150,20 @@
  ],
  "pipe_bars_6m": [
   [
-   1149.0,
-   1149.0,
-   1149.0,
-   1149.0,
-   1149.0,
+   1106.9,
+   1106.9,
+   1106.9,
+   1106.9,
+   1106.9,
+   65.0,
+   65.0,
+   65.0,
    65.0,
    65.0,
    65.0
   ],
   [
-   1149.0,
+   1106.9,
    793.7,
    793.7,
    751.4,
@@ -162,7 +171,6 @@
    738.1,
    738.1,
    65.0,
-   65.0,
    65.0
   ],
   [
@@ -173,21 +181,11 @@
    738.1,
    738.1,
    737.0,
-   737.0,
-   65.0
+   737.0
   ],
   [
    737.0,
-   737.0,
-   65.0,
-   65.0,
-   65.0,
-   65.0,
-   65.0,
-   65.0,
-   65.0,
-   65.0,
-   65.0
+   737.0
   ]
  ],
  "placon_bars_4m": [
@@ -220,11 +218,11 @@
    "name": "Khớp góc 3 chiều (nhôm, tương đương VMC-HJ-2W)"
   },
   "NU-0400": {
-   "qty": 68,
+   "qty": 52,
    "name": "Đai ốc M4"
   },
   "NU-0600": {
-   "qty": 68,
+   "qty": 52,
    "name": "Đai ốc M6 (đi kèm bộ khớp)"
   },
   "PL-401F_WM": {
@@ -236,7 +234,7 @@
    "name": "Đầu đỡ Placon PM-4010BR (còn dư PR 20260822)"
   },
   "TS-0440": {
-   "qty": 68,
+   "qty": 52,
    "name": "Bulông M4x40 xuyên ống (chống trượt)"
   },
   "VMC-BS-2808S-M12": {
@@ -248,7 +246,7 @@
    "name": "Nút bịt đầu ống D28"
   },
   "VMC-HJ-90W": {
-   "qty": 16,
+   "qty": 8,
    "name": "Cút L 90° (nhôm, tương đương VMC-HJ-90W)"
   },
   "VMC-LFM-60-12-100S": {
@@ -256,9 +254,9 @@
    "name": "Chân Ø60 M12 L100"
   },
   "WB-0625": {
-   "qty": 68,
+   "qty": 52,
    "name": "Bulông M6x25 (đi kèm bộ khớp)"
   }
  },
- "through_bolt_holes_in_pipes": 68
+ "through_bolt_holes_in_pipes": 52
 }
