@@ -182,7 +182,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
 │   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi), khung đáy, dẫn hướng dốc
 │   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-10, đỡ giữa nhịp, chặn PM-4010BR)
-│   ├── rack_loads.py      # Tính tải an toàn FR-2200-1L-PR (ray, ống ngang, cột, chân, va đập, lật)
+│   ├── rack_loads.py      # Tính tải an toàn 2 giá PR (ray, ống ngang, cột, chân, va đập, lật)
 │   ├── dc_rack.py         # Giá FIFO door closer 4 làn con lăn (vật tư PR)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
@@ -200,6 +200,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── build_flow_rack.py      # Dựng, kiểm tra va chạm, xuất giá con lăn + BOM
 │   ├── draw_flow_rack.py       # Bản vẽ 2D có kích thước (PDF/PNG) của giá con lăn
 │   ├── draw_pr_rack.py         # Bản vẽ 2D + tờ tính tải của FR-2200-1L-PR
+│   ├── draw_dc_rack.py         # Bản vẽ 2D + tờ khối lượng / tính tải của DC-1530-4L-PR
 │   ├── build_pr_racks.py       # 2 giá theo vật tư PR + bảng vật tư / bảng cắt (docs/PR_racks_BOM.md)
 │   └── build_pblsn4.py    # Script dựng tham số hóa đầy đủ lịch sử PartDesign cho PBLSN4
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
@@ -301,5 +302,9 @@ PR không có tấm inox / vách ngăn nên làn chuyển sang **con lăn tự t
 
 ![Đầu 1: làn B ra (BR + chặn trên P), làn A vào (BR trên G)](docs/images/DC-1530-4L-PR_end1.png)
 ![Góc trên: HJ-90 ở đỉnh cột](docs/images/DC-1530-4L-PR_top_corner.png)
+
+**Bản vẽ 2D + khối lượng + tính tải:** [`docs/drawings/DC-1530-4L-PR_2D.pdf`](docs/drawings/DC-1530-4L-PR_2D.pdf) (tờ 1 bản vẽ A3 1:7.5, tờ 2 khối lượng + tải), chi tiết [`docs/DC-1530-4L-PR_tinh_tai.md`](docs/DC-1530-4L-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_dc_rack.py`. **Dán đệm cao su 3–5 mm ở chỗ chặn** (ống P / mặt PM-4010BR): thân tới chặn ~1 m/s.
+
+![Bản vẽ 2D DC](docs/drawings/DC-1530-4L-PR_2D.png)
 
 Ốc vít ngoài PR (mua lẻ): bulông M4×40 xuyên ống chống trượt (74 bộ) và bulông M6 bắt đầu đỡ PM-4010A ở FR (20 bộ) — chi tiết trong `docs/PR_racks_BOM.md`.

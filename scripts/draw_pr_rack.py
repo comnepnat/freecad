@@ -28,6 +28,8 @@ import draw_flow_rack as dfr  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 
+from typing import List, Tuple  # noqa: E402
+
 from lib import rack_loads as rl  # noqa: E402
 from lib.flow_rack_pr import FlowRackPRSpec, RackBuilderPR  # noqa: E402
 
@@ -37,21 +39,58 @@ CRATE_KG = 30.0  # reference crate mass for the load sheet
 MONO = "DejaVu Sans Mono"
 
 
-def frame_mass(comps) -> float:
-    kg = 0.0
+MASS_ROWS = (("pipe", "Ống inox Ø28×0.8"), ("joint", "Khớp HJ (thép)"), ("bush", "Bạc nhựa PJ-140A"),
+             ("channel", "Máng Placon (thép)"), ("roller", "Con lăn (nhựa)"), ("axle", "Trục con lăn (thép)"),
+             ("mount", "Đầu đỡ PM-4010A/BR"), ("foot", "Chân inox + bích ren"), ("fastener", "Bulông, đai ốc"),
+             ("cap", "Nút bịt"))
+RHO = {"pipe": 7.93e-6, "joint": 7.85e-6, "bush": 1.2e-6, "channel": 7.85e-6, "roller": 1.4e-6, "axle": 7.85e-6,
+       "mount": 7.85e-6, "foot": 7.93e-6, "fastener": 7.85e-6, "cap": 1.2e-6}
+
+
+def mass_table(comps) -> List[Tuple[str, float]]:
+    """Mass of the rack (no crates / bodies) by kind: model volume x density."""
+    kg = {k: 0.0 for k, _ in MASS_ROWS}
     for c in comps:
-        g = c["group"]
+        g, lab = c["group"], c["label"]
         if g == "crate":
             continue
         if g == "track":
-            rho = 1.4e-6 if "Roller" in c["label"] else 7.85e-6
+            k = "roller" if "Roller" in lab else ("axle" if "Axle" in lab else "channel")
+        elif lab.startswith("PJ-140A"):
+            k = "bush"
         else:
-            rho = DENSITY.get(g, 7.85e-6)
-        kg += c["shape"].Volume * rho
-    return kg
+            k = g if g in kg else "joint"
+        kg[k] += c["shape"].Volume * RHO[k]
+    return [(name, kg[k]) for k, name in MASS_ROWS if kg[k] > 0.005]
 
 
-def sheet_frame(sh, title, sub):
+def frame_mass(comps) -> float:
+    return sum(v for _, v in mass_table(comps))
+
+
+def draw_mass(sh, x0, yy, rows, extra):
+    sh.text(x0, yy, "KHỐI LƯỢNG GIÁ (model × khối lượng riêng)", size=7, weight="bold")
+    for name, kg in rows:
+        yy -= 4.0
+        sh.text(x0, yy, f"{name:24s}{kg:7.2f} kg", size=5.6, family=MONO)
+    yy -= 4.6
+    sh.text(x0, yy, f"{'Tổng giá (rỗng)':24s}{sum(v for _, v in rows):7.2f} kg", size=5.8, family=MONO, weight="bold")
+    for lab, v in extra:
+        yy -= 4.2
+        sh.text(x0, yy, f"{lab:24s}{v:7.1f} kg", size=5.6, family=MONO)
+    return yy
+
+
+def mass_md(rows, extra) -> List[str]:
+    L = ["## Khối lượng giá", "", "Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, nhựa 1.2–1.4 g/cm³).", "",
+         "| Vật tư | kg |", "|---|---:|"]
+    L += [f"| {n} | {v:.2f} |" for n, v in rows]
+    L += [f"| **Tổng giá (rỗng)** | **{sum(v for _, v in rows):.2f}** |"]
+    L += [f"| {n} | {v:.1f} |" for n, v in extra]
+    return L + [""]
+
+
+def sheet_frame(sh, title, sub, scale="1:10"):
     ax = sh.ax
     ax.add_patch(plt.Rectangle((8, 8), 404, 281, fill=False, lw=0.8))
     tb = (300, 8)
@@ -60,7 +99,7 @@ def sheet_frame(sh, title, sub):
         ax.plot([tb[0], tb[0] + 112], [tb[1] + yy, tb[1] + yy], lw=0.3, color="black")
     sh.text(tb[0] + 3, tb[1] + 33, title, size=9, weight="bold", va="center")
     sh.text(tb[0] + 3, tb[1] + 19.5, sub, size=5.6, va="center")
-    sh.text(tb[0] + 3, tb[1] + 6.5, "Đơn vị: mm    Tỉ lệ 1:10 (A3)    Cao độ tính từ sàn", size=5.8, va="center")
+    sh.text(tb[0] + 3, tb[1] + 6.5, f"Đơn vị: mm    Tỉ lệ {scale} (A3)    Cao độ tính từ sàn", size=5.8, va="center")
 
 
 def sheet_drawing(s, b, comps):
@@ -250,6 +289,7 @@ def sheet_loads(s, res):
     for ln in test:
         yy -= 4.3
         sh.text(x0, yy, ln, size=5.8)
+    draw_mass(sh, 20, 105, res["mass"], [(f"Đầy tải (3 thùng {m:g} kg + 3 rỗng)", res["tip"]["full_kg"])])
     sheet_frame(sh, f"TÍNH TẢI {s.code}  (tờ 2/2)",
                 f"Thùng tham chiếu {m:g} kg; xem docs/{s.code}_tinh_tai.md")
     return sh
@@ -269,7 +309,9 @@ def write_md(s, res, path):
          f"- Hệ số tải động ×{a['dyn']:g}; ứng suất cho phép = giới hạn chảy / {a['sf']:g}; độ võng ray ≤ nhịp / {a['defl']:g} (tải tĩnh).",
          f"- Máng PL-401F: thép fy {a['placon_fy']:g} MPa, E {a['placon_E'] / 1000:g} GPa, A {a['placon_A']:g} mm², "
          f"I {a['placon_I']:g} mm⁴, thớ xa {a['placon_c']:.1f} mm (đo trên model). Ống SUS201 Ø28×0.8: fy {a['pipe_fy']:g} MPa, E {a['pipe_E'] / 1000:g} GPa.",
-         "- Tầng hồi tính với thùng đầy như tầng tiến (thực tế chỉ chở thùng rỗng).", "",
+         "- Tầng hồi tính với thùng đầy như tầng tiến (thực tế chỉ chở thùng rỗng).", ""]
+    L += mass_md(res["mass"], [(f"Đầy tải (3 thùng {m:g} kg + 3 thùng rỗng)", res["tip"]["full_kg"])])
+    L += [
          f"## Kết quả (thùng {m:g} kg)", "",
          "| Cấu kiện / kiểm tra | Giá trị | Cho phép | Tỉ số | Thùng tối đa |", "|---|---:|---:|---:|---:|"]
     for c in res["checks"]:
@@ -308,8 +350,10 @@ def main():
     s = FlowRackPRSpec()
     b = RackBuilderPR(s)
     comps = b.build()
-    kg = frame_mass(comps)
+    rows = mass_table(comps)
+    kg = sum(v for _, v in rows)
     res = rl.run(s, CRATE_KG, kg)
+    res["mass"] = rows
     out_dir = os.path.join(REPO_ROOT, "docs", "drawings")
     os.makedirs(out_dir, exist_ok=True)
     s1 = sheet_drawing(s, b, comps)
@@ -325,7 +369,7 @@ def main():
     print(f"  written {os.path.relpath(pdf, REPO_ROOT)} (+ PNG, md)", flush=True)
 
 
-if __name__ in ("__main__", "draw_pr_rack"):
+if __name__ in ("__main__", "draw_pr_rack") and not getattr(sys, "_pr_draw_import", False):
     try:
         main()
     except Exception:

@@ -27,6 +27,7 @@ ASSUME = {
     "empty_crate_kg": 2.0,
     "roll_resist": 0.015,  # rolling resistance of the plastic rollers (fraction of the weight)
     "k_stop": (100.0, 300.0),  # N/mm, stop pipe + crate wall in series, assumed range (impact)
+    "k_stop_dc": ((50.0, "có đệm cao su 3–5 mm"), (300.0, "ống trần, thân kim loại")),
 }
 
 
@@ -244,3 +245,64 @@ def run(s, m: float, frame_kg: float) -> Dict:
     gov = min(allc, key=lambda c: c.m_allow)
     return {"m": m, "checks": allc, "reac": reac, "impact": stop_impact(s, m), "tip": tipping(s, frame_kg, m),
             "governing": gov, "frame_kg": frame_kg}
+
+
+# ----------------------------------------------------------------------------- DC-xxxx-4L-PR
+def dc_run(s, m: float, frame_kg: float) -> Dict:
+    """Door closer FIFO rack (lib/dc_rack.py): one Placon per lane hanging in PM-4010BR at both
+    ends (beams P and G), bodies of m kg each lying lengthwise on the one rail."""
+    a = ASSUME
+    EI = a["placon_E"] * a["placon_I"]
+    Zr = a["placon_I"] / a["placon_c"]
+    allow_r = a["placon_fy"] / a["sf"]
+    A_p, I_p, Z_p = pipe_section(a["pipe_D"], a["pipe_t"])
+    allow_p = a["pipe_fy"] / a["sf"]
+    L = s.lp / math.cos(s.a)
+    w = m * G / s.body_l  # N/mm on the single rail
+    beam = Beam(L, EI)
+    env = {"M": 0.0, "y": 0.0, "R0": 0.0, "R1": 0.0, "Rm": 0.0}
+    for n in range(1, s.per_lane + 1):
+        pat = [(k * (s.body_l + s.body_gap), s.body_l) for k in range(n)]
+        e = beam.envelope(w, pat)
+        env = {k: max(env[k], e[k]) for k in env}
+    checks = []
+    sig = env["M"] * a["dyn"] / Zr
+    checks.append(Check(f"Ray làn (1 ray, nhịp {L:.0f}): ứng suất", sig, allow_r, "MPa", m * allow_r / sig))
+    lim = L / a["defl"]
+    checks.append(Check("Ray làn: độ võng", env["y"], lim, "mm", m * lim / env["y"]))
+    # cross beams: one beam carries the BR ends of 2 lanes (P: exits, G: entries), pinned at the posts
+    span = s.ys[-1] - s.ys[0]
+    R = max(env["R0"], env["R1"]) * a["dyn"]
+    for name, group in (("P (đầu ra, chặn)", "B"), ("G (đầu vào)", "A")):
+        ycs = [yc for nm, yc in s.lanes() if nm.startswith(group)]
+        M = max(sum(R * min(y, yc) * (span - max(y, yc)) / span for yc in ycs) for y in ycs)
+        sig = M / Z_p
+        checks.append(Check(f"Thanh ngang {name}", sig, allow_p, "MPa", m * allow_p / sig))
+    lanes = s.lanes_a + s.lanes_b
+    full = lanes * s.per_lane * m
+    P = (full * G * a["dyn"] + frame_kg * G * 1.5) / 4
+    Lk = 2.0 * s.post_top
+    Pcr = math.pi ** 2 * a["pipe_E"] * I_p / Lk ** 2
+    checks.append(Check("Cột: nén (ứng suất)", P / A_p, allow_p, "MPa", m * allow_p * A_p / max(P - frame_kg * G * 1.5 / 4, 1e-9)))
+    checks.append(Check("Cột: mất ổn định (Euler, hệ số 3)", P, Pcr / 3.0, "N",
+                        m * (Pcr / 3.0 - frame_kg * G * 1.5 / 4) / max(P - frame_kg * G * 1.5 / 4, 1e-9),
+                        f"chiều dài tính toán {Lk:.0f} mm (K = 2)"))
+    checks.append(Check("Chân M12: tải 1 chân", P / G, 300.0, "kg", m * (300.0 - frame_kg * 1.5 / 4) / max(P / G - frame_kg * 1.5 / 4, 1e-9),
+                        "giới hạn 300 kg/chân giả định"))
+    # impact of one body at the exit stop (empty lane, from the entry end)
+    L_roll = s.lp - s.entry_x - s.exit_clear - s.body_l
+    drop = L_roll * (math.sin(s.a) - a["roll_resist"] * math.cos(s.a))
+    v = math.sqrt(max(2 * G * drop / 1000.0, 0.0))
+    E = 0.5 * m * v * v
+    yc = min((yc for nm, yc in s.lanes()), key=lambda y: abs(y - span / 2))
+    cases = []
+    for k, lab in a["k_stop_dc"]:
+        F = math.sqrt(2 * E * 1000.0 * k)
+        cases.append((k, F, F * yc * (span - yc) / span / Z_p, lab))
+    half = span / 2
+    h = s.rt("A", 0.0)
+    tip = {"h": h, "empty_N": frame_kg * G * half / h, "full_kg": frame_kg + full,
+           "full_N": (frame_kg + full) * G * half / h}
+    gov = min(checks, key=lambda c: c.m_allow)
+    return {"m": m, "checks": checks, "impact": {"v": v, "E": E, "cases": cases}, "tip": tip, "governing": gov,
+            "frame_kg": frame_kg, "full_kg": full, "rail_env": env}

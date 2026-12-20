@@ -12,6 +12,25 @@ Script: `freecadcmd scripts/draw_pr_rack.py` (tính trong `lib/rack_loads.py`). 
 - Máng PL-401F: thép fy 205 MPa, E 200 GPa, A 139.9 mm², I 19858 mm⁴, thớ xa 21.3 mm (đo trên model). Ống SUS201 Ø28×0.8: fy 275 MPa, E 193 GPa.
 - Tầng hồi tính với thùng đầy như tầng tiến (thực tế chỉ chở thùng rỗng).
 
+## Khối lượng giá
+
+Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, nhựa 1.2–1.4 g/cm³).
+
+| Vật tư | kg |
+|---|---:|
+| Ống inox Ø28×0.8 | 11.71 |
+| Khớp HJ (thép) | 8.09 |
+| Bạc nhựa PJ-140A | 0.12 |
+| Máng Placon (thép) | 9.11 |
+| Con lăn (nhựa) | 4.46 |
+| Trục con lăn (thép) | 2.06 |
+| Đầu đỡ PM-4010A/BR | 2.13 |
+| Chân inox + bích ren | 3.60 |
+| Bulông, đai ốc | 1.07 |
+| Nút bịt | 0.03 |
+| **Tổng giá (rỗng)** | **42.37** |
+| Đầy tải (3 thùng 30 kg + 3 thùng rỗng) | 138.4 |
+
 ## Kết quả (thùng 30 kg)
 
 | Cấu kiện / kiểm tra | Giá trị | Cho phép | Tỉ số | Thùng tối đa |
@@ -34,9 +53,9 @@ Script: `freecadcmd scripts/draw_pr_rack.py` (tính trong `lib/rack_loads.py`). 
 | Ống đỡ đầu ray tầng hồi x = 0 | 24.6 MPa | 164.7 | 0.15 | 201 kg |
 | Ống đỡ đầu ray tầng hồi x = 1487 | 63.3 MPa | 164.7 | 0.38 | 78 kg |
 | Ống đỡ đầu ray tầng hồi x = 2167 | 39.3 MPa | 164.7 | 0.24 | 126 kg |
-| Cột: nén (ứng suất) | 10.6 MPa | 164.7 | 0.06 | 466 kg |
-| Cột: mất ổn định (lực tới hạn Euler, hệ số 3) (chiều dài tính toán 1714 mm (K = 2)) | 724.7 N | 1366.9 | 0.53 | 57 kg |
-| Chân M12: tải 1 chân (giới hạn 300 kg/chân giả định, chưa có số của hãng) | 73.9 kg | 300.0 | 0.25 | 122 kg |
+| Cột: nén (ứng suất) | 10.6 MPa | 164.7 | 0.06 | 467 kg |
+| Cột: mất ổn định (lực tới hạn Euler, hệ số 3) (chiều dài tính toán 1714 mm (K = 2)) | 723.5 N | 1366.9 | 0.53 | 57 kg |
+| Chân M12: tải 1 chân (giới hạn 300 kg/chân giả định, chưa có số của hãng) | 73.8 kg | 300.0 | 0.25 | 122 kg |
 
 **Quyết định:** Ray tầng tiến 0→1487 nếu ống giữa không chạm: ứng suất → thùng tối đa **35 kg**. Khi ống đỡ giữa chạm ray đúng, cấu kiện yếu nhất còn lại cho phép tới 57 kg.
 
@@ -51,7 +70,7 @@ Làn trống, thùng trôi từ cuối đoạn dốc tới chặn: vận tốc �
 
 ## Lật ngang
 
-Khối lượng khung ≈ 43 kg. Lực đẩy ngang làn ở độ cao 752 mm làm nhấc chân 1 bên: giá rỗng ≈ 132 N (14 kgf), giá đầy (139 kg) ≈ 428 N (44 kgf). Đặt giá áp tường / bàn thao tác hoặc bắt chân xuống sàn.
+Khối lượng khung ≈ 42 kg. Lực đẩy ngang làn ở độ cao 752 mm làm nhấc chân 1 bên: giá rỗng ≈ 130 N (13 kgf), giá đầy (138 kg) ≈ 426 N (43 kgf). Đặt giá áp tường / bàn thao tác hoặc bắt chân xuống sàn.
 
 ## Chưa tính (không có số của hãng)
 
