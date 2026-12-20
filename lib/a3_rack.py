@@ -1,0 +1,271 @@
+"""Two-level, 3-lane roller rack for A3 bins (< 5 kg), 4 posts only, built from leftover
+aluminium Ø28 pipe and aluminium joints that match the stainless Vimetco HJ sets in function
+and shape (HJ-2 / HJ-10), plus the PL-401F Placon and PM-4010BR left from PR 20260822.
+
+Layout (frame: X along the lanes, X = 0 front, X = lp rear; Y across, posts at Y = 0 / W; Z up):
+  - 4 corner posts; closed bottom frame at z = 150 (HJ-2 at the corners) and one side tie along X
+    on each side between the two levels (HJ-10 on the posts): the two side frames are rigid;
+  - each level has one cross beam at each end (HJ-10 on the posts, full width, no inner posts):
+    every lane hangs one PL-401F pair in PM-4010BR on the two beams. The Ø28 beam stands 25 mm
+    above the rollers: stop at the low end, back wall at the high (loading) end;
+  - side guides Ø28 on every lane boundary, parallel to the rollers, on HJ-10 T joints turned to
+    the slope on the two beams (as DC-1530-4L-PR, lib/dc_rack.py).
+
+The two levels run in opposite directions, both carry full bins:
+  top level:    loaded at the rear (high), picked at the front (low);
+  bottom level: loaded at the front (high), picked at the rear (low).
+
+A3 bin: 370 x 305 x 160 (Nhựa Bình Thuận), 370 along the lane, 2 bins per lane.
+"""
+
+import dataclasses
+import math
+from dataclasses import dataclass
+from typing import Dict, List
+
+from FreeCAD import Placement, Rotation, Vector
+
+from lib import flow_rack as fr
+from lib import metal_joints as mj
+from lib.accessories import ACC_BY_CODE, LFM60_PIPE_Z
+from lib.crates import CRATES
+from lib.dc_rack import TEE_CLEAR, DoorCloserRackBuilder
+from lib.flow_rack_pr import FOOT, FOOT_COLOR, INSERT, PLUG, PLUG_COLOR, TEE
+from lib.placon import STEEL_SPECS
+from lib.placon_mounts import MOUNT_SPECS, cradle_floor_z, track_origin
+
+ALU = (0.78, 0.80, 0.84)
+PIPE_CODE = "AL-D28"  # leftover aluminium Ø28 pipe (wall to be measured)
+LEVELS = ("top", "bottom")
+
+
+@dataclass
+class A3RackSpec:
+    lanes: int = 3
+    crate: str = "A3"
+    crate_h: float = 160.0  # Bình Thuận A3 is 160 high (lib/crates.py A3 = Phú An, 150)
+    crate_kg: float = 5.0
+    crates_per_lane: int = 2
+    crate_gap: float = 2.0  # rim to rim along the lane
+    rim_gap: float = 10.0  # rim to rim between two lanes (rims pass over the low guide pipes)
+    rail_offset: float = 85.0  # Placon centre from the lane centre (bin bottom ~255 wide)
+    slope_deg: float = 3.0
+    top_low_rt: float = 800.0  # top level: roller top at the front (low, pick) end
+    bottom_low_rt: float = 420.0  # bottom level: roller top at the rear (low, pick) end
+    tie_z: float = 0.0  # side tie along X between the levels (0 = middle of the free band)
+    bottom_beam_z: float = 150.0
+    track: str = "PL-401F_WM"
+    stop_mount: str = "PM-4010BR"
+    pipe_wall: float = 1.2  # assumed: measure the leftover pipe
+    foot_z: float = LFM60_PIPE_Z
+    end_play: float = 15.0  # free length in each lane beyond 2 bins
+    length: float = 0.0  # 0 = shortest length (step 10 mm) that holds crates_per_lane bins
+
+    def __post_init__(self):
+        if self.length <= 0:
+            c = self.crate_obj
+            need = self.entry_x + self.exit_clear + self.crates_per_lane * c.L \
+                + (self.crates_per_lane - 1) * self.crate_gap + self.end_play
+            self.length = math.ceil((need + 2 * mj.R_O) / 10.0) * 10.0
+        if self.tie_z <= 0:
+            lo = max(self.beam_z("bottom", x) for x in self.xs) + mj.R_BUSH + mj.T
+            hi = min(self.beam_z("top", x) for x in self.xs) - mj.R_BUSH - mj.T
+            self.tie_z = round((lo + hi) / 2.0)
+
+    # ---------------------------------------------------------------- derived
+    @property
+    def code(self) -> str:
+        return f"A3R-{self.length:g}-{self.lanes}L"
+
+    @property
+    def crate_obj(self):
+        c = next(c for c in CRATES if c.code == self.crate)
+        return dataclasses.replace(c, H=self.crate_h) if self.crate_h else c
+
+    @property
+    def lp(self) -> float:
+        return self.length - 2 * mj.R_O
+
+    @property
+    def a(self) -> float:
+        return math.radians(self.slope_deg)
+
+    @property
+    def entry_x(self) -> float:
+        """Bin back from the high-end beam axis: in front of the PM-4010BR plate."""
+        m = MOUNT_SPECS[self.stop_mount]
+        return m.gap / 2.0 + m.t + 1.0
+
+    @property
+    def exit_clear(self) -> float:
+        """Bin front (rim) from the low-end beam axis: BR plate + lean of the rim on the slope."""
+        return self.entry_x + self.crate_h * math.sin(self.a)
+
+    @property
+    def pitch(self) -> float:
+        return self.crate_obj.W + self.rim_gap
+
+    def guides_y(self) -> List[float]:
+        return [TEE_CLEAR + k * self.pitch for k in range(self.lanes + 1)]
+
+    @property
+    def width(self) -> float:  # post axis to post axis across
+        return self.guides_y()[-1] + TEE_CLEAR
+
+    @property
+    def ys(self) -> List[float]:
+        return [0.0, self.width]
+
+    @property
+    def xs(self) -> List[float]:
+        return [0.0, self.lp]
+
+    def lane_centres(self) -> List[float]:
+        g = self.guides_y()
+        return [(g[k] + g[k + 1]) / 2.0 for k in range(self.lanes)]
+
+    @property
+    def e(self) -> float:
+        """BR beam axis above the roller-top plane (normal distance)."""
+        m = MOUNT_SPECS[self.stop_mount]
+        return -(cradle_floor_z(m) + STEEL_SPECS[self.track].top_h)
+
+    def low_x(self, level: str) -> float:
+        return 0.0 if level == "top" else self.lp
+
+    def rt(self, level: str, x: float) -> float:
+        """Roller top (vertical) at X: top level falls to the front, bottom level to the rear."""
+        t = math.tan(self.a)
+        if level == "top":
+            return self.top_low_rt + x * t
+        return self.bottom_low_rt + (self.lp - x) * t
+
+    def ang(self, level: str) -> float:
+        """Slope angle of the roller line going +X."""
+        return self.a if level == "top" else -self.a
+
+    def beam_z(self, level: str, x: float) -> float:
+        return self.rt(level, x) + self.e / math.cos(self.a)
+
+    def post_top(self, x: float) -> float:
+        """Post pipe end: 3 mm above the highest collar on it (HJ-10 on its PJ-140A bushing)."""
+        return max(self.beam_z(lv, x) for lv in LEVELS) + mj.R_BUSH + mj.T + 3.0
+
+    def lane_usable(self) -> float:
+        """Free length along the rollers between the two BR beams (pipe faces)."""
+        return self.lp / math.cos(self.a) - 2 * fr.R
+
+    def check(self) -> List[str]:
+        out = []
+        for x in self.xs:
+            zs = sorted([self.bottom_beam_z, self.tie_z] + [self.beam_z(lv, x) for lv in LEVELS])
+            for z0, z1 in zip(zs[:-1], zs[1:]):
+                if z1 - z0 < 2 * (mj.R_BUSH + mj.T) + 3.0:
+                    out.append(f"cổ khớp trên cột x = {x:.0f}: {z0:.0f} / {z1:.0f} quá sát")
+        clear = self.beam_z("top", 0.0) - mj.R_O - (self.rt("bottom", 0.0) + self.crate_h)
+        if clear < 100.0:
+            out.append(f"khe cấp thùng tầng dưới (phía trước) {clear:.0f} < 100 mm")
+        return out
+
+    def level_info(self, level: str) -> Dict:
+        lo = self.low_x(level)
+        hi = self.lp - lo
+        return {
+            "roller_top_low (lấy)": round(self.rt(level, lo), 1),
+            "roller_top_high (cấp)": round(self.rt(level, hi), 1),
+            "low_end": "trước (x = 0)" if lo == 0 else "sau (x = lp)",
+            "beam_z_low": round(self.beam_z(level, lo), 1),
+            "beam_z_high": round(self.beam_z(level, hi), 1),
+            "stop_pipe_top_above_roller_mm": round(self.e + fr.R, 1),
+            "guide_axis_above_roller_mm": round(self.e, 1),
+            "bin_top_max": round(self.rt(level, hi) + self.crate_h, 1),
+        }
+
+
+class A3RackBuilder(DoorCloserRackBuilder):
+    """Reuses the PR rack helpers: HJ-10 with through bolts (joint / joint_at / beam_tee),
+    Placon mounts and tracks, bottom frame, drilling."""
+
+    def pipe(self, tag, p0: Vector, p1: Vector):
+        sh = fr._pipe(p0, p1, self.s.pipe_wall)
+        L = (p1 - p0).Length
+        self.cut_list.append((tag, round(L, 1)))
+        self.add("Pipe", f"{PIPE_CODE} ống nhôm Ø28 L={L:.0f} ({tag})", sh, ALU, "pipe")
+
+    def beam(self, tag: str, x: float, z: float):
+        """Cross beam along Y between the two posts of line x, HJ-10 on the posts."""
+        ys = self.s.ys
+        self.joint(TEE, (x, ys[0]), z, 90)
+        self.joint(TEE, (x, ys[1]), z, -90)
+        self.pipe(tag, Vector(x, ys[0] + fr.STOP, z), Vector(x, ys[1] - fr.STOP, z))
+
+    def frame(self):
+        s = self.s
+        foot = ACC_BY_CODE[FOOT].build()
+        insert = ACC_BY_CODE[INSERT].build()
+        plug = mj.tf(ACC_BY_CODE[PLUG].build(), Placement(Vector(), Rotation(Vector(1, 0, 0), 180)))
+        for x in s.xs:
+            top = s.post_top(x)
+            for y in s.ys:
+                self.pipe("cột", Vector(x, y, s.foot_z), Vector(x, y, top))
+                self.add("LFM60", FOOT, mj.tf(foot, Placement(Vector(x, y, 0), Rotation())), FOOT_COLOR, "foot")
+                self.add("BS2808S", INSERT, mj.tf(insert, Placement(Vector(x, y, s.foot_z - 1.5), Rotation())),
+                         FOOT_COLOR, "foot")
+                self.add("EC_D28", PLUG, mj.tf(plug, Placement(Vector(x, y, top + 3.0), Rotation())), PLUG_COLOR, "cap")
+                for c in (FOOT, INSERT, PLUG):
+                    self.count(c)
+        self.bottom_frame()
+        for y in s.ys:
+            self.joint(TEE, (0.0, y), s.tie_z, 0.0)
+            self.joint(TEE, (s.lp, y), s.tie_z, 180.0)
+            self.pipe("thanh giằng dọc giữa 2 tầng", Vector(fr.STOP, y, s.tie_z), Vector(s.lp - fr.STOP, y, s.tie_z))
+
+    def level(self, level: str):
+        s = self.s
+        name = "trên" if level == "top" else "dưới"
+        a = s.ang(level)
+        z0, z1 = s.beam_z(level, 0.0), s.beam_z(level, s.lp)
+        for x, z in ((0.0, z0), (s.lp, z1)):
+            role = "chặn" if x == s.low_x(level) else "vách sau"
+            end = "trước" if x == 0 else "sau"
+            self.beam(f"thanh đỡ Placon tầng {name} {end} (PM-4010BR + {role} + dẫn hướng)", x, z)
+        d = Vector(math.cos(a), 0, math.sin(a))
+        for y in s.guides_y():
+            p0 = self.beam_tee(0.0, y, z0, d)
+            p1 = self.beam_tee(s.lp, y, z1, d * -1.0)
+            self.pipe(f"ống dẫn hướng tầng {name}", p0, p1)
+        rot = fr.rot_slope(a)
+        rot_rear = rot.multiply(fr.RZ180)
+        m = MOUNT_SPECS[s.stop_mount]
+        o = Vector(track_origin(m)[0], 0, cradle_floor_z(m))
+        for yc in s.lane_centres():
+            for y in (yc - s.rail_offset, yc + s.rail_offset):
+                c0, c1 = Vector(0.0, y, z0), Vector(s.lp, y, z1)
+                self.mount(s.stop_mount, c0, rot)
+                self.mount(s.stop_mount, c1, rot_rear)
+                self.track(c0 + rot.multVec(o), c1 + rot_rear.multVec(o), a, f"tầng {name}")
+
+    def bins(self, level: str):
+        s = self.s
+        c = s.crate_obj
+        base = c.build()
+        a = s.ang(level)
+        rot = fr.rot_slope(a)
+        lift = 0.3
+        sx = 1.0 if level == "top" else -1.0  # from the low end towards the high end
+        x_low = s.low_x(level)
+        for yc in s.lane_centres():
+            for i in range(s.crates_per_lane):
+                u = s.exit_clear + c.L / 2.0 + i * (c.L + s.crate_gap)  # bin centre from the low beam, along X
+                x = x_low + sx * u
+                p = Vector(x, yc, s.rt(level, x)) + rot.multVec(Vector(0, 0, lift))
+                self.add(f"{s.crate}_{level}", f"{s.crate} {c.L:g}x{c.W:g}x{c.H:g} (đầy, {s.crate_kg:g} kg)",
+                         mj.tf(base, Placement(p, rot)), c.color, "crate")
+
+    def build(self) -> List[Dict]:
+        self.frame()
+        for lv in LEVELS:
+            self.level(lv)
+            self.bins(lv)
+        self.drill_pipes()
+        return self.comps
