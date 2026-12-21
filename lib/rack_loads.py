@@ -306,3 +306,88 @@ def dc_run(s, m: float, frame_kg: float) -> Dict:
     gov = min(checks, key=lambda c: c.m_allow)
     return {"m": m, "checks": checks, "impact": {"v": v, "E": E, "cases": cases}, "tip": tip, "governing": gov,
             "frame_kg": frame_kg, "full_kg": full, "rail_env": env}
+
+
+# ----------------------------------------------------------------------------- DC-xxxx-2S-PR (sheet lanes)
+SHEET = {"fy": 205.0, "E": 193e3,  # stainless sheet (SUS201/304 annealed, conservative)
+         "mu": (("lót UHMW-PE", 0.12, 0.18), ("inox trần / thân nhôm", 0.30, 0.40)),
+         "push_N": 150.0}  # max hand push on the last body (assumed 15 kgf)
+
+
+def dcs_run(s, m: float, frame_kg: float) -> Dict:
+    """Door closer push-through rack on 2 sloped sheet strips (lib/dc_sheet_rack.py)."""
+    a = ASSUME
+    A_p, I_p, Z_p = pipe_section(a["pipe_D"], a["pipe_t"])
+    allow_p = a["pipe_fy"] / a["sf"]
+    n, L = s.per_lane, s.L
+    sa, ca = math.sin(s.a), math.cos(s.a)
+    checks = []
+    # support pipes: the lane load splits over the 2 pipes by lever rule about the body centre
+    ys = s.supports_y("A")
+    yc = s.lane_center("A")
+    share = max(abs(ys[1] - yc), abs(ys[0] - yc)) / abs(ys[1] - ys[0])
+    w = m * G * share / s.body_w  # N/mm along the pipe under one body
+    beam = Beam(L, a["pipe_E"] * I_p)
+    env = {"M": 0.0, "y": 0.0, "R0": 0.0, "R1": 0.0, "Rm": 0.0}
+    for k in range(1, n + 1):
+        pat = [(i * (s.body_w + s.body_gap), s.body_w) for i in range(k)]
+        e = beam.envelope(w, pat)
+        env = {kk: max(env[kk], e[kk]) for kk in env}
+    sig = env["M"] * a["dyn"] / Z_p
+    checks.append(Check(f"Ống đỡ tấm (nhịp {L:.0f}, {share * 100:.0f} % tải làn): ứng suất", sig, allow_p, "MPa",
+                        m * allow_p / sig))
+    lim = L / a["defl"]
+    checks.append(Check("Ống đỡ tấm: độ võng", env["y"], lim, "mm", m * lim / env["y"]))
+    # sheet between the 2 support pipes, one body taken as a flexible load over its 240 (conservative)
+    t = s.sheet_t
+    Zs = s.body_w * t * t / 6.0
+    span = abs(ys[1] - ys[0])
+    ws = m * G * a["dyn"] / s.body_l
+    Ms = ws * span ** 2 / 8.0
+    allow_s = SHEET["fy"] / a["sf"]
+    checks.append(Check(f"Tấm inox {t:g} mm giữa 2 ống đỡ (cách {span:.0f})", Ms / Zs, allow_s, "MPa",
+                        m * allow_s / (Ms / Zs), "coi thân mềm, bảo thủ"))
+    # cross beams G / P: the 2 pipe reactions of one lane, posts pinned
+    W = s.width
+    R = max(env["R0"], env["R1"]) * a["dyn"]
+    R2 = R * (1 - share) / share
+    Mb = 0.0
+    for y in ys:
+        Mb = max(Mb, sum(r * min(y, yy) * (W - max(y, yy)) / W for r, yy in ((R, ys[0]), (R2, ys[1]))),
+                 sum(r * min(y, yy) * (W - max(y, yy)) / W for r, yy in ((R2, ys[0]), (R, ys[1]))))
+    checks.append(Check("Thanh ngang G / P (đỡ 2 ống của 1 làn)", Mb / Z_p, allow_p, "MPa", m * allow_p / (Mb / Z_p)))
+    # stop: hand push + column weight down the slope (friction ignored), x dyn, cantilever from the guide
+    Fg = n * m * G * sa
+    F = (SHEET["push_N"] + Fg) * a["dyn"]
+    arm = abs(s.guide_y("A") - yc)
+    Ms = F * arm
+    sig = Ms / Z_p
+    m_allow = (allow_p * Z_p / (a["dyn"] * arm) - SHEET["push_N"]) / (n * G * sa)
+    checks.append(Check("Ống chặn đầu ra (công-xôn từ ống dẫn hướng)", sig, allow_p, "MPa", m_allow,
+                        f"lực đẩy tay {SHEET['push_N'] / G:.0f} kgf + cả làn trượt"))
+    sig_g = 0.9 * Ms / Z_p
+    checks.append(Check("Ống dẫn hướng (mô-men từ ống chặn)", sig_g, allow_p, "MPa",
+                        (allow_p * Z_p / (0.9 * a["dyn"] * arm) - SHEET["push_N"]) / (n * G * sa)))
+    # posts / feet
+    full = 2 * n * m
+    P = (full * G * a["dyn"] + frame_kg * G * 1.5) / 4
+    Pf = frame_kg * G * 1.5 / 4
+    Lk = 2.0 * s.post_end
+    Pcr = math.pi ** 2 * a["pipe_E"] * I_p / Lk ** 2
+    checks.append(Check("Cột: nén (ứng suất)", P / A_p, allow_p, "MPa", m * (allow_p * A_p - Pf) / (P - Pf)))
+    checks.append(Check("Cột: mất ổn định (Euler, hệ số 3)", P, Pcr / 3.0, "N", m * (Pcr / 3.0 - Pf) / (P - Pf),
+                        f"chiều dài tính toán {Lk:.0f} mm (K = 2)"))
+    checks.append(Check("Chân M12: tải 1 chân", P / G, 300.0, "kg", m * (300.0 - Pf / G) / ((P - Pf) / G),
+                        "giới hạn 300 kg/chân giả định"))
+    # push force of a full lane
+    push = []
+    for lab, lo, hi in SHEET["mu"]:
+        f = [max(n * m * G * (mu * ca - sa), 0.0) for mu in (lo, hi)]
+        push.append((lab, lo, hi, f[0], f[1]))
+    h = s.sheet_top("A", 0.0)
+    half = W / 2
+    tip = {"h": h, "empty_N": frame_kg * G * half / h, "full_kg": frame_kg + full,
+           "full_N": (frame_kg + full) * G * half / h}
+    gov = min(checks, key=lambda c: c.m_allow)
+    return {"m": m, "checks": checks, "push": push, "tan_a": math.tan(s.a), "tip": tip, "governing": gov,
+            "frame_kg": frame_kg, "full_kg": full, "stop_F": F}

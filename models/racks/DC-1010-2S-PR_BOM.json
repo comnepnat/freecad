@@ -1,0 +1,131 @@
+{
+ "code": "DC-1010-2S-PR",
+ "based_on": "tấm inox có sẵn 840 x 610 viền 15 (bằng 2 thùng H150), cắt dọc làm 2 làn dốc ngược nhau, đẩy nối đuôi",
+ "overall_mm": {
+  "length": 1013,
+  "width": 744,
+  "height": 992
+ },
+ "body_assumed_mm_kg": [
+  240.0,
+  50.0,
+  70.0,
+  2.0
+ ],
+ "sheet": {
+  "tray_mm": [
+   840.0,
+   610.0
+  ],
+  "strip_mm": [
+   840.0,
+   303.5
+  ],
+  "thickness_assumed_mm": 1.0,
+  "rim_mm": 15.0,
+  "cut": "cắt dọc chính giữa khay; viền giữ ở 2 đầu + cạnh dài ngoài, mép cắt quay vào giữa giá"
+ },
+ "slope_deg": 5.0,
+ "sheet_top_mm": {
+  "đầu ra (thân đầu tiên)": 860.0,
+  "đầu vào": 929.8
+ },
+ "beams_z_mm": {
+  "P (đỡ tấm đầu thấp, khung trên HJ-2)": 835.3,
+  "P' (dẫn hướng đầu thấp)": 875.3,
+  "G (đỡ tấm đầu cao)": 921.1,
+  "G' (dẫn hướng đầu cao)": 961.1
+ },
+ "supports_y_mm": {
+  "A": [
+   90.0,
+   283.5
+  ],
+  "B": [
+   621.0,
+   427.5
+  ]
+ },
+ "guides_y_mm": {
+  "A": 338.5,
+  "B": 372.5
+ },
+ "guide_pipe_above_sheet_mm": [
+  10.8,
+  38.8
+ ],
+ "lane_clear_width_mm": 303.5,
+ "capacity": {
+  "per_lane": 15,
+  "lanes": 2,
+  "lane_usable_mm": 800.5
+ },
+ "cut_list_pipe": [
+  {
+   "length_mm": 914.0,
+   "qty": 6,
+   "use": [
+    "ống dẫn hướng mép cắt làn A",
+    "ống dẫn hướng mép cắt làn B",
+    "ống đỡ tấm làn A",
+    "ống đỡ tấm làn B"
+   ]
+  },
+  {
+   "length_mm": 910.3,
+   "qty": 4,
+   "use": [
+    "thanh dọc giằng đáy",
+    "thanh dọc khung trên P"
+   ]
+  },
+  {
+   "length_mm": 901.6,
+   "qty": 4,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 641.0,
+   "qty": 10,
+   "use": [
+    "thanh ngang G (đỡ tấm đầu cao) đầu 1",
+    "thanh ngang G (đỡ tấm đầu cao) đầu 2",
+    "thanh ngang G' (dẫn hướng đầu cao) đầu 1",
+    "thanh ngang G' (dẫn hướng đầu cao) đầu 2",
+    "thanh ngang P' (dẫn hướng đầu thấp) đầu 1",
+    "thanh ngang P' (dẫn hướng đầu thấp) đầu 2",
+    "thanh ngang giằng đáy đầu 1",
+    "thanh ngang giằng đáy đầu 2",
+    "thanh ngang khung trên P đầu 1",
+    "thanh ngang khung trên P đầu 2"
+   ]
+  },
+  {
+   "length_mm": 270.5,
+   "qty": 2,
+   "use": [
+    "ống chặn đầu ra làn A",
+    "ống chặn đầu ra làn B"
+   ]
+  }
+ ],
+ "parts_in_PR": {
+  "HJ-10": 26,
+  "HJ-2": 8,
+  "VMC-BS-2808S-M12": 4,
+  "VMC-EC-D28": 6,
+  "VMC-LFM-60-12-100S": 4
+ },
+ "hardware_not_in_PR": {
+  "NU-0400": 42,
+  "TS-0440": 42
+ },
+ "hardware_with_joint_sets": {
+  "NU-0600": 42,
+  "Tấm inox (1/2 khay 840x610)": 2,
+  "WB-0625": 42
+ },
+ "through_bolt_holes_in_pipes": 44
+}

@@ -184,6 +184,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-10, đỡ giữa nhịp, chặn PM-4010BR)
 │   ├── rack_loads.py      # Tính tải an toàn 2 giá PR (ray, ống ngang, cột, chân, va đập, lật)
 │   ├── dc_rack.py         # Giá FIFO door closer 4 làn con lăn (vật tư PR)
+│   ├── dc_sheet_rack.py   # Giá door closer 2 làn tấm inox dốc ngược nhau (đẩy nối đuôi)
 │   ├── pipe.py            # Ống thép bọc nhựa Ø28 mm
 │   ├── placon.py          # Placon thép: bảng thông số 19 mã + dựng máng/con lăn/trục
 │   ├── placon_mounts.py   # Đầu đỡ PM khổ 40/80 + nắp bịt khổ 40
@@ -201,6 +202,8 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── draw_flow_rack.py       # Bản vẽ 2D có kích thước (PDF/PNG) của giá con lăn
 │   ├── draw_pr_rack.py         # Bản vẽ 2D + tờ tính tải của FR-2200-1L-PR
 │   ├── draw_dc_rack.py         # Bản vẽ 2D + tờ khối lượng / tính tải của DC-1530-4L-PR
+│   ├── build_dc_sheet.py       # Dựng + kiểm tra + xuất DC-1010-2S-PR (tấm inox)
+│   ├── draw_dc_sheet.py        # Bản vẽ 2D + tờ khối lượng / tính tải của DC-1010-2S-PR
 │   ├── build_pr_racks.py       # 2 giá theo vật tư PR + bảng vật tư / bảng cắt (docs/PR_racks_BOM.md)
 │   └── build_pblsn4.py    # Script dựng tham số hóa đầy đủ lịch sử PartDesign cho PBLSN4
 ├── models/hj2/            # File xuất sẵn: H-2, H-3, bulông/đai ốc, HJ-2_Assembly
@@ -306,5 +309,21 @@ PR không có tấm inox / vách ngăn nên làn chuyển sang **con lăn tự t
 **Bản vẽ 2D + khối lượng + tính tải:** [`docs/drawings/DC-1530-4L-PR_2D.pdf`](docs/drawings/DC-1530-4L-PR_2D.pdf) (tờ 1 bản vẽ A3 1:7.5, tờ 2 khối lượng + tải), chi tiết [`docs/DC-1530-4L-PR_tinh_tai.md`](docs/DC-1530-4L-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_dc_rack.py`. **Dán đệm cao su 3–5 mm ở chỗ chặn** (ống P / mặt PM-4010BR): thân tới chặn ~1 m/s.
 
 ![Bản vẽ 2D DC](docs/drawings/DC-1530-4L-PR_2D.png)
+
+### 13.3 `DC-1010-2S-PR` — giá door closer 2 làn tấm inox dốc ngược nhau (đẩy nối đuôi)
+
+Phương án dùng tấm inox có sẵn: 1 khay 840 × 610 viền 15 mm gấp lên (bằng 2 thùng H150 xếp cạnh dài vào nhau), **cắt dọc làm đôi** → 2 dải 840 × 303.5, mỗi dải 1 làn, 2 làn dốc ngược nhau 5° (chữ X nhìn cạnh). Thân nằm ngang làn (240 vắt ngang, 50 theo chiều đẩy), đặt vào đầu cao, đẩy thân cuối thì cả cột thân dồn xuống, thân đầu tựa ống chặn ở đầu thấp. Không dùng tấm thứ 2 và không dùng Placon. Code: `lib/dc_sheet_rack.py`, dựng: `freecadcmd scripts/build_dc_sheet.py`.
+
+- Giá 1013 × 744 × 992 mm, 4 cột; mặt tấm cao 930 ở đầu vào, 860 ở đầu ra; 15 thân/làn (30 thân).
+- Mỗi dải gác trên 2 ống Ø28 dọc làn, khớp `HJ-10` xoay theo dốc trên thanh ngang G (đầu cao) / P (đầu thấp). Viền giữ ở 2 đầu + cạnh dài ngoài; mép cắt quay vào giữa giá, ống dẫn hướng Ø28 chạy sát ngoài mép cắt trên thanh ngang riêng P' / G' (cao hơn P / G 40 mm), đáy ống cách mặt tấm 11 mm.
+- Chặn đầu ra: ống Ø28 ngang làn ở nửa chiều cao thân, trên `HJ-10` kẹp ống dẫn hướng (viền 15 mm một mình thì thân đầu có thể lật qua khi cả cột dồn).
+- Vật tư PR: `HJ-10` ×26, `HJ-2` ×8, 4 chân + 4 bích ren, 6 nút bịt, ống 19.7 m (cắt từ 4 cây 6 m); ngoài PR: 42 bộ bulông M4 xuyên ống, đai/U-bolt giữ tấm, lót UHMW-PE (nên có).
+- Giả định chưa đo: tấm dày 1 mm, thân 240 × 50 × 70, 2 kg. Tải: yếu nhất là võng ống đỡ tấm → mỗi thân tối đa ~3.2 kg; thân nặng hơn thì thêm ống đỡ / giảm số thân. Lực đẩy làn đầy: lót PE ~1–3 kgf, inox trần ~6–9 kgf.
+
+**Bản vẽ 2D + khối lượng + tính tải:** [`docs/drawings/DC-1010-2S-PR_2D.pdf`](docs/drawings/DC-1010-2S-PR_2D.pdf) (tờ 1 bản vẽ A3 1:10 + ghi chú gia công, tờ 2 khối lượng + tải), chi tiết [`docs/DC-1010-2S-PR_tinh_tai.md`](docs/DC-1010-2S-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_dc_sheet.py`. Bảng tổng vật tư PR (`docs/PR_racks_BOM.md`) vẫn tính theo bản con lăn `DC-1530-4L-PR`.
+
+![DC-1010-2S-PR](docs/images/DC-1010-2S-PR_iso.png)
+
+![Bản vẽ 2D DC tấm](docs/drawings/DC-1010-2S-PR_2D.png)
 
 Ốc vít ngoài PR (mua lẻ): bulông M4×40 xuyên ống chống trượt (74 bộ) và bulông M6 bắt đầu đỡ PM-4010A ở FR (20 bộ) — chi tiết trong `docs/PR_racks_BOM.md`.
