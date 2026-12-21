@@ -3,8 +3,8 @@
  "based_on": "tấm inox có sẵn 840 x 610 viền 15 (bằng 2 thùng H150), cắt dọc làm 2 làn dốc ngược nhau, đẩy nối đuôi",
  "overall_mm": {
   "length": 1013,
-  "width": 744,
-  "height": 992
+  "width": 733,
+  "height": 939
  },
  "body_assumed_mm_kg": [
   240.0,
@@ -25,48 +25,41 @@
   "rim_mm": 15.0,
   "cut": "cắt dọc chính giữa khay; viền giữ ở 2 đầu + cạnh dài ngoài, mép cắt quay vào giữa giá"
  },
+ "buy_outside_PR": {
+  "Nẹp V nhôm 20x20x1.5, L=840 (mép cắt)": 2,
+  "Nẹp V nhôm 40x40x2, L=300 (chặn đầu ra)": 2,
+  "Tấm UHMW-PE 796 x 300 x 2": 2
+ },
  "slope_deg": 5.0,
- "sheet_top_mm": {
-  "đầu ra (thân đầu tiên)": 860.0,
-  "đầu vào": 929.8
+ "surface_mm": {
+  "đầu ra": 860.0,
+  "đầu vào": 932.9
  },
  "beams_z_mm": {
-  "P (đỡ tấm đầu thấp, khung trên HJ-2)": 835.3,
-  "P' (dẫn hướng đầu thấp)": 875.3,
-  "G (đỡ tấm đầu cao)": 921.1,
-  "G' (dẫn hướng đầu cao)": 961.1
+  "P (đầu ra)": 836.4,
+  "G (đầu vào, HJ-90)": 922.1
  },
  "supports_y_mm": {
   "A": [
-   90.0,
-   283.5
+   88.0,
+   262.0
   ],
   "B": [
-   621.0,
-   427.5
+   612.0,
+   438.0
   ]
  },
- "guides_y_mm": {
-  "A": 338.5,
-  "B": 372.5
- },
- "guide_pipe_above_sheet_mm": [
-  10.8,
-  38.8
- ],
- "lane_clear_width_mm": 303.5,
+ "lane_clear_width_mm": 302.5,
  "capacity": {
-  "per_lane": 15,
+  "per_lane": 16,
   "lanes": 2,
-  "lane_usable_mm": 800.5
+  "lane_usable_mm": 835.5
  },
  "cut_list_pipe": [
   {
    "length_mm": 914.0,
-   "qty": 6,
+   "qty": 4,
    "use": [
-    "ống dẫn hướng mép cắt làn A",
-    "ống dẫn hướng mép cắt làn B",
     "ống đỡ tấm làn A",
     "ống đỡ tấm làn B"
    ]
@@ -76,56 +69,53 @@
    "qty": 4,
    "use": [
     "thanh dọc giằng đáy",
-    "thanh dọc khung trên P"
+    "thanh dọc khung trên"
    ]
   },
   {
-   "length_mm": 901.6,
+   "length_mm": 805.6,
    "qty": 4,
    "use": [
-    "cột"
+    "cột giữa",
+    "cột ngoài phía cao"
    ]
   },
   {
-   "length_mm": 641.0,
-   "qty": 10,
-   "use": [
-    "thanh ngang G (đỡ tấm đầu cao) đầu 1",
-    "thanh ngang G (đỡ tấm đầu cao) đầu 2",
-    "thanh ngang G' (dẫn hướng đầu cao) đầu 1",
-    "thanh ngang G' (dẫn hướng đầu cao) đầu 2",
-    "thanh ngang P' (dẫn hướng đầu thấp) đầu 1",
-    "thanh ngang P' (dẫn hướng đầu thấp) đầu 2",
-    "thanh ngang giằng đáy đầu 1",
-    "thanh ngang giằng đáy đầu 2",
-    "thanh ngang khung trên P đầu 1",
-    "thanh ngang khung trên P đầu 2"
-   ]
-  },
-  {
-   "length_mm": 270.5,
+   "length_mm": 776.9,
    "qty": 2,
    "use": [
-    "ống chặn đầu ra làn A",
-    "ống chặn đầu ra làn B"
+    "cột ngoài phía thấp"
+   ]
+  },
+  {
+   "length_mm": 280.0,
+   "qty": 8,
+   "use": [
+    "thanh ngang G đầu 1 (đầu vào, cao)",
+    "thanh ngang G đầu 2 (đầu vào, cao)",
+    "thanh ngang P đầu 1 (đầu ra, thấp)",
+    "thanh ngang P đầu 2 (đầu ra, thấp)",
+    "thanh ngang giằng đáy đầu 1",
+    "thanh ngang giằng đáy đầu 2"
    ]
   }
  ],
  "parts_in_PR": {
-  "HJ-10": 26,
-  "HJ-2": 8,
-  "VMC-BS-2808S-M12": 4,
-  "VMC-EC-D28": 6,
-  "VMC-LFM-60-12-100S": 4
+  "HJ-10": 12,
+  "HJ-2": 6,
+  "HJ-4": 2,
+  "VMC-BS-2808S-M12": 6,
+  "VMC-EC-D28": 2,
+  "VMC-HJ-90W": 4,
+  "VMC-LFM-60-12-100S": 6
  },
  "hardware_not_in_PR": {
-  "NU-0400": 42,
-  "TS-0440": 42
+  "NU-0400": 36,
+  "TS-0440": 36
  },
  "hardware_with_joint_sets": {
-  "NU-0600": 42,
-  "Tấm inox (1/2 khay 840x610)": 2,
-  "WB-0625": 42
+  "NU-0600": 36,
+  "WB-0625": 36
  },
- "through_bolt_holes_in_pipes": 44
+ "through_bolt_holes_in_pipes": 36
 }

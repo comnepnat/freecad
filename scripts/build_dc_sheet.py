@@ -7,6 +7,7 @@ Usage:
 """
 
 import json
+import math
 import os
 import sys
 
@@ -25,7 +26,7 @@ for _p in (REPO_ROOT, os.path.join(REPO_ROOT, "scripts")):
 sys._pr_racks_done = True
 import build_pr_racks as bpr  # noqa: E402
 
-from lib.dc_sheet_rack import SheetRackBuilder, SheetRackSpec  # noqa: E402
+from lib.dc_sheet_rack import SheetRackBuilder, SheetRackSpec, liner_size  # noqa: E402
 from lib.export_utils import _write_png_rgb, export_assembly  # noqa: E402
 
 
@@ -45,15 +46,15 @@ def build(out_dir, img_dir):
         "sheet": {"tray_mm": [s.sheet_l, s.tray_w], "strip_mm": [s.sheet_l, round(s.strip_w, 1)],
                   "thickness_assumed_mm": s.sheet_t, "rim_mm": s.rim_h,
                   "cut": "cắt dọc chính giữa khay; viền giữ ở 2 đầu + cạnh dài ngoài, mép cắt quay vào giữa giá"},
+        "buy_outside_PR": {
+            f"Nẹp V nhôm {s.edge_v[0]:g}x{s.edge_v[0]:g}x{s.edge_v[1]:g}, L={s.sheet_l:g} (mép cắt)": 2,
+            f"Nẹp V nhôm {s.stop_v[0]:g}x{s.stop_v[0]:g}x{s.stop_v[1]:g}, L={s.stop_len:g} (chặn đầu ra)": 2,
+            "Tấm UHMW-PE {:g} x {:g} x {:g}".format(*liner_size(s), s.liner_t): 2},
         "slope_deg": s.slope_deg,
-        "sheet_top_mm": {"đầu ra (thân đầu tiên)": round(s.sheet_top("A", s.s_front * 0.9962), 1),
-                         "đầu vào": round(s.sheet_top("A", s.sheet_end_clear), 1)},
-        "beams_z_mm": {"P (đỡ tấm đầu thấp, khung trên HJ-2)": round(s.z_p, 1),
-                       "P' (dẫn hướng đầu thấp)": round(s.z_p2, 1),
-                       "G (đỡ tấm đầu cao)": round(s.z_g, 1), "G' (dẫn hướng đầu cao)": round(s.z_g2, 1)},
+        "surface_mm": {"đầu ra": round(s.surface("A", s.s_front * math.cos(s.a)), 1),
+                       "đầu vào": round(s.surface("A", s.sheet_end_clear), 1)},
+        "beams_z_mm": {"P (đầu ra)": round(s.z_p, 1), "G (đầu vào, HJ-90)": round(s.z_g, 1)},
         "supports_y_mm": {"A": s.supports_y("A"), "B": s.supports_y("B")},
-        "guides_y_mm": {"A": s.guide_a, "B": s.guide_b},
-        "guide_pipe_above_sheet_mm": [round(v, 1) for v in s.guide_above_sheet],
         "lane_clear_width_mm": round(s.lane_clear, 1),
         "capacity": {"per_lane": s.per_lane, "lanes": 2, "lane_usable_mm": round(s.usable, 1)},
         "cut_list_pipe": bpr.cut_rows(bpr.pipe_pieces(b)),
@@ -66,7 +67,7 @@ def build(out_dir, img_dir):
         json.dump(bom, f, ensure_ascii=False, indent=1)
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_iso.png"), bpr.panel(comps, (-1.0, -1.3, 0.8), 1400, 1000))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_side.png"), bpr.panel(comps, (0.0, -1.0, 0.0), 1400, 700))
-    # End 2 close-up: exit of lane A (stop on the guide pipe) beside the entry of lane B
+    # End 2 close-up: exit of lane A (V40 stop) beside the entry of lane B
     near = bpr.crop(comps, (s.lp - 300, -60, s.z_p - 60), (s.lp + 60, s.width + 60, s.post_top + 10), keep_crates=True)
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_end2.png"), bpr.panel(near, (1.0, -0.8, 0.9), 1300, 1100, 0.3))
     print("  images written", flush=True)

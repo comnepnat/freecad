@@ -42,9 +42,11 @@ MONO = "DejaVu Sans Mono"
 MASS_ROWS = (("pipe", "Ống inox Ø28×0.8"), ("joint", "Khớp HJ (thép)"), ("bush", "Bạc nhựa PJ-140A"),
              ("channel", "Máng Placon (thép)"), ("roller", "Con lăn (nhựa)"), ("axle", "Trục con lăn (thép)"),
              ("mount", "Đầu đỡ PM-4010A/BR"), ("foot", "Chân inox + bích ren"), ("fastener", "Bulông, đai ốc"),
-             ("cap", "Nút bịt"), ("sheet", "Tấm inox (khay cắt đôi)"))
+             ("cap", "Nút bịt"), ("sheet", "Tấm inox (khay cắt đôi)"),
+             ("trim", "Nẹp V nhôm"), ("liner", "Lót UHMW-PE"))
 RHO = {"pipe": 7.93e-6, "joint": 7.85e-6, "bush": 1.2e-6, "channel": 7.85e-6, "roller": 1.4e-6, "axle": 7.85e-6,
-       "mount": 7.85e-6, "foot": 7.93e-6, "fastener": 7.85e-6, "cap": 1.2e-6, "sheet": 7.93e-6}
+       "mount": 7.85e-6, "foot": 7.93e-6, "fastener": 7.85e-6, "cap": 1.2e-6, "sheet": 7.93e-6,
+       "trim": 2.7e-6, "liner": 0.94e-6}
 
 
 def mass_table(comps) -> List[Tuple[str, float]]:

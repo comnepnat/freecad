@@ -105,7 +105,7 @@ def crop(comps, lo, hi, keep_crates=False):
     for c in comps:
         if (c["group"] == "crate" and not keep_crates) or not c["shape"].BoundBox.intersect(bb):
             continue
-        if c["group"] in ("pipe", "track", "crate", "sheet"):
+        if c["group"] in ("pipe", "track", "crate", "sheet", "trim", "liner"):
             sh = c["shape"].common(box)
             if sh.Volume < 1.0:
                 continue

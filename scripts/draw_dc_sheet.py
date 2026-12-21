@@ -5,8 +5,12 @@ Usage:
   freecadcmd scripts/draw_dc_sheet.py
 """
 
+import math
 import os
+import pickle
+import subprocess
 import sys
+import tempfile
 
 if sys.__stdout__ is not None:
     sys.stdout = sys.__stdout__
@@ -27,7 +31,7 @@ import draw_pr_rack as dpr  # noqa: E402
 from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 
 from lib import rack_loads as rl  # noqa: E402
-from lib.dc_sheet_rack import SheetRackBuilder, SheetRackSpec  # noqa: E402
+from lib.dc_sheet_rack import SheetRackBuilder, SheetRackSpec, liner_size  # noqa: E402
 
 dfr.SCALE = 10.0
 SCALE_TXT = "1:10"
@@ -35,18 +39,39 @@ MONO = dpr.MONO
 GREEN, BLUE, RED = "#2e7d32", "#1565c0", "#c0392b"
 
 
-def sheet_drawing(s, b, comps):
-    frame = [c["shape"] for c in comps if c["group"] in ("pipe", "joint", "foot", "cap", "sheet")]
-    bodies = [c["shape"] for c in comps if c["group"] == "crate"]
+def project_view(comps, name):
+    """Hidden-line projection of one view in model units: (bodies, frame) polylines."""
+    d, f = dfr.VIEWS[name]
+    groups = (("crate",), ("pipe", "joint", "foot", "cap", "sheet", "trim"))
+    return [dfr.project([c["shape"] for c in comps if c["group"] in g], d, f) for g in groups]
+
+
+def project_all():
+    """The 3 views, each in its own FreeCAD process (a forked OCCT process hangs)."""
+    exe = os.environ.get("FREECADCMD") or os.readlink("/proc/self/exe")
+    out = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        jobs = {}
+        for name in dfr.VIEWS:
+            path = os.path.join(tmp, f"{name}.pkl")
+            env = dict(os.environ, DCS_VIEW=name, DCS_OUT=path)
+            jobs[name] = (path, subprocess.Popen([exe, os.path.abspath(__file__)], env=env, stdout=subprocess.DEVNULL))
+        for name, (path, p) in jobs.items():
+            if p.wait() or not os.path.exists(path):
+                raise RuntimeError(f"projection of view {name} failed")
+            with open(path, "rb") as fh:
+                out[name] = pickle.load(fh)
+    return out
+
+
+def sheet_drawing(s, b):
     sh = dfr.Sheet()
     W = s.width
     origins = {"side": (45.0, 150.0), "front": (262.0 + W / dfr.SCALE, 150.0), "top": (45.0, 40.0)}
-    for name, (d, f) in dfr.VIEWS.items():
-        to_paper = sh.view(origins[name])
-        conv = lambda x, y, f=f, tp=to_paper: tp(*f(x, y))
-        print(f"  projecting {name} ...", flush=True)
-        sh.lines(dfr.project(bodies, d, conv), dfr.CRATE, 0.25)
-        sh.lines(dfr.project(frame, d, conv), dfr.FRAME, 0.3)
+    for name, (bodies, frame) in project_all().items():
+        tp = sh.view(origins[name])
+        for segs, color, lw in ((bodies, dfr.CRATE, 0.25), (frame, dfr.FRAME, 0.3)):
+            sh.lines([[tp(*p) for p in seg] for seg in segs], color, lw)
     lp, ro = s.lp, 16.5
     top = s.post_top
     # ------------------------------------------------------------ side view (H = X, V = Z)
@@ -54,15 +79,13 @@ def sheet_drawing(s, b, comps):
     sh.dim(P(-ro, top), P(lp + ro, top), 12, text=f"{lp + 2 * ro:.0f}")
     sh.dim(P(0, top), P(lp, top), 6, text=f"{lp:.0f}")
     sh.dim(P(-ro, 0), P(-ro, top), -24, vertical=True, text=f"{top:.0f}")
-    x_in = s.sheet_end_clear * 0.9962
-    x_out = s.s_front * 0.9962
-    for z, lab in ((s.sheet_top("A", x_in), f"{s.sheet_top('A', x_in):.0f} mặt tấm đầu vào"),
-                   (s.sheet_top("A", x_out), f"{s.sheet_top('A', x_out):.0f} mặt tấm đầu ra"),
+    x_in, x_out = s.sheet_end_clear, s.s_front * math.cos(s.a)
+    for z, lab in ((s.surface("A", x_in), f"{s.surface('A', x_in):.0f} mặt trượt đầu vào"),
+                   (s.surface("A", x_out), f"{s.surface('A', x_out):.0f} mặt trượt đầu ra"),
                    (s.bottom_beam_z, f"{s.bottom_beam_z:.0f} giằng đáy")):
         x, y = P(-ro - 1, z)
         sh.level(x - 1.5, y, lab, size=5.2)
-    for z, lab in ((s.z_g2, f"{s.z_g2:.0f} G' dẫn hướng đầu cao"), (s.z_g, f"{s.z_g:.0f} G đỡ tấm đầu cao"),
-                   (s.z_p2, f"{s.z_p2:.0f} P' dẫn hướng đầu thấp"), (s.z_p, f"{s.z_p:.0f} P đỡ tấm đầu thấp (HJ-2)")):
+    for z, lab in ((s.z_g, f"{s.z_g:.0f} thanh G (đầu vào, HJ-90)"), (s.z_p, f"{s.z_p:.0f} thanh P (đầu ra) + thanh dọc")):
         x, y = P(lp + ro + 1, z)
         sh.level(x + 1.5, y, lab, side="right", size=5.0)
     sh.text(*P(lp / 2, 600), f"làn A: đầu 1 → đầu 2, dốc {s.slope_deg:g}°", size=5.8, ha="center", color=GREEN)
@@ -78,21 +101,19 @@ def sheet_drawing(s, b, comps):
     F = sh.view(origins["front"])
     sh.dim(F(-W - ro, top), F(ro, top), 12, text=f"{W + 2 * ro:.0f}")
     sh.dim(F(-W, top), F(0, top), 6, text=f"{W:.0f}")
-    marks = [0.0, s.rim_y, s.raw_a, s.raw_b, W - s.rim_y, W]
-    yb = s.bottom_beam_z - 60
-    for y0, y1 in zip(marks[:-1], marks[1:]):
-        sh.dim(F(-y1, yb), F(-y0, yb), -2, text=f"{y1 - y0:.1f}".rstrip("0").rstrip("."), size=5.0)
+    sh.dim(F(-W, 0), F(-s.half_w, 0), -8, text=f"{s.half_w:g}")
+    sh.dim(F(-s.half_w, 0), F(0, 0), -8, text=f"{s.half_w:g}")
     for lane, col in (("A", GREEN), ("B", BLUE)):
-        sh.text(*F(-s.lane_center(lane), s.z_p - 170), f"làn {lane}", size=6, ha="center", weight="bold", color=col)
-    sh.text(*F(-W / 2, -80), f"lòng làn {s.lane_clear:.0f} (viền → ống dẫn hướng), khe 2 mép cắt {s.raw_b - s.raw_a:.0f}",
+        sh.text(*F(-s.lane_center(lane), s.z_p - 200), f"làn {lane}", size=6, ha="center", weight="bold", color=col)
+    sh.text(*F(-W / 2, -190), f"lòng làn {s.lane_clear:.0f} (viền → nẹp V), khe giữa 2 làn {s.lane_gap:.0f}",
             size=5.4, ha="center")
     sh.text(*F(-W / 2, top + 190), "HÌNH CHIẾU ĐỨNG (nhìn từ đầu 1)", size=8, ha="center", weight="bold")
     # ------------------------------------------------------------ top view (H = X, V = Y)
     T = sh.view(origins["top"])
     sh.dim(T(-ro, -ro), T(lp + ro, -ro), -7, text=f"{lp + 2 * ro:.0f}")
     sh.dim(T(lp + ro, 0), T(lp + ro, W), 5, vertical=True, text=f"{W:.0f}")
-    x0 = s.sheet_end_clear * 0.9962
-    sh.dim(T(x0, W + ro), T(x0 + s.sheet_l * 0.9962, W + ro), 4, text=f"tấm {s.sheet_l:g} (theo dốc)", size=5.2)
+    x0 = s.sheet_end_clear * math.cos(s.a)
+    sh.dim(T(x0, W + ro), T(x0 + s.sheet_l * math.cos(s.a), W + ro), 4, text=f"tấm {s.sheet_l:g} (theo dốc)", size=5.2)
     sh.text(*T(lp / 2, W + 150), "HÌNH CHIẾU BẰNG", size=8, ha="center", weight="bold")
     for lane, col in (("A", GREEN), ("B", BLUE)):
         sh.text(*T(-ro - 30, s.lane_center(lane)), lane, size=6, ha="right", va="center", color=col, weight="bold")
@@ -100,27 +121,25 @@ def sheet_drawing(s, b, comps):
     dpr.sheet_frame(sh, f"GIÁ FIFO DOOR CLOSER {s.code}  (tờ 1/2)",
                     f"2 làn tấm inox dốc ngược nhau, đẩy nối đuôi; khay {s.sheet_l:g}×{s.tray_w:g} viền {s.rim_h:g} cắt đôi.\n"
                     f"Thân {s.body_l:g}×{s.body_w:g}×{s.body_h:g} nằm ngang làn, {s.per_lane} thân/làn. Ống inox Ø28×0.8, "
-                    "khớp VMC-HJ-2/10", scale=SCALE_TXT)
+                    "khớp VMC-HJ-2/4/10/90", scale=SCALE_TXT)
     # notes (right column)
     xn, yy = 352, 262
     sh.text(xn, yy, "GHI CHÚ GIA CÔNG", size=7, weight="bold")
-    lo, hi = s.guide_above_sheet
+    LL, LW = liner_size(s)
     for ln in [f"1. Cắt dọc khay {s.sheet_l:g}×{s.tray_w:g} chính giữa",
                f"   → 2 dải {s.sheet_l:g}×{s.strip_w:.1f}; mài mép cắt.",
                "   Giữ viền 2 đầu + cạnh dài ngoài.",
-               "2. Mép cắt quay vào giữa giá, ống dẫn",
-               f"   hướng cách mép 1 mm, đáy ống cao {lo:.0f},",
-               f"   đỉnh {hi:.0f} mm trên mặt tấm.",
-               f"3. Tấm gác lên 2 ống đỡ/làn (cách {abs(s.supports_y('A')[1] - s.supports_y('A')[0]):.0f}),",
-               "   cố định 4 góc bằng đai/U-bolt M5",
-               "   (mua ngoài) hoặc keo 2 mặt.",
-               "4. Lót UHMW-PE 1–2 mm (mua ngoài) cho",
-               "   nhẹ tay đẩy, đỡ xước thân.",
-               "5. Ống chặn đầu ra trên khớp HJ-10 kẹp",
-               "   ống dẫn hướng, ngang nửa thân.",
-               f"6. Dốc {s.slope_deg:g}°: trượt khớp HJ-10 trên cột",
-               "   (G, G' lên = dốc hơn); không thấp",
-               f"   hơn {s.min_slope_deg:.1f}° (khớp P' và G chạm nhau).",
+               f"2. Mép cắt: tán rive nẹp V{s.edge_v[0]:g}×{s.edge_v[1]:g},",
+               f"   L={s.sheet_l:g}, làm thành trong của làn.",
+               f"3. Đầu thấp: nẹp V{s.stop_v[0]:g}×{s.stop_v[1]:g}, L={s.stop_len:g},",
+               "   áp mặt trong viền, 4 rive/vít đầu",
+               "   chìm xuống tấm = chặn đầu ra.",
+               f"4. Tấm gác lên 2 ống đỡ (cách {abs(s.supports_y('A')[1] - s.supports_y('A')[0]):.0f}), bắt",
+               "   4 vít/rive đầu chìm xuống ống.",
+               f"5. Lót UHMW-PE {LL:g}×{LW:g}×{s.liner_t:g} phủ lên",
+               "   đầu vít, bằng mặt chân nẹp V chặn.",
+               "6. Trước đầu vào / đầu ra không có",
+               "   thanh nào cao hơn mặt trượt.",
                "7. Bulông M4 xuyên ống ở mọi tay khớp."]:
         yy -= 4.1
         sh.text(xn, yy, ln, size=5.2)
@@ -131,13 +150,16 @@ def sheet_drawing(s, b, comps):
     sh.text(250, y0 + 4, "BẢNG CẮT ỐNG INOX Ø28", size=7, weight="bold")
     for k, (L, n) in enumerate(sorted(rows.items(), key=lambda kv: -kv[0])):
         sh.text(250, y0 - 3 - 3.6 * k, f"L ={L:7.1f}  ×{n:3d}", size=5.2, family=MONO)
-    codes = [c for c in ("HJ-10", "HJ-2", "VMC-LFM-60-12-100S", "VMC-BS-2808S-M12", "VMC-EC-D28", "TS-0440", "NU-0400")
+    codes = [c for c in ("HJ-10", "HJ-2", "HJ-4", "VMC-HJ-90W", "VMC-LFM-60-12-100S", "VMC-BS-2808S-M12", "VMC-EC-D28", "TS-0440", "NU-0400")
              if c in b.counts]
     sh.text(330, y0 + 4, "PHỤ KIỆN", size=7, weight="bold")
     for k, code in enumerate(codes):
         sh.text(330, y0 - 3 - 3.6 * k, f"{code[:18]:18s} ×{b.counts[code]:3d}", size=5.0, family=MONO)
     k = len(codes)
-    sh.text(330, y0 - 3 - 3.6 * k, f"{'Tấm inox 840×610':18s} ×  1", size=5.0, family=MONO)
+    for lab, q in (("Tấm inox 840×610", 1), (f"Nẹp V{s.edge_v[0]:g}×{s.edge_v[1]:g} L={s.sheet_l:g}", 2),
+                   (f"Nẹp V{s.stop_v[0]:g}×{s.stop_v[1]:g} L={s.stop_len:g}", 2), (f"PE {LL:g}×{LW:g}×{s.liner_t:g}", 2)):
+        sh.text(330, y0 - 3 - 3.6 * k, f"{lab:18s} ×{q:3d}", size=5.0, family=MONO)
+        k += 1
     return sh
 
 
@@ -173,11 +195,10 @@ def sheet_loads(s, res):
         y -= 4.6
         sh.text(24, y, f"{lab} (ma sát {lo:g}–{hi:g}): ≈ {f_lo / rl.G:.1f}–{f_hi / rl.G:.1f} kgf", size=6.2)
     y -= 4.6
-    sh.text(24, y, f"Ma sát < tan {s.slope_deg:g}° = {res['tan_a']:.3f} thì thân tự trượt (hết đẩy nối đuôi): ma sát thật phải "
-                   "thử, chỉnh dốc theo.", size=6.2, color=RED)
+    sh.text(24, y, f"Ma sát < tan {s.slope_deg:g}° = {res['tan_a']:.3f} thì thân tự trượt xuống chặn: phải thử với thân thật.", size=6.2, color=RED)
     y -= 9
     tip = res["tip"]
-    sh.text(20, y, "LẬT NGANG (đẩy ngang ở độ cao mặt tấm đầu vào)", size=7, weight="bold")
+    sh.text(20, y, "LẬT NGANG (đẩy ngang ở độ cao mặt trượt đầu vào)", size=7, weight="bold")
     y -= 5
     sh.text(20, y, f"Lực làm nhấc chân 1 bên ở {tip['h']:.0f} mm: giá rỗng ≈ {tip['empty_N'] / rl.G:.0f} kgf, "
                    f"đầy ({tip['full_kg']:.0f} kg) ≈ {tip['full_N'] / rl.G:.0f} kgf.", size=6.2)
@@ -189,22 +210,22 @@ def sheet_loads(s, res):
     for ln in [f"Thân door closer {m:g} kg: CHƯA CÂN, cần số thật",
                f"Tấm inox {s.sheet_t:g} mm: fy {rl.SHEET['fy']:g} MPa (chưa đo dày)",
                f"Ống inox SUS201 Ø28×0.8: fy {a['pipe_fy']:g} MPa",
+               f"Nẹp V nhôm 6063-T5: fy {rl.SHEET['angle_fy']:g} MPa",
                "Ống đỡ tựa khớp 2 đầu; G / P tựa 2 cột",
                f"Chặn: tay đẩy {rl.SHEET['push_N'] / rl.G:.0f} kgf + cả làn trượt xuống",
                "Cột K = 2 (công-xôn từ sàn), hệ số 3 Euler",
                "",
                "CHƯA TÍNH (không có số của hãng):",
-               "  sức kẹp khớp HJ (khớp chặn trên ống",
-               "  dẫn hướng nhận lực dọc ống → bulông M4)."]:
+               "  sức kẹp khớp HJ, rive giữ nẹp V chặn."]:
         yy -= 4.3
         sh.text(x0, yy, ln, size=5.8)
     yy -= 8
     sh.text(x0, yy, "THỬ TRƯỚC KHI DÙNG", size=7, weight="bold")
     for ln in ["1. Cân 1 thân thật, đo dày tấm.",
-               "2. Xếp đầy 1 làn, đẩy thử: nặng tay → lót PE",
-               "   hoặc tăng dốc; thân tự trượt → giảm dốc.",
+               "2. Xếp đầy 1 làn có lót PE, đẩy thử thân cuối:",
+               "   cả cột phải đi đều, không dồn cong lên.",
                "3. Đẩy mạnh thân cuối 10 lần: thân đầu không",
-               "   lật qua chặn, khớp chặn không trượt.",
+               "   lật qua chặn, nẹp V chặn không cong.",
                "4. Để đầy 2 làn 4 giờ; vạch dấu sát mỗi khớp.",
                "5. Đạt nếu: khớp không lệch vạch, tấm không",
                "   võng / bung góc, bulông không lỏng."]:
@@ -226,11 +247,12 @@ def write_md(s, res, path):
     L += ["## Cách tính tải", "",
           f"- Thân door closer **{m:g} kg (giả định, chưa cân)**, {s.body_l:g}×{s.body_w:g}×{s.body_h:g}, nằm ngang làn, "
           f"{s.per_lane} thân/làn, 2 làn.",
-          "- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-10 ở 2 đầu (thanh G, P); tải làn chia cho 2 ống "
+          "- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-10 ở 2 đầu (nửa thanh ngang G, P); tải làn chia cho 2 ống "
           "theo đòn bẩy quanh tâm thân.",
           "- Tấm giữa 2 ống đỡ: coi thân mềm, tải trải đều theo chiều dài thân (bảo thủ: thân cứng thì gác lên 2 ống).",
           f"- Ống chặn: lực tay đẩy {rl.SHEET['push_N'] / rl.G:.0f} kgf + trọng lượng cả làn theo dốc (bỏ qua ma sát), "
-          "công-xôn từ khớp HJ-10 trên ống dẫn hướng tới tâm thân.",
+          "đặt ở mép trên nẹp V40 (bất lợi nhất), không kể viền tấm phía sau đỡ.",
+          "- Cột giữa nhận phần tải của cả 2 làn.",
           f"- Hệ số tải động ×{a['dyn']:g}; ứng suất cho phép = giới hạn chảy / {a['sf']:g}.", "",
           f"## Kết quả (thân {m:g} kg)", "",
           "| Cấu kiện / kiểm tra | Giá trị | Cho phép | Tỉ số | Thân tối đa |", "|---|---:|---:|---:|---:|"]
@@ -242,14 +264,14 @@ def write_md(s, res, path):
           f"## Lực đẩy khi làn đầy ({s.per_lane} thân, dốc {s.slope_deg:g}°)", ""]
     for lab, lo, hi, f_lo, f_hi in res["push"]:
         L.append(f"- {lab} (ma sát {lo:g}–{hi:g}): ≈ {f_lo / rl.G:.1f}–{f_hi / rl.G:.1f} kgf.")
-    L += [f"- Ma sát nhỏ hơn tan {s.slope_deg:g}° = {res['tan_a']:.3f} thì thân tự trượt: thử thật rồi chỉnh dốc.", "",
+    L += [f"- Ma sát nhỏ hơn tan {s.slope_deg:g}° = {res['tan_a']:.3f} thì thân tự trượt xuống chặn: phải thử với thân thật.", "",
           "## Lật ngang", "",
           f"Đẩy ngang ở {tip['h']:.0f} mm: giá rỗng ≈ {tip['empty_N'] / rl.G:.0f} kgf, đầy ({tip['full_kg']:.0f} kg) ≈ "
           f"{tip['full_N'] / rl.G:.0f} kgf là nhấc chân 1 bên. Giá đặt tự do: không kéo / đẩy ngang mạnh khi rỗng.", "",
           "## Chưa tính / phải thử", "",
           "- Khối lượng thân thật, độ dày tấm thật (đang giả định).",
-          "- Sức kẹp khớp HJ: khớp chặn trên ống dẫn hướng nhận lực dọc ống, giữ bằng bulông M4 xuyên ống.",
-          "- Thử: xếp đầy, đẩy thử (nặng → lót PE / tăng dốc; tự trượt → giảm dốc); đẩy mạnh 10 lần; để đầy 4 giờ."]
+          "- Sức kẹp khớp HJ, rive giữ nẹp V chặn.",
+          "- Thử: xếp đầy, đẩy thử thân cuối; đẩy mạnh 10 lần (thân đầu không lật qua chặn); để đầy 4 giờ."]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
@@ -258,6 +280,10 @@ def main():
     s = SheetRackSpec()
     b = SheetRackBuilder(s)
     comps = b.build()
+    if os.environ.get("DCS_VIEW"):  # worker process, see project_all
+        with open(os.environ["DCS_OUT"], "wb") as fh:
+            pickle.dump(project_view(comps, os.environ["DCS_VIEW"]), fh)
+        return
     rows = dpr.mass_table(comps)
     kg = sum(v for _, v in rows)
     res = rl.dcs_run(s, s.body_kg, kg)
@@ -266,7 +292,7 @@ def main():
         print(f"  {c.name}: {c.value:.1f}/{c.limit:.1f} {c.unit} -> {c.m_allow:.1f} kg", flush=True)
     out_dir = os.path.join(REPO_ROOT, "docs", "drawings")
     os.makedirs(out_dir, exist_ok=True)
-    s1 = sheet_drawing(s, b, comps)
+    s1 = sheet_drawing(s, b)
     s2 = sheet_loads(s, res)
     pdf = os.path.join(out_dir, f"{s.code}_2D.pdf")
     with PdfPages(pdf) as pp:

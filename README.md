@@ -314,11 +314,12 @@ PR không có tấm inox / vách ngăn nên làn chuyển sang **con lăn tự t
 
 Phương án dùng tấm inox có sẵn: 1 khay 840 × 610 viền 15 mm gấp lên (bằng 2 thùng H150 xếp cạnh dài vào nhau), **cắt dọc làm đôi** → 2 dải 840 × 303.5, mỗi dải 1 làn, 2 làn dốc ngược nhau 5° (chữ X nhìn cạnh). Thân nằm ngang làn (240 vắt ngang, 50 theo chiều đẩy), đặt vào đầu cao, đẩy thân cuối thì cả cột thân dồn xuống, thân đầu tựa ống chặn ở đầu thấp. Không dùng tấm thứ 2 và không dùng Placon. Code: `lib/dc_sheet_rack.py`, dựng: `freecadcmd scripts/build_dc_sheet.py`.
 
-- Giá 1013 × 744 × 992 mm, 4 cột; mặt tấm cao 930 ở đầu vào, 860 ở đầu ra; 15 thân/làn (30 thân).
-- Mỗi dải gác trên 2 ống Ø28 dọc làn, khớp `HJ-10` xoay theo dốc trên thanh ngang G (đầu cao) / P (đầu thấp). Viền giữ ở 2 đầu + cạnh dài ngoài; mép cắt quay vào giữa giá, ống dẫn hướng Ø28 chạy sát ngoài mép cắt trên thanh ngang riêng P' / G' (cao hơn P / G 40 mm), đáy ống cách mặt tấm 11 mm.
-- Chặn đầu ra: ống Ø28 ngang làn ở nửa chiều cao thân, trên `HJ-10` kẹp ống dẫn hướng (viền 15 mm một mình thì thân đầu có thể lật qua khi cả cột dồn).
-- Vật tư PR: `HJ-10` ×26, `HJ-2` ×8, 4 chân + 4 bích ren, 6 nút bịt, ống 19.7 m (cắt từ 4 cây 6 m); ngoài PR: 42 bộ bulông M4 xuyên ống, đai/U-bolt giữ tấm, lót UHMW-PE (nên có).
-- Giả định chưa đo: tấm dày 1 mm, thân 240 × 50 × 70, 2 kg. Tải: yếu nhất là võng ống đỡ tấm → mỗi thân tối đa ~3.2 kg; thân nặng hơn thì thêm ống đỡ / giảm số thân. Lực đẩy làn đầy: lót PE ~1–3 kgf, inox trần ~6–9 kgf.
+- Giá 1013 × 733 × 939 mm; mặt trượt cao 933 ở đầu vào, 860 ở đầu ra; 16 thân/làn (32 thân).
+- Mỗi đầu giá có 3 cột (ngoài – giữa – ngoài). Mỗi đầu làn chỉ có **1 thanh ngang ngắn nửa bề rộng giá**: G (đầu cao, 2 khớp góc `HJ-90` trên đỉnh cột) hoặc P (đầu thấp). Trước đầu vào và đầu ra không có thanh nào cao hơn mặt trượt.
+- Mỗi dải gác trên 2 ống Ø28 dọc làn, khớp `HJ-10` xoay theo dốc trên G / P.
+- Mép cắt: tán rive nẹp V20×1.5 làm thành trong của làn (thay ống dẫn hướng). Chặn đầu ra: nẹp V40×2 dài 300 trong viền đầu thấp (viền 15 mm quá thấp so với thân cao 70). Lót UHMW-PE 796 × 300 × 2 bằng mặt chân nẹp V.
+- Vật tư PR: `HJ-10` ×12, `HJ-2` ×6, `HJ-90` ×4, `HJ-4` ×2, 6 chân + 6 bích ren, 2 nút bịt, ống 14.3 m (3 cây 6 m); ngoài PR: 36 bộ bulông M4 xuyên ống, nẹp V, rive, tấm UHMW-PE.
+- Giả định chưa đo: tấm dày 1 mm, thân 240 × 50 × 70, 2 kg. Tải: yếu nhất là võng ống đỡ tấm → mỗi thân tối đa ~3.3 kg. Lực đẩy làn đầy: lót PE ~1–3 kgf, inox trần ~7–10 kgf. Dốc 5° cố định theo chiều cao cột (G − P phải ≥ 83.5 mm để khớp không chạm nhau).
 
 **Bản vẽ 2D + khối lượng + tính tải:** [`docs/drawings/DC-1010-2S-PR_2D.pdf`](docs/drawings/DC-1010-2S-PR_2D.pdf) (tờ 1 bản vẽ A3 1:10 + ghi chú gia công, tờ 2 khối lượng + tải), chi tiết [`docs/DC-1010-2S-PR_tinh_tai.md`](docs/DC-1010-2S-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_dc_sheet.py`. Bảng tổng vật tư PR (`docs/PR_racks_BOM.md`) vẫn tính theo bản con lăn `DC-1530-4L-PR`.
 
