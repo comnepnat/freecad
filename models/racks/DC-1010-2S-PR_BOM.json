@@ -1,10 +1,10 @@
 {
  "code": "DC-1010-2S-PR",
- "based_on": "tấm inox có sẵn 840 x 610 viền 15 (bằng 2 thùng H150), cắt dọc làm 2 làn dốc ngược nhau, đẩy nối đuôi",
+ "based_on": "tấm inox có sẵn 840 x 610 viền 15 (bằng 2 thùng H150), cắt dọc làm 2 làn dốc ngược nhau, đẩy thùng A3 nối đuôi",
  "overall_mm": {
   "length": 1013,
-  "width": 733,
-  "height": 939
+  "width": 753,
+  "height": 941
  },
  "body_assumed_mm_kg": [
   240.0,
@@ -12,6 +12,20 @@
   70.0,
   2.0
  ],
+ "bin": {
+  "code": "A3",
+  "outer_mm": [
+   370,
+   305,
+   150
+  ],
+  "bodies_per_bin": 5,
+  "gross_kg": 10.8,
+  "base_model_mm": [
+   294,
+   257
+  ]
+ },
  "sheet": {
   "tray_mm": [
    840.0,
@@ -27,33 +41,33 @@
  },
  "buy_outside_PR": {
   "Nẹp V nhôm 20x20x1.5, L=840 (mép cắt)": 2,
-  "Nẹp V nhôm 40x40x2, L=300 (chặn đầu ra)": 2,
-  "Tấm UHMW-PE 796 x 300 x 2": 2
+  "Tấm UHMW-PE 836 x 300 x 1-2 (chỉ khi đẩy nặng tay)": 2
  },
  "slope_deg": 5.0,
  "surface_mm": {
   "đầu ra": 860.0,
-  "đầu vào": 932.9
+  "đầu vào": 933.1
  },
  "beams_z_mm": {
-  "P (đầu ra)": 836.4,
-  "G (đầu vào, HJ-90)": 922.1
+  "P (đầu ra)": 838.6,
+  "G (đầu vào, HJ-90)": 924.3
  },
  "supports_y_mm": {
   "A": [
-   612.0,
-   438.0
+   632.0,
+   448.0
   ],
   "B": [
    88.0,
-   262.0
+   272.0
   ]
  },
  "lane_clear_width_mm": 302.5,
  "capacity": {
-  "per_lane": 16,
+  "bins_per_lane": 2,
+  "bodies_per_lane": 10,
   "lanes": 2,
-  "lane_usable_mm": 835.5
+  "lane_usable_mm": 838.0
  },
  "cut_list_pipe": [
   {
@@ -73,7 +87,7 @@
    ]
   },
   {
-   "length_mm": 805.6,
+   "length_mm": 807.8,
    "qty": 4,
    "use": [
     "cột giữa",
@@ -81,14 +95,14 @@
    ]
   },
   {
-   "length_mm": 776.9,
+   "length_mm": 779.1,
    "qty": 2,
    "use": [
     "cột ngoài phía thấp"
    ]
   },
   {
-   "length_mm": 280.0,
+   "length_mm": 290.0,
    "qty": 8,
    "use": [
     "thanh ngang G đầu 1 (đầu vào, cao)",

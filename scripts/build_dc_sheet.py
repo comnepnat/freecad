@@ -40,23 +40,24 @@ def build(out_dir, img_dir):
     pr, extra, sets = bpr.split_counts(b)
     bom = {
         "code": s.code,
-        "based_on": "tấm inox có sẵn 840 x 610 viền 15 (bằng 2 thùng H150), cắt dọc làm 2 làn dốc ngược nhau, đẩy nối đuôi",
+        "based_on": "tấm inox có sẵn 840 x 610 viền 15 (bằng 2 thùng H150), cắt dọc làm 2 làn dốc ngược nhau, đẩy thùng A3 nối đuôi",
         "overall_mm": {"length": round(s.length), "width": round(s.width + 33), "height": round(s.post_top)},
         "body_assumed_mm_kg": [s.body_l, s.body_w, s.body_h, s.body_kg],
+        "bin": {"code": "A3", "outer_mm": [370, 305, 150], "bodies_per_bin": s.per_bin,
+                "gross_kg": round(s.bin_gross_kg, 1), "base_model_mm": [round(v) for v in s.bin_base]},
         "sheet": {"tray_mm": [s.sheet_l, s.tray_w], "strip_mm": [s.sheet_l, round(s.strip_w, 1)],
                   "thickness_assumed_mm": s.sheet_t, "rim_mm": s.rim_h,
                   "cut": "cắt dọc chính giữa khay; viền giữ ở 2 đầu + cạnh dài ngoài, mép cắt quay vào giữa giá"},
         "buy_outside_PR": {
             f"Nẹp V nhôm {s.edge_v[0]:g}x{s.edge_v[0]:g}x{s.edge_v[1]:g}, L={s.sheet_l:g} (mép cắt)": 2,
-            f"Nẹp V nhôm {s.stop_v[0]:g}x{s.stop_v[0]:g}x{s.stop_v[1]:g}, L={s.stop_len:g} (chặn đầu ra)": 2,
-            "Tấm UHMW-PE {:g} x {:g} x {:g}".format(*liner_size(s), s.liner_t): 2},
+            "Tấm UHMW-PE {:g} x {:g} x 1-2 (chỉ khi đẩy nặng tay)".format(*liner_size(s)): 2},
         "slope_deg": s.slope_deg,
         "surface_mm": {"đầu ra": round(s.surface("A", s.s_front * math.cos(s.a)), 1),
                        "đầu vào": round(s.surface("A", s.sheet_end_clear), 1)},
         "beams_z_mm": {"P (đầu ra)": round(s.z_p, 1), "G (đầu vào, HJ-90)": round(s.z_g, 1)},
         "supports_y_mm": {"A": s.supports_y("A"), "B": s.supports_y("B")},
         "lane_clear_width_mm": round(s.lane_clear, 1),
-        "capacity": {"per_lane": s.per_lane, "lanes": 2, "lane_usable_mm": round(s.usable, 1)},
+        "capacity": {"bins_per_lane": s.per_lane, "bodies_per_lane": s.per_lane * s.per_bin, "lanes": 2, "lane_usable_mm": round(s.usable, 1)},
         "cut_list_pipe": bpr.cut_rows(bpr.pipe_pieces(b)),
         "parts_in_PR": dict(sorted(pr.items())),
         "hardware_not_in_PR": dict(sorted(extra.items())),
@@ -67,7 +68,7 @@ def build(out_dir, img_dir):
         json.dump(bom, f, ensure_ascii=False, indent=1)
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_iso.png"), bpr.panel(comps, (-1.0, -1.3, 0.8), 1400, 1000))
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_side.png"), bpr.panel(comps, (0.0, -1.0, 0.0), 1400, 700))
-    # End 2 close-up: exit of lane A (V40 stop) beside the entry of lane B
+    # End 2 close-up: exit of lane A (rim stop) beside the entry of lane B
     near = bpr.crop(comps, (s.lp - 300, -60, s.z_p - 60), (s.lp + 60, s.width + 60, s.post_top + 10), keep_crates=True)
     _write_png_rgb(os.path.join(img_dir, f"{s.code}_end2.png"), bpr.panel(near, (1.0, -0.8, 0.9), 1300, 1100, 0.3))
     print("  images written", flush=True)

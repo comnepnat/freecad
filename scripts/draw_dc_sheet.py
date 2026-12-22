@@ -105,7 +105,7 @@ def sheet_drawing(s, b):
     sh.dim(F(-s.half_w, 0), F(0, 0), -8, text=f"{s.half_w:g}")
     for lane, col in (("A", GREEN), ("B", BLUE)):
         sh.text(*F(-s.lane_center(lane), s.z_p - 200), f"làn {lane}", size=6, ha="center", weight="bold", color=col)
-    sh.text(*F(-W / 2, -190), f"lòng làn {s.lane_clear:.0f} (viền → nẹp V), khe giữa 2 làn {s.lane_gap:.0f}",
+    sh.text(*F(-W / 2, -190), f"lòng làn {s.lane_clear:.0f} (viền → nẹp V), khe giữa 2 làn {s.lane_gap:.0f}; đáy thùng A3 ≤ {s.lane_clear - 4:.0f}",
             size=5.4, ha="center")
     sh.text(*F(-W / 2, top + 190), "HÌNH CHIẾU ĐỨNG (nhìn từ đầu 1)", size=8, ha="center", weight="bold")
     # ------------------------------------------------------------ top view (H = X, V = Y)
@@ -119,28 +119,31 @@ def sheet_drawing(s, b):
         sh.text(*T(-ro - 30, s.lane_center(lane)), lane, size=6, ha="right", va="center", color=col, weight="bold")
 
     dpr.sheet_frame(sh, f"GIÁ FIFO DOOR CLOSER {s.code}  (tờ 1/2)",
-                    f"2 làn tấm inox dốc ngược nhau, đẩy nối đuôi; khay {s.sheet_l:g}×{s.tray_w:g} viền {s.rim_h:g} cắt đôi.\n"
-                    f"Thân {s.body_l:g}×{s.body_w:g}×{s.body_h:g} nằm ngang làn, {s.per_lane} thân/làn. Ống inox Ø28×0.8, "
+                    f"2 làn tấm inox dốc ngược nhau, đẩy thùng A3 nối đuôi; khay {s.sheet_l:g}×{s.tray_w:g} viền {s.rim_h:g} cắt đôi.\n"
+                    f"Thùng A3 370×305×150, {s.per_lane} thùng/làn, {s.per_bin} thân/thùng. Ống inox Ø28×0.8, "
                     "khớp VMC-HJ-2/4/10/90", scale=SCALE_TXT)
     # notes (right column)
     xn, yy = 352, 262
     sh.text(xn, yy, "GHI CHÚ GIA CÔNG", size=7, weight="bold")
     LL, LW = liner_size(s)
+    sup = s.supports_y("B")
     for ln in [f"1. Cắt dọc khay {s.sheet_l:g}×{s.tray_w:g} chính giữa",
                f"   → 2 dải {s.sheet_l:g}×{s.strip_w:.1f}; mài mép cắt.",
                "   Giữ viền 2 đầu + cạnh dài ngoài.",
                f"2. Mép cắt: tán rive nẹp V{s.edge_v[0]:g}×{s.edge_v[1]:g},",
                f"   L={s.sheet_l:g}, làm thành trong của làn.",
-               f"3. Đầu thấp: nẹp V{s.stop_v[0]:g}×{s.stop_v[1]:g}, L={s.stop_len:g},",
-               "   áp mặt trong viền, 4 rive/vít đầu",
-               "   chìm xuống tấm = chặn đầu ra.",
-               f"4. Tấm gác lên 2 ống đỡ (cách {abs(s.supports_y('A')[1] - s.supports_y('A')[0]):.0f}), bắt",
-               "   4 vít/rive đầu chìm xuống ống.",
-               f"5. Lót UHMW-PE {LL:g}×{LW:g}×{s.liner_t:g} phủ lên",
-               "   đầu vít, bằng mặt chân nẹp V chặn.",
+               "3. Giữ nguyên viền đầu thấp: viền này",
+               "   chặn đáy thùng ở đầu ra.",
+               f"4. Tấm gác lên 2 ống đỡ (cách {sup[1] - sup[0]:.0f}), bắt",
+               "   4 vít/rive xuống ống, đầu phải chìm",
+               "   bằng mặt tấm (đáy thùng trượt qua).",
+               "5. Mặt tấm để trần. Đẩy nặng tay thì lót",
+               f"   UHMW-PE {LL:g}×{LW:g}, dày 1–2.",
                "6. Trước đầu vào / đầu ra không có",
-               "   thanh nào cao hơn mặt trượt.",
-               "7. Bulông M4 xuyên ống ở mọi tay khớp."]:
+               "   thanh nào cao hơn mép viền tấm.",
+               "7. Bulông M4 xuyên ống ở mọi tay khớp.",
+               f"8. Đo đáy ngoài thùng A3 thật: ≤ {s.lane_clear - 4:.0f}",
+               "   (model đáy {:.0f}×{:.0f}) trước khi cắt khay.".format(*s.bin_base)]:
         yy -= 4.1
         sh.text(xn, yy, ln, size=5.2)
     rows = {}
@@ -157,7 +160,7 @@ def sheet_drawing(s, b):
         sh.text(330, y0 - 3 - 3.6 * k, f"{code[:18]:18s} ×{b.counts[code]:3d}", size=5.0, family=MONO)
     k = len(codes)
     for lab, q in (("Tấm inox 840×610", 1), (f"Nẹp V{s.edge_v[0]:g}×{s.edge_v[1]:g} L={s.sheet_l:g}", 2),
-                   (f"Nẹp V{s.stop_v[0]:g}×{s.stop_v[1]:g} L={s.stop_len:g}", 2), (f"PE {LL:g}×{LW:g}×{s.liner_t:g}", 2)):
+                   ("Thùng A3 370×305×150", 2 * s.per_lane)):
         sh.text(330, y0 - 3 - 3.6 * k, f"{lab:18s} ×{q:3d}", size=5.0, family=MONO)
         k += 1
     return sh
@@ -168,13 +171,13 @@ def sheet_loads(s, res):
     a = rl.ASSUME
     m = res["m"]
     sh.text(20, 276, f"KHỐI LƯỢNG VÀ TẢI AN TOÀN — {s.code}", size=11, weight="bold")
-    sh.text(20, 268, f"Thân door closer {m:g} kg (giả định, {s.body_l:g}×{s.body_w:g}×{s.body_h:g}) nằm ngang làn, "
-                     f"{s.per_lane} thân/làn, 2 làn. Thân chạy qua mọi vị trí (1 → {s.per_lane} thân nối đuôi).", size=6.5)
+    sh.text(20, 268, f"Thùng A3 đầy {m:.1f} kg = {s.per_bin} thân × {s.body_kg:g} kg (giả định, {s.body_l:g}×{s.body_w:g}×{s.body_h:g}) "
+                     f"+ vỏ {s.bin_kg:g} kg; {s.per_lane} thùng/làn, 2 làn, xét mọi vị trí trên làn.", size=6.5)
     sh.text(20, 262.5, f"Hệ số tải động ×{a['dyn']:g}. Ứng suất cho phép = giới hạn chảy / {a['sf']:g}. "
                        f"Độ võng ống đỡ ≤ nhịp / {a['defl']:g}. Tấm dày {s.sheet_t:g} mm (giả định).", size=6.5)
     y = 252
     cols = (20, 150, 186, 210, 234)
-    for x, h in zip(cols, ("Cấu kiện / kiểm tra", f"Giá trị ({m:g} kg)", "Cho phép", "Tỉ số", "Thân tối đa")):
+    for x, h in zip(cols, ("Cấu kiện / kiểm tra", f"Giá trị ({m:.1f} kg)", "Cho phép", "Tỉ số", "Thùng tối đa")):
         sh.text(x, y, h, size=6.5, weight="bold")
     sh.ax.plot([20, 270], [y - 1.5, y - 1.5], lw=0.4, color="black")
     y -= 5.2
@@ -188,14 +191,17 @@ def sheet_loads(s, res):
         y -= 4.0
     g = res["governing"]
     y -= 2
-    sh.text(20, y, f"Quyết định: {g.name} → mỗi thân tối đa {min(g.m_allow, 999):.1f} kg.", size=7, weight="bold")
+    sh.text(20, y, f"Quyết định: {g.name} → mỗi thùng đầy tối đa {min(g.m_allow, 999):.1f} kg (cả vỏ).", size=7, weight="bold")
     y -= 9
-    sh.text(20, y, f"LỰC ĐẨY KHI LÀN ĐẦY ({s.per_lane} thân × {m:g} kg, dốc {s.slope_deg:g}°)", size=7, weight="bold")
+    sh.text(20, y, f"LỰC ĐẨY KHI LÀN ĐẦY ({s.per_lane} thùng × {m:.1f} kg, dốc {s.slope_deg:g}°)", size=7, weight="bold")
     for lab, lo, hi, f_lo, f_hi in res["push"]:
         y -= 4.6
         sh.text(24, y, f"{lab} (ma sát {lo:g}–{hi:g}): ≈ {f_lo / rl.G:.1f}–{f_hi / rl.G:.1f} kgf", size=6.2)
     y -= 4.6
-    sh.text(24, y, f"Ma sát < tan {s.slope_deg:g}° = {res['tan_a']:.3f} thì thân tự trượt xuống chặn: phải thử với thân thật.", size=6.2, color=RED)
+    sh.text(24, y, f"Ma sát < tan {s.slope_deg:g}° = {res['tan_a']:.3f} (mặt dính dầu / ướt) thì thùng tự trượt xuống chặn.", size=6.2, color=RED)
+    y -= 4.6
+    sh.text(24, y, f"Thùng đầu đã chạm chặn mà đẩy quá ≈ {res['bin_tip_N'] / rl.G:.0f} kgf ở miệng thùng thì nó chúi qua viền: "
+                   "chạm chặn là dừng tay.", size=6.2, color=RED)
     y -= 9
     tip = res["tip"]
     sh.text(20, y, "LẬT NGANG (đẩy ngang ở độ cao mặt trượt đầu vào)", size=7, weight="bold")
@@ -204,34 +210,34 @@ def sheet_loads(s, res):
                    f"đầy ({tip['full_kg']:.0f} kg) ≈ {tip['full_N'] / rl.G:.0f} kgf.", size=6.2)
     y -= 4.2
     sh.text(20, y, "→ Giá đặt tự do: không kéo / đẩy ngang mạnh khi giá rỗng.", size=6.2, color=RED)
-    dpr.draw_mass(sh, 20, y - 12, res["mass"], [(f"Đầy tải ({res['full_kg'] / m:.0f} thân × {m:g} kg)", tip["full_kg"])])
+    dpr.draw_mass(sh, 20, y - 12, res["mass"], [(f"Đầy tải ({2 * s.per_lane} thùng × {m:.1f} kg)", tip["full_kg"])])
     x0, yy = 300, 276
     sh.text(x0, yy, "GIẢ ĐỊNH", size=7, weight="bold")
-    for ln in [f"Thân door closer {m:g} kg: CHƯA CÂN, cần số thật",
+    for ln in [f"Thân door closer {s.body_kg:g} kg: CHƯA CÂN, cần số thật",
+               "Đáy thùng A3 theo model: CHƯA ĐO",
                f"Tấm inox {s.sheet_t:g} mm: fy {rl.SHEET['fy']:g} MPa (chưa đo dày)",
                f"Ống inox SUS201 Ø28×0.8: fy {a['pipe_fy']:g} MPa",
-               f"Nẹp V nhôm 6063-T5: fy {rl.SHEET['angle_fy']:g} MPa",
                "Ống đỡ tựa khớp 2 đầu; G / P tựa 2 cột",
                f"Chặn: tay đẩy {rl.SHEET['push_N'] / rl.G:.0f} kgf + cả làn trượt xuống",
                "Cột K = 2 (công-xôn từ sàn), hệ số 3 Euler",
                "",
                "CHƯA TÍNH (không có số của hãng):",
-               "  sức kẹp khớp HJ, rive giữ nẹp V chặn."]:
+               "  sức kẹp khớp HJ, độ cứng đáy thùng."]:
         yy -= 4.3
         sh.text(x0, yy, ln, size=5.8)
     yy -= 8
     sh.text(x0, yy, "THỬ TRƯỚC KHI DÙNG", size=7, weight="bold")
-    for ln in ["1. Cân 1 thân thật, đo dày tấm.",
-               "2. Xếp đầy 1 làn có lót PE, đẩy thử thân cuối:",
-               "   cả cột phải đi đều, không dồn cong lên.",
-               "3. Đẩy mạnh thân cuối 10 lần: thân đầu không",
-               "   lật qua chặn, nẹp V chặn không cong.",
+    for ln in ["1. Cân 1 thùng xếp đầy, đo đáy thùng, đo dày tấm.",
+               "2. Làn đầy: đẩy thùng cuối phải đi thẳng, không",
+               "   vướng đầu vít; nặng tay thì lót PE.",
+               "3. Đẩy vào chặn 10 lần: thùng đầu không chúi",
+               "   qua viền, viền không cong.",
                "4. Để đầy 2 làn 4 giờ; vạch dấu sát mỗi khớp.",
                "5. Đạt nếu: khớp không lệch vạch, tấm không",
                "   võng / bung góc, bulông không lỏng."]:
         yy -= 4.3
         sh.text(x0, yy, ln, size=5.8)
-    dpr.sheet_frame(sh, f"KHỐI LƯỢNG + TẢI {s.code}  (tờ 2/2)", f"Thân tham chiếu {m:g} kg; xem docs/{s.code}_tinh_tai.md",
+    dpr.sheet_frame(sh, f"KHỐI LƯỢNG + TẢI {s.code}  (tờ 2/2)", f"Thùng A3 đầy {m:.1f} kg; xem docs/{s.code}_tinh_tai.md",
                     scale=SCALE_TXT)
     return sh
 
@@ -240,38 +246,38 @@ def write_md(s, res, path):
     a = rl.ASSUME
     m = res["m"]
     L = [f"# Khối lượng và tải an toàn {s.code}", "",
-         f"Giá door closer 2 làn tấm inox dốc ngược nhau, đẩy nối đuôi (`lib/dc_sheet_rack.py`). Script: "
+         f"Giá door closer 2 làn tấm inox dốc ngược nhau, đẩy thùng A3 nối đuôi (`lib/dc_sheet_rack.py`). Script: "
          f"`freecadcmd scripts/draw_dc_sheet.py` (tính trong `lib/rack_loads.py`, hàm `dcs_run`). Bản vẽ: "
          f"`docs/drawings/{s.code}_2D.pdf` (tờ 1 bản vẽ A3 {SCALE_TXT}, tờ 2 khối lượng + tải).", ""]
-    L += dpr.mass_md(res["mass"], [(f"Đầy tải ({res['full_kg'] / m:.0f} thân × {m:g} kg)", res["tip"]["full_kg"])])
+    L += dpr.mass_md(res["mass"], [(f"Đầy tải ({2 * s.per_lane} thùng × {m:.1f} kg)", res["tip"]["full_kg"])])
     L += ["## Cách tính tải", "",
-          f"- Thân door closer **{m:g} kg (giả định, chưa cân)**, {s.body_l:g}×{s.body_w:g}×{s.body_h:g}, nằm ngang làn, "
-          f"{s.per_lane} thân/làn, 2 làn.",
+          f"- Thùng A3 đầy **{m:.1f} kg** = {s.per_bin} thân × {s.body_kg:g} kg (**giả định, chưa cân**, {s.body_l:g}×{s.body_w:g}×"
+          f"{s.body_h:g}, xếp 1 lớp) + vỏ {s.bin_kg:g} kg; {s.per_lane} thùng/làn, 2 làn.",
           "- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-10 ở 2 đầu (nửa thanh ngang G, P); tải làn chia cho 2 ống "
-          "theo đòn bẩy quanh tâm thân.",
-          "- Tấm giữa 2 ống đỡ: coi thân mềm, tải trải đều theo chiều dài thân (bảo thủ: thân cứng thì gác lên 2 ống).",
-          f"- Ống chặn: lực tay đẩy {rl.SHEET['push_N'] / rl.G:.0f} kgf + trọng lượng cả làn theo dốc (bỏ qua ma sát), "
-          "đặt ở mép trên nẹp V40 (bất lợi nhất), không kể viền tấm phía sau đỡ.",
+          "theo đòn bẩy khi thùng lệch hết về 1 bên lòng làn.",
+          "- Tấm giữa 2 ống đỡ: coi đáy thùng mềm, tải trải đều theo đáy (bảo thủ: đáy cứng thì gác lên 2 ống).",
+          f"- Viền chặn: lực tay đẩy {rl.SHEET['push_N'] / rl.G:.0f} kgf + trọng lượng cả làn theo dốc (bỏ qua ma sát), đặt ở mép viền.",
           "- Cột giữa nhận phần tải của cả 2 làn.",
           f"- Hệ số tải động ×{a['dyn']:g}; ứng suất cho phép = giới hạn chảy / {a['sf']:g}.", "",
-          f"## Kết quả (thân {m:g} kg)", "",
-          "| Cấu kiện / kiểm tra | Giá trị | Cho phép | Tỉ số | Thân tối đa |", "|---|---:|---:|---:|---:|"]
+          f"## Kết quả (thùng đầy {m:.1f} kg)", "",
+          "| Cấu kiện / kiểm tra | Giá trị | Cho phép | Tỉ số | Thùng tối đa |", "|---|---:|---:|---:|---:|"]
     for c in res["checks"]:
         L.append(f"| {c.name}{' (' + c.note + ')' if c.note else ''} | {c.value:.1f} {c.unit} | {c.limit:.1f} | "
                  f"{c.ratio:.2f} | {min(c.m_allow, 999):.1f} kg |")
     g, tip = res["governing"], res["tip"]
-    L += ["", f"**Quyết định:** {g.name} → mỗi thân tối đa **{min(g.m_allow, 999):.1f} kg**.", "",
-          f"## Lực đẩy khi làn đầy ({s.per_lane} thân, dốc {s.slope_deg:g}°)", ""]
+    L += ["", f"**Quyết định:** {g.name} → mỗi thùng đầy tối đa **{min(g.m_allow, 999):.1f} kg** (cả vỏ).", "",
+          f"## Lực đẩy khi làn đầy ({s.per_lane} thùng, dốc {s.slope_deg:g}°)", ""]
     for lab, lo, hi, f_lo, f_hi in res["push"]:
         L.append(f"- {lab} (ma sát {lo:g}–{hi:g}): ≈ {f_lo / rl.G:.1f}–{f_hi / rl.G:.1f} kgf.")
-    L += [f"- Ma sát nhỏ hơn tan {s.slope_deg:g}° = {res['tan_a']:.3f} thì thân tự trượt xuống chặn: phải thử với thân thật.", "",
+    L += [f"- Ma sát nhỏ hơn tan {s.slope_deg:g}° = {res['tan_a']:.3f} (mặt dính dầu / ướt) thì thùng tự trượt xuống chặn.",
+          f"- Thùng đầu đã chạm chặn mà đẩy quá ≈ {res['bin_tip_N'] / rl.G:.0f} kgf ở miệng thùng thì nó chúi qua viền: chạm chặn là dừng tay.", "",
           "## Lật ngang", "",
           f"Đẩy ngang ở {tip['h']:.0f} mm: giá rỗng ≈ {tip['empty_N'] / rl.G:.0f} kgf, đầy ({tip['full_kg']:.0f} kg) ≈ "
           f"{tip['full_N'] / rl.G:.0f} kgf là nhấc chân 1 bên. Giá đặt tự do: không kéo / đẩy ngang mạnh khi rỗng.", "",
           "## Chưa tính / phải thử", "",
-          "- Khối lượng thân thật, độ dày tấm thật (đang giả định).",
-          "- Sức kẹp khớp HJ, rive giữ nẹp V chặn.",
-          "- Thử: xếp đầy, đẩy thử thân cuối; đẩy mạnh 10 lần (thân đầu không lật qua chặn); để đầy 4 giờ."]
+          "- Khối lượng thân thật, đáy thùng A3 thật, độ dày tấm thật (đang giả định).",
+          "- Sức kẹp khớp HJ, độ cứng đáy thùng.",
+          "- Thử: làn đầy, đẩy thùng cuối; đẩy vào chặn 10 lần (thùng đầu không chúi qua viền); để đầy 4 giờ."]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
@@ -286,7 +292,7 @@ def main():
         return
     rows = dpr.mass_table(comps)
     kg = sum(v for _, v in rows)
-    res = rl.dcs_run(s, s.body_kg, kg)
+    res = rl.dcs_run(s, kg)
     res["mass"] = rows
     for c in res["checks"]:
         print(f"  {c.name}: {c.value:.1f}/{c.limit:.1f} {c.unit} -> {c.m_allow:.1f} kg", flush=True)

@@ -1,9 +1,9 @@
-"""Door closer FIFO rack on 2 sloped stainless sheet lanes (push-through), opposite directions.
+"""Door closer FIFO rack: A3 bins pushed along 2 sloped stainless sheet lanes, opposite directions.
 
 User's sheet: one stainless tray 840 x 610 (= 2 H150 crates side by side), rim 15 mm folded up,
 cut lengthwise into 2 strips ~303.5 x 840. Each strip is one lane; the 2 lanes slope opposite
-ways (X in side view): each new body pushed in at the entry pushes the column downhill, the first
-one sits against the stop at the exit.
+ways (X in side view). The door closer bodies lie in A3 bins (370 along the lane): a new bin
+pushed in at the entry pushes the one ahead, the first bin sits against the exit rim.
 
 Frame: 6 posts, 3 at each end (outer, middle, outer). Every lane end has ONE short cross beam of
 half the rack width, from an outer post to the middle post: G (high, entry) or P (low, exit).
@@ -15,11 +15,15 @@ Nothing stands above the sheet in front of a lane, so bodies go in and out freel
   - bottom frame: HJ-2 corners, HJ-4 on the middle posts;
   - every strip lies on 2 Ø28 support pipes along the lane, HJ-10 T joints turned to the slope;
   - the strip keeps its rim on 3 sides; the cut edge gets a riveted V20 angle (lane wall + cover);
-  - exit stop: V40 angle riveted inside the exit rim (the 15 mm rim alone is too low for a 70 mm
-    high body); a 2 mm UHMW-PE lining ends flush with its foot.
+  - exit stop: the 15 mm end rim itself (it holds the bin base); no lining, the bins slide on the
+    bare sheet (a UHMW-PE lining can be laid in later, see liner_size).
 
-Assumed (not measured): sheet 1.0 mm, rim 15 mm outer height, body 240 x 50 x 70, 2 kg, lying
-across the lane (240 across, 50 along the lane, 70 high).
+The bin walls are tapered: the base (~257 wide in the model) runs between the lane walls, the top
+lip (305) passes above them. half_w leaves room between the lips of the two lanes when the bins
+shift or turn sideways inside their lanes (lip_reach).
+
+Assumed (not measured): sheet 1.0 mm, bin base size (taper of the A3 model in lib/crates.py),
+body 240 x 50 x 70, 2 kg, lying across the bin in one layer.
 
 Axes: X along the rack (End 1 at X = 0, End 2 at X = lp), Y across, Z up.
 Lane A (Y = half_w .. width) runs End 1 -> End 2 (high at End 1), lane B (Y = 0 .. half_w) End 2 -> End 1.
@@ -35,12 +39,13 @@ import Part
 from lib import flow_rack as fr
 from lib import metal_joints as mj
 from lib.accessories import ACC_BY_CODE, LFM60_PIPE_Z
+from lib.crates import CRATES
 from lib.dc_rack import BODY_COLOR, DoorCloserRackBuilder
 from lib.flow_rack_pr import ELBOW, ELBOW_ARM, FOOT, FOOT_COLOR, INSERT, PLUG, PLUG_COLOR, TEE, rot_cols
 
 SHEET_COLOR = (0.86, 0.87, 0.89)
 TRIM_COLOR = (0.62, 0.64, 0.68)
-LINER_COLOR = (0.97, 0.97, 0.95)
+BIN = next(c for c in CRATES if c.code == "A3")
 ARM = 65.0  # HJ-10 arm length from the collar axis
 COLLAR_HALF = 18.5  # HJ-10 collar (with PJ-140A band) half length
 TEE_CLEAR = 86.0  # first T on a cross beam, from the post axis
@@ -54,24 +59,23 @@ class SheetRackSpec:
     kerf: float = 3.0
     sheet_t: float = 1.0  # assumed
     rim_h: float = 15.0  # outer height from the sheet underside
-    liner_t: float = 2.0  # UHMW-PE
     edge_v: Tuple[float, float] = (20.0, 1.5)  # angle on the cut edge (leg, thickness)
-    stop_v: Tuple[float, float] = (40.0, 2.0)  # angle at the exit (leg, thickness)
-    stop_len: float = 300.0
-    # bodies
+    # bins and bodies
+    bin_kg: float = 0.83  # empty A3 (maker's data)
+    per_bin: int = 5  # bodies in one layer on the bin base
     body_l: float = 240.0  # across the lane
     body_w: float = 50.0  # along the lane
     body_h: float = 70.0
     body_kg: float = 2.0
-    body_gap: float = 1.0
-    fill: Tuple[int, int] = (16, 12)  # bodies drawn in lane A, B
+    gap: float = 1.0
+    fill: Tuple[int, int] = (2, 1)  # bins drawn in lane A, B
     # layout
     slope_deg: float = 5.0
     sheet_end_clear: float = 72.0  # sheet end from the beam axis, along the slope (> HJ-10 arm 65)
-    half_w: float = 350.0  # outer post axis to middle post axis
+    half_w: float = 360.0  # outer post axis to middle post axis
     rim_y: float = 28.0  # outer rim face from the outer post axis
     sup_y: float = 88.0  # support pipe axis from the post axes (both sides)
-    exit_top: float = 860.0  # sliding surface at the first body (exit), mm from the floor
+    exit_top: float = 860.0  # sliding surface at the exit rim, mm from the floor
     bottom_beam_z: float = 150.0
     pipe_wall: float = 0.8
     foot_z: float = LFM60_PIPE_Z
@@ -135,6 +139,61 @@ class SheetRackSpec:
         """Free gap between the two lanes (angle to angle)."""
         return self.width - 2 * (self.rim_y + self.strip_w + self.edge_v[1])
 
+    # bins (outer walls straight from the base to the lip)
+    def _bin_wall(self, z: float) -> Tuple[float, float]:
+        """Outer (length, width) of the bin wall at height z above its base."""
+        rw, rh, grip, d = BIN.params()
+        k = 1.0 - z / (BIN.body_height() - rh)
+        return BIN.L - 2 * (rw + grip) - 2 * d * k, BIN.W - 2 * rw - 2 * d * k
+
+    @property
+    def bin_base(self) -> Tuple[float, float]:
+        return self._bin_wall(0.0)
+
+    @property
+    def bin_gross_kg(self) -> float:
+        return self.bin_kg + self.per_bin * self.body_kg
+
+    @property
+    def bin_top(self) -> float:
+        return BIN.body_height()
+
+    @property
+    def bin_cog(self) -> float:
+        """Height of the centre of mass of a full bin above its base."""
+        return (self.per_bin * self.body_kg * (BIN.t + self.body_h / 2.0) + self.bin_kg * BIN.H * 0.4) / self.bin_gross_kg
+
+    @property
+    def side_play(self) -> float:
+        """Free width between the bin walls and the lane walls, at the rim top."""
+        return self.lane_clear - self._bin_wall(self.rim_h - self.sheet_t)[1]
+
+    @property
+    def lip_reach(self) -> float:
+        """Largest sideways reach of the bin lip from the lane centre (bin shifted or turned)."""
+        lb, wb = self._bin_wall(self.rim_h - self.sheet_t)
+        out = 0.0
+        for i in range(0, 201):
+            th = math.radians(0.1 * i)
+            free = self.lane_clear - (wb * math.cos(th) + lb * math.sin(th))
+            if free >= 0:
+                out = max(out, free / 2.0 + (BIN.W * math.cos(th) + BIN.L * math.sin(th)) / 2.0)
+        return out
+
+    @property
+    def lip_gap(self) -> float:
+        """Gap left between the bins of the two lanes in the worst position."""
+        return abs(self.lane_center("A") - self.lane_center("B")) - 2 * self.lip_reach
+
+    @property
+    def bin_pitch(self) -> float:
+        return BIN.L + self.gap
+
+    @property
+    def s_bin(self) -> float:
+        """Centre of the first bin along the slope from the entry beam."""
+        return self.s_front - self._bin_wall(self.rim_h - self.sheet_t)[0] / 2.0 - 0.5
+
     # heights
     @property
     def rise(self) -> float:
@@ -142,13 +201,13 @@ class SheetRackSpec:
 
     @property
     def s_front(self) -> float:
-        """Front face of the first body along the slope from the entry beam (against the stop)."""
-        return self.sheet_end_clear + self.sheet_l - self.sheet_t - self.stop_v[1] - 0.5
+        """Inside of the exit rim along the slope from the entry beam."""
+        return self.sheet_end_clear + self.sheet_l - self.sheet_t
 
     @property
     def top_off(self) -> float:
-        """Sliding surface (lining) above the support axis, normal to the slope."""
-        return fr.R + self.sheet_t + self.liner_t
+        """Sliding surface (sheet top) above the support axis, normal to the slope."""
+        return fr.R + self.sheet_t
 
     @property
     def z_p(self) -> float:
@@ -175,7 +234,8 @@ class SheetRackSpec:
 
     @property
     def per_lane(self) -> int:
-        return int((self.usable + self.body_gap) // (self.body_w + self.body_gap))
+        """Bins per lane: the lips touch, the base of the last one stays inside the entry rim."""
+        return 1 + int((self.usable - self._bin_wall(self.rim_h - self.sheet_t)[0] - 1.0) // self.bin_pitch)
 
     def check(self) -> List[str]:
         out = []
@@ -190,7 +250,13 @@ class SheetRackSpec:
         if self.lane_gap < 5:
             out.append("2 làn quá sát nhau")
         if max(self.fill) > self.per_lane:
-            out.append(f"chỉ đủ chỗ {self.per_lane} thân / làn")
+            out.append(f"chỉ đủ chỗ {self.per_lane} thùng / làn")
+        if self.side_play < 5:
+            out.append("đáy thùng không lọt lòng làn")
+        if self.lip_gap < 0:
+            out.append(f"miệng thùng 2 làn va nhau {-self.lip_gap:.1f}")
+        if self.per_bin * (self.body_w + self.gap) > self.bin_base[0] - 2 * BIN.t:
+            out.append("số thân / thùng quá nhiều")
         return out
 
 
@@ -216,26 +282,9 @@ def make_edge_v(s: SheetRackSpec) -> Part.Shape:
     return a.fuse(b).removeSplitter()
 
 
-def make_stop_v(s: SheetRackSpec) -> Part.Shape:
-    """Angle at the exit: foot on the sheet, upright leg against the inside of the exit rim."""
-    leg, t = s.stop_v
-    x1 = s.sheet_end_clear + s.sheet_l - s.sheet_t
-    y0 = s.rim_y + s.sheet_t + (s.lane_clear - s.stop_len) / 2.0
-    z0 = fr.R + s.sheet_t
-    a = Part.makeBox(leg, s.stop_len, t, Vector(x1 - leg, y0, z0))
-    b = Part.makeBox(t, s.stop_len, leg, Vector(x1 - t, y0, z0))
-    return a.fuse(b).removeSplitter()
-
-
 def liner_size(s: SheetRackSpec) -> Tuple[float, float]:
-    """UHMW-PE lining (length, width): entry rim to the foot of the stop angle, 1 mm play."""
-    return s.sheet_l - 2 * s.sheet_t - s.stop_v[0] - 2.0, math.floor(s.lane_clear - 2.0)
-
-
-def make_liner(s: SheetRackSpec) -> Part.Shape:
-    L, W = liner_size(s)
-    return Part.makeBox(L, W, s.liner_t, Vector(s.sheet_end_clear + s.sheet_t + 1.0,
-                                                s.rim_y + s.sheet_t + (s.lane_clear - W) / 2.0, fr.R + s.sheet_t))
+    """UHMW-PE lining to add if the bins are heavy to push (length, width), 1 mm play all round."""
+    return s.sheet_l - 2 * s.sheet_t - 2.0, math.floor(s.lane_clear - 2.0)
 
 
 def make_body(s: SheetRackSpec) -> Part.Shape:
@@ -329,31 +378,31 @@ class SheetRackBuilder(DoorCloserRackBuilder):
             p0 = self.beam_tee(hi_x, y, s.z_g, down)
             p1 = self.beam_tee(lo_x, y, s.z_p, down * -1.0)
             self.pipe(f"ống đỡ tấm làn {lane}", p0, p1)
-        LL, LW = liner_size(s)
         for name, label, shape, color, group in (
                 ("Sheet", f"Tấm inox làn {lane} ({s.sheet_l:g} x {s.strip_w:.1f}, viền {s.rim_h:g})", make_strip(s),
                  SHEET_COLOR, "sheet"),
-                ("EdgeV", f"Nẹp V{s.edge_v[0]:g}x{s.edge_v[1]:g} mép cắt L={s.sheet_l:g}", make_edge_v(s), TRIM_COLOR, "trim"),
-                ("StopV", f"Nẹp V{s.stop_v[0]:g}x{s.stop_v[1]:g} chặn đầu ra L={s.stop_len:g}", make_stop_v(s), TRIM_COLOR,
-                 "trim"),
-                ("Liner", f"Tấm lót UHMW-PE {LL:g} x {LW:g} x {s.liner_t:g}", make_liner(s), LINER_COLOR, "liner")):
+                ("EdgeV", f"Nẹp V{s.edge_v[0]:g}x{s.edge_v[1]:g} mép cắt L={s.sheet_l:g}", make_edge_v(s), TRIM_COLOR, "trim")):
             self.add(f"{name}_{lane}", label, self.place(shape, lane), color, group)
 
-    def bodies(self):
+    def bins(self):
         s = self.s
-        base = make_body(s)
         yc = s.rim_y + (s.sheet_t + s.strip_w) / 2.0
+        tub, body = BIN.build(), make_body(s)
+        pitch = s.body_w + s.gap
         for lane, n in zip(("A", "B"), s.fill):
             for i in range(n):
-                xf = s.s_front - i * (s.body_w + s.body_gap)
-                local = Placement(Vector(xf - s.body_w, yc, s.top_off + 0.3), Rotation())
-                sh = self.place(mj.tf(base, local), lane)
-                self.add(f"Body_{lane}", f"Thân door closer {lane} #{i + 1}", sh, BODY_COLOR, "crate")
+                at = Placement(Vector(s.s_bin - i * s.bin_pitch, yc, s.top_off + 0.3), Rotation())
+                self.add(f"Bin_{lane}", f"Thùng A3 làn {lane} #{i + 1}", self.place(mj.tf(tub, at), lane), BIN.color, "crate")
+                for k in range(s.per_bin):
+                    x = (k - s.per_bin / 2.0) * pitch + s.gap / 2.0
+                    inner = Placement(Vector(x, 0, BIN.t + 0.3), Rotation())
+                    self.add(f"Body_{lane}", f"Thân door closer {lane} thùng {i + 1} #{k + 1}",
+                             self.place(mj.tf(mj.tf(body, inner), at), lane), BODY_COLOR, "crate")
 
     def build(self) -> List[Dict]:
         self.frame()
         for lane in ("A", "B"):
             self.lane(lane)
-        self.bodies()
+        self.bins()
         self.drill_pipes()
         return self.comps

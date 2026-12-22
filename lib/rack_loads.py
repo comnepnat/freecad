@@ -310,62 +310,59 @@ def dc_run(s, m: float, frame_kg: float) -> Dict:
 
 # ----------------------------------------------------------------------------- DC-xxxx-2S-PR (sheet lanes)
 SHEET = {"fy": 205.0,  # stainless sheet (SUS201/304 annealed, conservative)
-         "angle_fy": 110.0,  # aluminium angle 6063-T5 (stainless is stronger)
-         "mu": (("lót UHMW-PE", 0.12, 0.18), ("inox trần / thân nhôm", 0.30, 0.40)),
-         "push_N": 150.0}  # max hand push on the last body (assumed 15 kgf)
+         "mu": (("đáy thùng PP trên inox trần", 0.25, 0.35), ("đáy thùng PP trên lót UHMW-PE", 0.15, 0.25)),
+         "push_N": 150.0}  # max hand push on the last bin (assumed 15 kgf)
 
 
-def dcs_run(s, m: float, frame_kg: float) -> Dict:
-    """Door closer push-through rack on 2 sloped sheet strips (lib/dc_sheet_rack.py)."""
+def dcs_run(s, frame_kg: float) -> Dict:
+    """Door closer rack, A3 bins pushed on 2 sloped sheet strips (lib/dc_sheet_rack.py).
+    The load unit m is one full bin (gross kg); Check.m_allow is the largest gross bin mass."""
     a = ASSUME
+    m = s.bin_gross_kg
     A_p, I_p, Z_p = pipe_section(a["pipe_D"], a["pipe_t"])
     allow_p = a["pipe_fy"] / a["sf"]
     n, L, H = s.per_lane, s.L, s.half_w
+    lb, wb = s.bin_base
     sa, ca = math.sin(s.a), math.cos(s.a)
     checks = []
-    # support pipes: the lane load splits over the 2 pipes by lever rule about the body centre
+    # support pipes: lever rule with the bin shifted sideways as far as the lane walls allow
     ys = s.supports_y("B")  # lane B: Y counts from its outer post
     yc = s.lane_center("B")
     span = abs(ys[1] - ys[0])
-    share = max(abs(ys[1] - yc), abs(ys[0] - yc)) / span
-    w = m * G * share / s.body_w  # N/mm along the pipe under one body
+    share = (max(abs(ys[1] - yc), abs(ys[0] - yc)) + s.side_play / 2.0) / span
+    w = m * G * share / lb  # N/mm along the pipe under one bin
     beam = Beam(L, a["pipe_E"] * I_p)
     env = {"M": 0.0, "y": 0.0, "R0": 0.0, "R1": 0.0, "Rm": 0.0}
     for k in range(1, n + 1):
-        e = beam.envelope(w, [(i * (s.body_w + s.body_gap), s.body_w) for i in range(k)])
+        e = beam.envelope(w, [(i * s.bin_pitch, lb) for i in range(k)])
         env = {kk: max(env[kk], e[kk]) for kk in env}
     sig = env["M"] * a["dyn"] / Z_p
     checks.append(Check(f"Ống đỡ tấm (nhịp {L:.0f}, {share * 100:.0f} % tải làn): ứng suất", sig, allow_p, "MPa",
-                        m * allow_p / sig))
+                        m * allow_p / sig, "thùng lệch hết 1 bên"))
     lim = L / a["defl"]
     checks.append(Check("Ống đỡ tấm: độ võng", env["y"], lim, "mm", m * lim / env["y"]))
-    # sheet between the 2 support pipes, one body taken as a flexible load over its length (conservative)
+    # sheet between the 2 support pipes, bin load spread over its base (conservative: a stiff base bridges)
     allow_s = SHEET["fy"] / a["sf"]
-    sig = m * G * a["dyn"] / s.body_l * span ** 2 / 8.0 / (s.body_w * s.sheet_t ** 2 / 6.0)
+    sig = m * G * a["dyn"] / (lb * wb) * span ** 2 / 8.0 / (s.sheet_t ** 2 / 6.0)
     checks.append(Check(f"Tấm inox {s.sheet_t:g} mm giữa 2 ống đỡ (cách {span:.0f})", sig, allow_s, "MPa",
-                        m * allow_s / sig, "coi thân mềm, bảo thủ"))
+                        m * allow_s / sig, "coi đáy thùng mềm, bảo thủ"))
     # half cross beam (G or P): the 2 pipe reactions of one lane end, pinned at its 2 posts
     R1 = max(env["R0"], env["R1"]) * a["dyn"]
-    loads = ((R1, ys[0]), (R1 * (1 - share) / share, ys[1]))
-    if abs(ys[1] - yc) < abs(ys[0] - yc):
-        loads = ((loads[1][0], ys[0]), (loads[0][0], ys[1]))
+    R2 = R1 * (1 - share) / share
+    loads = ((R2, ys[0]), (R1, ys[1]))  # bins shifted towards the middle post
     M = max(sum(r * min(y, yy) * (H - max(y, yy)) / H for r, yy in loads) for y in ys)
     checks.append(Check(f"Thanh ngang G / P (nhịp {H:.0f})", M / Z_p, allow_p, "MPa", m * allow_p / (M / Z_p)))
-    # stop angle: hand push + lane weight down the slope (friction ignored) on the top of the upright leg
-    leg, tv = s.stop_v
-    Fg = n * m * G * sa
-    F = (SHEET["push_N"] + Fg) * a["dyn"]
-    Zv = s.stop_len * tv ** 2 / 6.0
-    allow_v = SHEET["angle_fy"] / a["sf"]
-    checks.append(Check(f"Nẹp V{leg:g}×{tv:g} chặn đầu ra", F * (leg - tv) / Zv, allow_v, "MPa",
-                        (allow_v * Zv / (a["dyn"] * (leg - tv)) - SHEET["push_N"]) / (n * G * sa),
-                        f"tay đẩy {SHEET['push_N'] / G:.0f} kgf + cả làn trượt, đặt ở mép trên"))
-    # posts: the middle post takes its share of both lanes, an outer post of one lane
+    # exit rim as the stop: hand push + lane weight down the slope (friction ignored) at the rim top
+    arm = s.rim_h - s.sheet_t
+    F = (SHEET["push_N"] + n * m * G * sa) * a["dyn"]
+    Zr = wb * s.sheet_t ** 2 / 6.0
+    checks.append(Check(f"Viền {s.rim_h:g} mm chặn đầu ra", F * arm / Zr, allow_s, "MPa",
+                        (allow_s * Zr / (a["dyn"] * arm) - SHEET["push_N"]) / (n * G * sa),
+                        f"tay đẩy {SHEET['push_N'] / G:.0f} kgf + cả làn trượt, đặt ở mép viền"))
+    # posts: the middle post takes its share of both lanes
     full = 2 * n * m
-    r_mid = sum(r * yy / H for r, yy in loads)
-    r_out = sum(r * (H - yy) / H for r, yy in loads)
     Pf = frame_kg * G * 1.5 / 6
-    P = max(2 * r_mid, r_out) + Pf
+    P = 2 * sum(r * yy / H for r, yy in loads) + Pf
     Lk = 2.0 * s.post_top
     Pcr = math.pi ** 2 * a["pipe_E"] * I_p / Lk ** 2
     checks.append(Check("Cột giữa: nén (ứng suất)", P / A_p, allow_p, "MPa", m * (allow_p * A_p - Pf) / (P - Pf)))
@@ -377,10 +374,14 @@ def dcs_run(s, m: float, frame_kg: float) -> Dict:
     for lab, lo, hi in SHEET["mu"]:
         f = [max(n * m * G * (mu * ca - sa), 0.0) for mu in (lo, hi)]
         push.append((lab, lo, hi, f[0], f[1]))
+    # first bin tipping over the exit rim, pushed at the lip by the bin behind (slope included)
+    front = s._bin_wall(arm)[0] / 2.0
+    lip, zc = s.bin_top, s.bin_cog
+    f_tip = m * G * (ca * front - sa * (zc - arm)) / (lip - arm)
     h = s.surface("A", s.sheet_end_clear)
     half = s.width / 2
     tip = {"h": h, "empty_N": frame_kg * G * half / h, "full_kg": frame_kg + full,
            "full_N": (frame_kg + full) * G * half / h}
     gov = min(checks, key=lambda c: c.m_allow)
     return {"m": m, "checks": checks, "push": push, "tan_a": math.tan(s.a), "tip": tip, "governing": gov,
-            "frame_kg": frame_kg, "full_kg": full, "stop_F": F}
+            "frame_kg": frame_kg, "full_kg": full, "stop_F": F, "bin_tip_N": f_tip}
