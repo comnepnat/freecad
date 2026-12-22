@@ -22,7 +22,7 @@ Assumed (not measured): sheet 1.0 mm, rim 15 mm outer height, body 240 x 50 x 70
 across the lane (240 across, 50 along the lane, 70 high).
 
 Axes: X along the rack (End 1 at X = 0, End 2 at X = lp), Y across, Z up.
-Lane A runs End 1 -> End 2 (high at End 1), lane B End 2 -> End 1.
+Lane A (Y = half_w .. width) runs End 1 -> End 2 (high at End 1), lane B (Y = 0 .. half_w) End 2 -> End 1.
 """
 
 import math
@@ -103,7 +103,7 @@ class SheetRackSpec:
     def code(self) -> str:
         return f"DC-{round(self.length, -1):g}-2S-PR"
 
-    # Y layout (lane A between the posts y = 0 and half_w, lane B mirrored)
+    # Y layout (lane B between the posts y = 0 and half_w, lane A mirrored)
     @property
     def width(self) -> float:
         return 2 * self.half_w
@@ -113,7 +113,7 @@ class SheetRackSpec:
         return [0.0, self.half_w, self.width]
 
     def _y(self, lane: str, y: float) -> float:
-        return y if lane == "A" else self.width - y
+        return y if lane == "B" else self.width - y
 
     def strip_y(self, lane: str) -> Tuple[float, float]:
         """(outer rim face y, cut edge y) of a strip."""
@@ -196,7 +196,8 @@ class SheetRackSpec:
 
 # ----------------------------------------------------------------------------- lane parts
 # Lane-local coordinates: X downhill along the support axis from the entry beam, Y = distance from
-# the outer post axis (0 .. half_w), Z normal to the slope (support axis at Z = 0).
+# the outer post axis (0 .. half_w), Z normal to the slope (support axis at Z = 0). Placed with
+# SheetRackBuilder.place, which flips Y (the outer side of a lane is on its left going downhill).
 def make_strip(s: SheetRackSpec) -> Part.Shape:
     x0, y0, z0, t, h, W, L = s.sheet_end_clear, s.rim_y, fr.R, s.sheet_t, s.rim_h, s.strip_w, s.sheet_l
     parts = [Part.makeBox(L, W, t, Vector(x0, y0, z0)),
@@ -255,8 +256,13 @@ class SheetRackBuilder(DoorCloserRackBuilder):
         s = self.s
         c, sn = math.cos(s.a), math.sin(s.a)
         if lane == "A":
-            return Placement(Vector(0, 0, s.z_g), rot_cols(Vector(c, 0, -sn), Vector(sn, 0, c)))
-        return Placement(Vector(s.lp, s.width, s.z_g), rot_cols(Vector(-c, 0, -sn), Vector(-sn, 0, c)))
+            return Placement(Vector(0, s.half_w, s.z_g), rot_cols(Vector(c, 0, -sn), Vector(sn, 0, c)))
+        return Placement(Vector(s.lp, s.half_w, s.z_g), rot_cols(Vector(-c, 0, -sn), Vector(-sn, 0, c)))
+
+    def place(self, shape: Part.Shape, lane: str) -> Part.Shape:
+        """Lane-local part (Y from the outer post) to its place in the rack."""
+        flipped = shape.mirror(Vector(0, self.s.half_w / 2.0, 0), Vector(0, 1, 0))
+        return mj.tf(flipped, self.lane_frame(lane))
 
     # ------------------------------------------------------------ frame
     def post(self, x: float, y: float, top: float, tag: str, plug: bool):
@@ -283,7 +289,7 @@ class SheetRackBuilder(DoorCloserRackBuilder):
         lp, ym, W = s.lp, s.half_w, s.width
         g_end = s.z_g - fr.STOP
         # (end x, step into the rack, outer post on the high side, outer post on the low side)
-        for x, sx, y_hi, y_lo, end in ((0.0, 1, 0.0, W, "đầu 1"), (lp, -1, W, 0.0, "đầu 2")):
+        for x, sx, y_hi, y_lo, end in ((0.0, 1, W, 0.0, "đầu 1"), (lp, -1, 0.0, W, "đầu 2")):
             s_hi = 1.0 if y_hi < ym else -1.0  # from the high outer post towards the middle
             self.post(x, y_hi, g_end, "cột ngoài phía cao", False)
             self.post(x, ym, g_end, "cột giữa", False)
@@ -323,7 +329,6 @@ class SheetRackBuilder(DoorCloserRackBuilder):
             p0 = self.beam_tee(hi_x, y, s.z_g, down)
             p1 = self.beam_tee(lo_x, y, s.z_p, down * -1.0)
             self.pipe(f"ống đỡ tấm làn {lane}", p0, p1)
-        pl = self.lane_frame(lane)
         LL, LW = liner_size(s)
         for name, label, shape, color, group in (
                 ("Sheet", f"Tấm inox làn {lane} ({s.sheet_l:g} x {s.strip_w:.1f}, viền {s.rim_h:g})", make_strip(s),
@@ -332,17 +337,17 @@ class SheetRackBuilder(DoorCloserRackBuilder):
                 ("StopV", f"Nẹp V{s.stop_v[0]:g}x{s.stop_v[1]:g} chặn đầu ra L={s.stop_len:g}", make_stop_v(s), TRIM_COLOR,
                  "trim"),
                 ("Liner", f"Tấm lót UHMW-PE {LL:g} x {LW:g} x {s.liner_t:g}", make_liner(s), LINER_COLOR, "liner")):
-            self.add(f"{name}_{lane}", label, mj.tf(shape, pl), color, group)
+            self.add(f"{name}_{lane}", label, self.place(shape, lane), color, group)
 
     def bodies(self):
         s = self.s
         base = make_body(s)
-        yc = s.lane_center("A")
+        yc = s.rim_y + (s.sheet_t + s.strip_w) / 2.0
         for lane, n in zip(("A", "B"), s.fill):
             for i in range(n):
                 xf = s.s_front - i * (s.body_w + s.body_gap)
                 local = Placement(Vector(xf - s.body_w, yc, s.top_off + 0.3), Rotation())
-                sh = mj.tf(mj.tf(base, local), self.lane_frame(lane))
+                sh = self.place(mj.tf(base, local), lane)
                 self.add(f"Body_{lane}", f"Thân door closer {lane} #{i + 1}", sh, BODY_COLOR, "crate")
 
     def build(self) -> List[Dict]:

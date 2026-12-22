@@ -324,8 +324,8 @@ def dcs_run(s, m: float, frame_kg: float) -> Dict:
     sa, ca = math.sin(s.a), math.cos(s.a)
     checks = []
     # support pipes: the lane load splits over the 2 pipes by lever rule about the body centre
-    ys = s.supports_y("A")
-    yc = s.lane_center("A")
+    ys = s.supports_y("B")  # lane B: Y counts from its outer post
+    yc = s.lane_center("B")
     span = abs(ys[1] - ys[0])
     share = max(abs(ys[1] - yc), abs(ys[0] - yc)) / span
     w = m * G * share / s.body_w  # N/mm along the pipe under one body
