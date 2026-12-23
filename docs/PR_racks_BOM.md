@@ -17,7 +17,7 @@ Dựng lại bằng `freecadcmd scripts/build_pr_racks.py`. Giá 1: `FR-2200-1L-
 | 10 | Bích ren M12 cho ống inox D2808 (`VMC-BS-2808S-M12`) | 40 cái | 8 | 4 | 12 | 28 |
 | 11 | Khớp xoay VMC-HJ-7W (`HJ-7`) | 20 bộ | 20 | 0 | 20 | 0 |
 | 12 | Ống inox 201 Ø28 x 0.8 (cây 6 m) (`VMC-SUS-D2808`) | 180 m | 21.6 m | 20.6 m | 42.2 m (8 cây 6 m) | 132 m (22 cây) |
-| 13 | Khớp nối VMC-HJ-10W (`HJ-10`) | 60 bộ | 14 | 12 | 26 | 34 |
+| 13 | Khớp nối VMC-HJ-10W (`HJ-10`) | 60 bộ | 0 | 12 | 12 | 48 |
 | 14 | Khớp nối VMC-HJ-3W (`HJ-3`) | 60 bộ | 4 | 0 | 4 | 56 |
 | 15 | Khớp nối VMC-HJ-4W (`HJ-4`) | 20 bộ | 0 | 0 | 0 | 20 |
 | 16 | Khớp nối VMC-HJ-2W (`HJ-2`) | 20 bộ | 4 | 8 | 12 | 8 |
@@ -27,15 +27,18 @@ Dựng lại bằng `freecadcmd scripts/build_pr_racks.py`. Giá 1: `FR-2200-1L-
 
 `VMC-HJ-90W` dùng ở đỉnh cột: 4 cột DC (thanh G) và 2 cột giữa nhịp FR (ống đỡ ray tầng tiến). Các cột khác của FR không dùng được vì ngay dưới đỉnh cột có cổ HJ-7 (tay khớp góc ôm 65 mm đỉnh cột). `PM-4010BR` (đầu đỡ chìm) ở mọi đầu thấp của ray: ống đỡ nhô 25 mm trên mặt con lăn làm chặn. **`HJ-7` dùng hết 20/20** (ống dẫn hướng tầng hồi chia 3 đoạn vì cột giữa nhịp): không còn dự phòng. Không dùng: `PM-4011C` (đầu nối máng, không cần vì mỗi ray là 1 đoạn liền), Placon 80 `PL-801M_WL` + `PM-8010A/BR` (để dành, xem phương án trong README), `HJ-4`; bảng tên `NP-0215` không vẽ (treo tùy chỗ).
 
-## Ốc vít ngoài PR (mua lẻ)
+## Khớp HJ-1 và ốc vít ngoài PR (mua lẻ)
 
 | Mã | Dùng cho | FR | DC | Tổng |
 |---|---|---:|---:|---:|
+| `HJ-1` | Khớp T VMC-HJ-1W (bộ), thay VMC-HJ-10W của PR | 14 | 0 | 14 |
 | `NU-0400` | Đai ốc M4 | 38 | 36 | 74 |
 | `NU-0600 (PM)` | Đai ốc M6 cho bulông PM | 20 | 0 | 20 |
 | `TS-0440` | Bulông M4x40 xuyên ống (chống trượt) | 38 | 36 | 74 |
 | `WB-0612` | Bulông M6x12 bắt máng Placon vào PM | 10 | 0 | 10 |
 | `WB-0640` | Bulông M6x40 kẹp PM vào ống | 10 | 0 | 10 |
+
+`HJ-1`: bảng này tính theo `DC-1530-4L-PR` (đã bỏ, giữ khớp cũ). Giá door closer đang làm là `DC-1010-2S-PR`, cần thêm 12 bộ `HJ-1`: tổng 2 giá 26 bộ, nên mua 30.
 
 Bulông M6x25 + đai ốc M6 đi kèm bộ khớp HJ (không tính ở đây). Mã `WB-06xx`, `TS-0440` là mã giả định theo kiểu Logiform; bulông M4 xuyên có thể bỏ nếu kẹp chặt đủ, nhưng ống inox 0.8 mỏng nên nên giữ.
 

@@ -56,8 +56,9 @@ PR = {
     "NP-0215": (2, "Bảng tên A5 NP-0215", 40, "cái"),
 }
 PIPE_BAR, TRACK_BAR, KERF = 6000.0, 4000.0, 3.0
-# fasteners not in the PR (standard hardware, buy separately); the M6 bolts/nuts of the HJ sets come with them
-EXTRA = {"TS-0440": "Bulông M4x40 xuyên ống (chống trượt)", "NU-0400": "Đai ốc M4",
+# joints and fasteners not in the PR (buy separately); the M6 bolts/nuts of the HJ sets come with them
+EXTRA = {"HJ-1": "Khớp T VMC-HJ-1W (bộ), thay VMC-HJ-10W của PR",
+         "TS-0440": "Bulông M4x40 xuyên ống (chống trượt)", "NU-0400": "Đai ốc M4",
          "WB-0612": "Bulông M6x12 bắt máng Placon vào PM", "WB-0640": "Bulông M6x40 kẹp PM vào ống"}
 
 ALLOWED = {
@@ -213,9 +214,9 @@ def build_fr(out_dir, img_dir):
         "track_span_mm": round(max(x1 - x0 for x0, x1 in zip(s.rail_lines[:-1], s.rail_lines[1:])) / math.cos(s.a)),
         "changes_vs_FR-2200-1L": [
             "Ống LP-1100 -> ống inox VMC-SUS-D2808 Ø28x0.8",
-            "HJ-1 -> VMC-HJ-10W (khớp T cổ ôm trên bạc PJ-140A)",
+            "Khớp T trên cột: VMC-HJ-1W, mua ngoài PR. Không dùng VMC-HJ-10W trong PR: khớp xoay ôm trên bạc nhựa, siết hết vẫn tuột trên cột",
             "Không có PM-4010E: ray nhịp 1.49 m (2 tầng) là 1 thanh liền, móc 2 đầu, giữa nhịp gác lên ống đỡ ngay dưới đáy máng "
-            "trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-10W",
+            "trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-1W",
             "Đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi) treo PM-4010BR: ống đỡ nhô 25 mm trên mặt con lăn "
             "làm chặn, bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm)",
             "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
@@ -351,12 +352,13 @@ def write_md(results):
           "Không dùng: `PM-4011C` (đầu nối máng, không cần vì mỗi ray là 1 đoạn liền), Placon 80 `PL-801M_WL` + "
           "`PM-8010A/BR` (để dành, xem phương án trong README), `HJ-4`; "
           "bảng tên `NP-0215` không vẽ (treo tùy chỗ).", "",
-          "## Ốc vít ngoài PR (mua lẻ)", "", "| Mã | Dùng cho | FR | DC | Tổng |", "|---|---|---:|---:|---:|"]
+          "## Khớp HJ-1 và ốc vít ngoài PR (mua lẻ)", "", "| Mã | Dùng cho | FR | DC | Tổng |", "|---|---|---:|---:|---:|"]
     keys = sorted(set(fbom["hardware_not_in_PR"]) | set(dbom["hardware_not_in_PR"]))
     for k in keys:
         a, b_ = fbom["hardware_not_in_PR"].get(k, 0), dbom["hardware_not_in_PR"].get(k, 0)
         L.append(f"| `{k}` | {EXTRA.get(k, 'Đai ốc M6 cho bulông PM')} | {a} | {b_} | {a + b_} |")
-    L += ["", "Bulông M6x25 + đai ốc M6 đi kèm bộ khớp HJ (không tính ở đây). Mã `WB-06xx`, `TS-0440` là mã giả định "
+    L += ["", "`HJ-1`: bảng này tính theo `DC-1530-4L-PR` (đã bỏ, giữ khớp cũ). Giá door closer đang làm là `DC-1010-2S-PR`, cần thêm 12 bộ `HJ-1`: tổng 2 giá 26 bộ, nên mua 30.", "",
+          "Bulông M6x25 + đai ốc M6 đi kèm bộ khớp HJ (không tính ở đây). Mã `WB-06xx`, `TS-0440` là mã giả định "
           "theo kiểu Logiform; bulông M4 xuyên có thể bỏ nếu kẹp chặt đủ, nhưng ống inox 0.8 mỏng nên nên giữ.", "",
           f"## Bảng cắt ống inox (cây {PIPE_BAR / 1000:g} m, mạch cắt {KERF:g} mm)", ""]
     for i, bar in enumerate(pbars, 1):

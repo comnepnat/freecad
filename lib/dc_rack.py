@@ -37,6 +37,9 @@ from lib.placon_mounts import MOUNT_SPECS, cradle_floor_z, track_origin
 
 BODY_COLOR = (0.47, 0.55, 0.68)
 ELBOW_CLEAR = 65.0 + mj.R_O + 3.0  # G elbow down arm (65) above the P corner collar (HJ-2, 16.5) + 3
+GUIDE_TEE = "HJ-10"  # guide pipes on the cross beams (this roller version was dropped, joints left as designed)
+# HJ-10 = H-10 collar + 1 arm, same through-bolt hole as HJ-1 on its arm
+fr.ARMS.setdefault(GUIDE_TEE, fr.ARMS["HJ-1"])
 TEE_CLEAR = 86.0  # first guide T on a beam, from the post axis (post T arm 65 + T bushing 18.5 + 2.5)
 
 
@@ -169,20 +172,22 @@ def make_body(s: DoorCloserRackSpec) -> Part.Shape:
 
 
 class DoorCloserRackBuilder(RackBuilderPR):
-    """Reuses the PR flow rack helpers (stainless pipe, HJ-10 joints with through bolts, Placon
+    """Reuses the PR flow rack helpers (stainless pipe, HJ joints with through bolts, Placon
     mounts and tracks, drilling)."""
+
+    beam_tee_code = GUIDE_TEE
 
     def __init__(self, spec: DoorCloserRackSpec):
         super().__init__(spec)
 
     # ------------------------------------------------------------ joints on beams
     def beam_tee(self, x: float, y: float, z: float, d: Vector) -> Vector:
-        """HJ-10 with its collar on a cross beam (axis Y) at (x, y, z), arm along d (XZ plane).
+        """T joint with its collar on a cross beam (axis Y) at (x, y, z), arm along d (XZ plane).
         Returns the pipe end point (35 mm along the arm)."""
         d = Vector(d)
         d.normalize()
         pl = Placement(Vector(x, y, z), rot_cols(d, Vector(0, 1, 0)))
-        self.joint_at(TEE, pl, Vector(0, 0, -1))  # M4 heads under the guide arms
+        self.joint_at(self.beam_tee_code, pl, Vector(0, 0, -1))  # M4 heads under the guide arms
         return Vector(x, y, z) + d * fr.STOP
 
     # ------------------------------------------------------------ frame

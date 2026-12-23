@@ -10,10 +10,10 @@ half the rack width, from an outer post to the middle post: G (high, entry) or P
 Nothing stands above the sheet in front of a lane, so bodies go in and out freely.
 
   - G: VMC-HJ-90W elbows on the tops of its 2 posts;
-  - P: HJ-2 on the outer post (with the side rail), HJ-10 on the middle post below the elbow;
-  - side rails along the rack at P height (HJ-10 on the high outer post) and at the bottom;
+  - P: HJ-2 on the outer post (with the side rail), HJ-1 on the middle post below the elbow;
+  - side rails along the rack at P height (HJ-1 on the high outer post) and at the bottom;
   - bottom frame: HJ-2 corners, HJ-4 on the middle posts;
-  - every strip lies on 2 Ø28 support pipes along the lane, HJ-10 T joints turned to the slope;
+  - every strip lies on 2 Ø28 support pipes along the lane, HJ-1 T joints turned to the slope;
   - the strip keeps its rim on 3 sides; the cut edge gets a riveted V20 angle (lane wall + cover);
   - exit stop: the 15 mm end rim itself (it holds the bin base); no lining, the bins slide on the
     bare sheet (a UHMW-PE lining can be laid in later, see liner_size).
@@ -46,8 +46,8 @@ from lib.flow_rack_pr import ELBOW, ELBOW_ARM, FOOT, FOOT_COLOR, INSERT, PLUG, P
 SHEET_COLOR = (0.86, 0.87, 0.89)
 TRIM_COLOR = (0.62, 0.64, 0.68)
 BIN = next(c for c in CRATES if c.code == "A3")
-ARM = 65.0  # HJ-10 arm length from the collar axis
-COLLAR_HALF = 18.5  # HJ-10 collar (with PJ-140A band) half length
+ARM = 65.0  # HJ-1 arm length from the collar axis
+COLLAR_HALF = 18.5  # room for half a T collar (HJ-1: 16.5, HJ-10 with its bushing: 18.5)
 TEE_CLEAR = 86.0  # first T on a cross beam, from the post axis
 
 
@@ -71,7 +71,7 @@ class SheetRackSpec:
     fill: Tuple[int, int] = (2, 1)  # bins drawn in lane A, B
     # layout
     slope_deg: float = 5.0
-    sheet_end_clear: float = 72.0  # sheet end from the beam axis, along the slope (> HJ-10 arm 65)
+    sheet_end_clear: float = 72.0  # sheet end from the beam axis, along the slope (> HJ-1 arm 65)
     half_w: float = 360.0  # outer post axis to middle post axis
     rim_y: float = 28.0  # outer rim face from the outer post axis
     sup_y: float = 88.0  # support pipe axis from the post axes (both sides)
@@ -242,7 +242,7 @@ class SheetRackSpec:
         if self.rise < ELBOW_ARM + COLLAR_HALF:
             out.append(f"G - P = {self.rise:.1f} < {ELBOW_ARM + COLLAR_HALF}: tăng độ dốc")
         if self.sheet_end_clear < ARM + 3:
-            out.append("tấm chạm tay khớp HJ-10")
+            out.append("tấm chạm tay khớp HJ-1")
         if self.sup_y < TEE_CLEAR:
             out.append("khớp T ống đỡ quá sát cột")
         if self.rim_y < fr.R + 5:
@@ -299,6 +299,8 @@ def make_body(s: SheetRackSpec) -> Part.Shape:
 
 class SheetRackBuilder(DoorCloserRackBuilder):
     """Reuses the PR helpers (pipes, HJ joints with M4 through bolts, beam T joints)."""
+
+    beam_tee_code = TEE  # HJ-1: carries the sheet, must not turn or slide on the beam
 
     def lane_frame(self, lane: str) -> Placement:
         """Lane-local -> global. Lane B is lane A turned 180 deg about the rack centre."""

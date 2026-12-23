@@ -37,6 +37,7 @@ DENSITY = {"pipe": 7.93e-6, "joint": 7.85e-6, "mount": 7.85e-6, "foot": 7.93e-6,
            "cap": 1.2e-6}
 CRATE_KG = 30.0  # reference crate mass for the load sheet
 MONO = "DejaVu Sans Mono"
+TEE_WARNING = ("HJ-1: kẹp thẳng vào ống Ø28.", "KHÔNG thay bằng HJ-10:", "khớp xoay, tuột trên cột.")
 
 
 MASS_ROWS = (("pipe", "Ống inox Ø28×0.8"), ("joint", "Khớp HJ (thép)"), ("bush", "Bạc nhựa PJ-140A"),
@@ -182,7 +183,7 @@ def sheet_drawing(s, b, comps):
     sh.text(*T(lp / 2, ys[-1] + 90), "HÌNH CHIẾU BẰNG", size=8, ha="center", weight="bold")
 
     sheet_frame(sh, f"GIÁ CON LĂN {s.code}  (tờ 1/2)",
-                "Ống inox Ø28x0.8 VMC-SUS-D2808, khớp VMC-HJ-2/3/7/10/90 (+ bulông M4 xuyên),\n"
+                "Ống inox Ø28x0.8 VMC-SUS-D2808, khớp VMC-HJ-1/2/3/7/90 (+ bulông M4 xuyên),\n"
                 "Placon PL-401F_WM, đầu đỡ PM-4010A / PM-4010BR (chặn), chân VMC-LFM-60")
     # cut list + parts
     rows = {}
@@ -193,11 +194,15 @@ def sheet_drawing(s, b, comps):
     sh.text(300, y0 + 4, "BẢNG CẮT", size=7, weight="bold")
     for k, ((item, L), n) in enumerate(sorted(rows.items(), key=lambda kv: (kv[0][0], -kv[0][1]))):
         sh.text(300, y0 - 3 - 3.6 * k, f"{item:14s} L ={L:7.1f} ×{n:3d}", size=5.2, family=MONO)
-    codes = [c for c in ("HJ-10", "HJ-2", "HJ-3", "HJ-4", "HJ-7", "VMC-HJ-90W", "PM-4010A", "PM-4010BR",
+    codes = [c for c in ("HJ-1", "HJ-2", "HJ-3", "HJ-4", "HJ-7", "VMC-HJ-90W", "PM-4010A", "PM-4010BR",
                          "VMC-LFM-60-12-100S", "VMC-BS-2808S-M12", "VMC-EC-D28", "TS-0440") if c in b.counts]
     sh.text(368, y0 + 4, "PHỤ KIỆN", size=7, weight="bold")
     for k, code in enumerate(codes):
         sh.text(368, y0 - 3 - 3.6 * k, f"{code[:18]:18s} ×{b.counts[code]:3d}", size=5.0, family=MONO)
+    yy = y0 - 3 - 3.6 * len(codes) - 3
+    for ln in TEE_WARNING:
+        sh.text(368, yy, ln, size=5.2, color="#c0392b")
+        yy -= 3.9
     return sh
 
 
@@ -270,7 +275,7 @@ def sheet_loads(s, res):
              "Tầng hồi tính như tầng tiến (đề phòng để thùng đầy)",
              "",
              "CHƯA TÍNH (không có số của hãng):",
-             "  sức kẹp khớp HJ (trượt cổ ôm trên ống),",
+             "  sức kẹp khớp HJ, kể cả HJ-1 (trượt trên ống),",
              "  tải đầu đỡ PM-4010A/BR, tải con lăn,",
              "  bóp méo ống 0.8 mm tại chỗ kẹp."]
     for ln in lines:
@@ -335,7 +340,9 @@ def write_md(s, res, path):
           f"giá rỗng ≈ {tip['empty_N']:.0f} N ({tip['empty_N'] / rl.G:.0f} kgf), giá đầy ({tip['full_kg']:.0f} kg) ≈ "
           f"{tip['full_N']:.0f} N ({tip['full_N'] / rl.G:.0f} kgf). Đặt giá áp tường / bàn thao tác hoặc bắt chân xuống sàn.", "",
           "## Chưa tính (không có số của hãng)", "",
-          "- Sức kẹp khớp HJ (cổ ôm trượt trên ống), tải định mức đầu đỡ PM-4010A/BR, tải con lăn.",
+          "- Sức kẹp khớp HJ, kể cả HJ-1, trên ống inox trơn (cổ ôm trượt trên ống): thử theo mục dưới trước khi lắp hết. "
+          "Không thay HJ-1 bằng HJ-10: khớp xoay, siết hết vẫn tuột trên cột.",
+          "- Tải định mức đầu đỡ PM-4010A/BR, tải con lăn.",
           "- Bóp méo ống inox 0.8 mm tại chỗ kẹp nếu siết quá tay.", "",
           "## Thử tải trước khi dùng", "",
           "1. Chỉnh chân 2 cột giữa sao cho ống đỡ vừa chạm đáy ray (không hở, không kích ray lên).",

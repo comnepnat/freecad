@@ -5,7 +5,8 @@ pump stop at the front; bottom level returns the empty crates to the rear), same
 crate, stoppers and guide height. What changes, because only these items are available:
 
   - pipe: Vimetco VMC-SUS-D2808, stainless SUS201 Ø28 x 0.8 (instead of LP-1100);
-  - T joints at the side posts: VMC-HJ-10W (collar on a PJ-140A bushing) instead of HJ-1;
+  - T joints at the side posts: VMC-HJ-1W, bought outside the list. The HJ-10W of the list is a
+    swivel / sliding joint (collar on a PJ-140A bushing): it slips down a post even when tightened;
   - no PM-4010E middle saddle: the rails span front post -> junction (1.49 m) in one piece,
     hooked at both ends; the return rails are split in two on the junction pipe with two single
     PM-4010A hooks (outer pair ±140 at the front, inner pair ±90 at the rear), like the OP
@@ -40,12 +41,10 @@ STAINLESS = (0.80, 0.81, 0.83)
 FOOT_COLOR = (0.70, 0.71, 0.73)
 PLUG_COLOR = (0.15, 0.15, 0.16)
 PIPE_CODE = "VMC-SUS-D2808"
-TEE = "HJ-10"  # VMC-HJ-10W
+TEE = "HJ-1"  # VMC-HJ-1W: clamps the pipe itself. Not HJ-10: its collar turns and slides on a bushing
 FOOT = "VMC-LFM-60-12-100S"
 INSERT = "VMC-BS-2808S-M12"
 PLUG = "VMC-EC-D28"
-# HJ-10 = H-10 collar + 1 arm, same through-bolt hole as HJ-1 on its arm
-fr.ARMS.setdefault(TEE, fr.ARMS["HJ-1"])
 ELBOW = "VMC-HJ-90W"  # 90° elbow: post top + beam end
 ELBOW_ARM = 65.0  # arm end from the elbow corner (W81.5 = 65 + R_O)
 fr.ARMS.setdefault(ELBOW, (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0)), ((0.0, 0.0, 1.0), (0.0, 1.0, 0.0))))
@@ -104,7 +103,7 @@ class FlowRackPRSpec(fr.FlowRackSpec):
         return [(x0, x1) for x0, x1 in zip(xl[:-1], xl[1:]) if x1 - x0 > self.mid_support_over]
 
     def occupied(self, x: float) -> List[Tuple[float, float]]:
-        """Collar bands on post line x: HJ-7 guide collars (±16.5), HJ-10 rail pipe collars (±18.5)."""
+        """Collar bands on post line x: HJ-7 guide collars (±16.5), rail pipe collars (±18.5, room for HJ-10 too)."""
         out = [(z - mj.R_O, z + mj.R_O) for lv in ("feed", "return") for z in self.collars(lv, x)]
         half = mj.R_BUSH + mj.T
         if not self.is_mid(x):
@@ -263,7 +262,7 @@ class RackBuilderPR(fr.RackBuilder):
         self.add("Pipe", f"{PIPE_CODE} Ø28x0.8 L={L:.0f} ({tag})", sh, STAINLESS, "pipe")
 
     def joint(self, code: str, post, z: float, arm_deg: float):
-        """As RackBuilder.joint; the PJ-140A bushing of HJ-10 stays with the joint (no count)."""
+        """As RackBuilder.joint; a PJ-140A bushing (HJ-10) stays with its joint (no count)."""
         n0 = len(self.comps)
         super().joint(code, post, z, arm_deg)
         for c in self.comps[n0:]:

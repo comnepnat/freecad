@@ -9,20 +9,19 @@ Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, n
 | Vật tư | kg |
 |---|---:|
 | Ống inox Ø28×0.8 | 7.80 |
-| Khớp HJ (thép) | 4.32 |
-| Bạc nhựa PJ-140A | 0.10 |
+| Khớp HJ (thép) | 4.34 |
 | Chân inox + bích ren | 2.70 |
 | Bulông, đai ốc | 0.60 |
 | Nút bịt | 0.01 |
 | Tấm inox (khay cắt đôi) | 4.36 |
 | Nẹp V nhôm | 0.26 |
-| **Tổng giá (rỗng)** | **20.15** |
-| Đầy tải (4 thùng × 10.8 kg) | 63.5 |
+| **Tổng giá (rỗng)** | **20.08** |
+| Đầy tải (4 thùng × 10.8 kg) | 63.4 |
 
 ## Cách tính tải
 
 - Thùng A3 đầy **10.8 kg** = 5 thân × 2 kg (**giả định, chưa cân**, 240×50×70, xếp 1 lớp) + vỏ 0.83 kg; 2 thùng/làn, 2 làn.
-- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-10 ở 2 đầu (nửa thanh ngang G, P); tải làn chia cho 2 ống theo đòn bẩy khi thùng lệch hết về 1 bên lòng làn.
+- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-1 ở 2 đầu (nửa thanh ngang G, P); tải làn chia cho 2 ống theo đòn bẩy khi thùng lệch hết về 1 bên lòng làn.
 - Tấm giữa 2 ống đỡ: coi đáy thùng mềm, tải trải đều theo đáy (bảo thủ: đáy cứng thì gác lên 2 ống).
 - Viền chặn: lực tay đẩy 15 kgf + trọng lượng cả làn theo dốc (bỏ qua ma sát), đặt ở mép viền.
 - Cột giữa nhận phần tải của cả 2 làn.
@@ -38,7 +37,7 @@ Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, n
 | Thanh ngang G / P (nhịp 360) | 23.0 MPa | 164.7 | 0.14 | 77.6 kg |
 | Viền 15 mm chặn đầu ra (tay đẩy 15 kgf + cả làn trượt, đặt ở mép viền) | 82.6 MPa | 122.8 | 0.67 | 58.7 kg |
 | Cột giữa: nén (ứng suất) | 4.2 MPa | 164.7 | 0.03 | 514.2 kg |
-| Cột giữa: mất ổn định (Euler, hệ số 3) (chiều dài tính toán 1882 mm (K = 2)) | 285.5 N | 1134.7 | 0.25 | 49.8 kg |
+| Cột giữa: mất ổn định (Euler, hệ số 3) (chiều dài tính toán 1882 mm (K = 2)) | 285.3 N | 1134.7 | 0.25 | 49.8 kg |
 | Chân M12: tải 1 chân (giới hạn 300 kg/chân giả định) | 29.1 kg | 300.0 | 0.10 | 132.8 kg |
 
 **Quyết định:** Ống đỡ tấm: độ võng → mỗi thùng đầy tối đa **21.3 kg** (cả vỏ).
@@ -57,5 +56,6 @@ Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, n
 ## Chưa tính / phải thử
 
 - Khối lượng thân thật, đáy thùng A3 thật, độ dày tấm thật (đang giả định).
-- Sức kẹp khớp HJ, độ cứng đáy thùng.
-- Thử: làn đầy, đẩy thùng cuối; đẩy vào chặn 10 lần (thùng đầu không chúi qua viền); để đầy 4 giờ.
+- Sức kẹp khớp HJ, kể cả HJ-1, trên ống inox trơn: thử theo mục dưới trước khi lắp hết. Không thay HJ-1 bằng HJ-10: khớp xoay, siết hết vẫn tuột trên cột.
+- Độ cứng đáy thùng.
+- Thử: làn đầy, đẩy thùng cuối; đẩy vào chặn 10 lần (thùng đầu không chúi qua viền); vạch dấu lên ống sát mỗi khớp rồi để đầy 4 giờ, vạch không lệch mới đạt.

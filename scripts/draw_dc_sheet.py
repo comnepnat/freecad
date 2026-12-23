@@ -121,7 +121,7 @@ def sheet_drawing(s, b):
     dpr.sheet_frame(sh, f"GIÁ FIFO DOOR CLOSER {s.code}  (tờ 1/2)",
                     f"2 làn tấm inox dốc ngược nhau, đẩy thùng A3 nối đuôi; khay {s.sheet_l:g}×{s.tray_w:g} viền {s.rim_h:g} cắt đôi.\n"
                     f"Thùng A3 370×305×150, {s.per_lane} thùng/làn, {s.per_bin} thân/thùng. Ống inox Ø28×0.8, "
-                    "khớp VMC-HJ-2/4/10/90", scale=SCALE_TXT)
+                    "khớp VMC-HJ-1/2/4/90", scale=SCALE_TXT)
     # notes (right column)
     xn, yy = 352, 262
     sh.text(xn, yy, "GHI CHÚ GIA CÔNG", size=7, weight="bold")
@@ -146,6 +146,9 @@ def sheet_drawing(s, b):
                "   (model đáy {:.0f}×{:.0f}) trước khi cắt khay.".format(*s.bin_base)]:
         yy -= 4.1
         sh.text(xn, yy, ln, size=5.2)
+    for ln in ("9. " + dpr.TEE_WARNING[0], "   " + dpr.TEE_WARNING[1], "   " + dpr.TEE_WARNING[2]):
+        yy -= 4.1
+        sh.text(xn, yy, ln, size=5.2, color=RED)
     rows = {}
     for tag, L in b.cut_list:
         rows[L] = rows.get(L, 0) + 1
@@ -153,7 +156,7 @@ def sheet_drawing(s, b):
     sh.text(250, y0 + 4, "BẢNG CẮT ỐNG INOX Ø28", size=7, weight="bold")
     for k, (L, n) in enumerate(sorted(rows.items(), key=lambda kv: -kv[0])):
         sh.text(250, y0 - 3 - 3.6 * k, f"L ={L:7.1f}  ×{n:3d}", size=5.2, family=MONO)
-    codes = [c for c in ("HJ-10", "HJ-2", "HJ-4", "VMC-HJ-90W", "VMC-LFM-60-12-100S", "VMC-BS-2808S-M12", "VMC-EC-D28", "TS-0440", "NU-0400")
+    codes = [c for c in ("HJ-1", "HJ-2", "HJ-4", "VMC-HJ-90W", "VMC-LFM-60-12-100S", "VMC-BS-2808S-M12", "VMC-EC-D28", "TS-0440", "NU-0400")
              if c in b.counts]
     sh.text(330, y0 + 4, "PHỤ KIỆN", size=7, weight="bold")
     for k, code in enumerate(codes):
@@ -222,7 +225,7 @@ def sheet_loads(s, res):
                "Cột K = 2 (công-xôn từ sàn), hệ số 3 Euler",
                "",
                "CHƯA TÍNH (không có số của hãng):",
-               "  sức kẹp khớp HJ, độ cứng đáy thùng."]:
+               "  sức kẹp khớp HJ (kể cả HJ-1), độ cứng đáy thùng."]:
         yy -= 4.3
         sh.text(x0, yy, ln, size=5.8)
     yy -= 8
@@ -253,7 +256,7 @@ def write_md(s, res, path):
     L += ["## Cách tính tải", "",
           f"- Thùng A3 đầy **{m:.1f} kg** = {s.per_bin} thân × {s.body_kg:g} kg (**giả định, chưa cân**, {s.body_l:g}×{s.body_w:g}×"
           f"{s.body_h:g}, xếp 1 lớp) + vỏ {s.bin_kg:g} kg; {s.per_lane} thùng/làn, 2 làn.",
-          "- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-10 ở 2 đầu (nửa thanh ngang G, P); tải làn chia cho 2 ống "
+          "- Mỗi làn 1 dải tấm gác trên 2 ống đỡ Ø28 tựa khớp HJ-1 ở 2 đầu (nửa thanh ngang G, P); tải làn chia cho 2 ống "
           "theo đòn bẩy khi thùng lệch hết về 1 bên lòng làn.",
           "- Tấm giữa 2 ống đỡ: coi đáy thùng mềm, tải trải đều theo đáy (bảo thủ: đáy cứng thì gác lên 2 ống).",
           f"- Viền chặn: lực tay đẩy {rl.SHEET['push_N'] / rl.G:.0f} kgf + trọng lượng cả làn theo dốc (bỏ qua ma sát), đặt ở mép viền.",
@@ -276,8 +279,10 @@ def write_md(s, res, path):
           f"{tip['full_N'] / rl.G:.0f} kgf là nhấc chân 1 bên. Giá đặt tự do: không kéo / đẩy ngang mạnh khi rỗng.", "",
           "## Chưa tính / phải thử", "",
           "- Khối lượng thân thật, đáy thùng A3 thật, độ dày tấm thật (đang giả định).",
-          "- Sức kẹp khớp HJ, độ cứng đáy thùng.",
-          "- Thử: làn đầy, đẩy thùng cuối; đẩy vào chặn 10 lần (thùng đầu không chúi qua viền); để đầy 4 giờ."]
+          "- Sức kẹp khớp HJ, kể cả HJ-1, trên ống inox trơn: thử theo mục dưới trước khi lắp hết. "
+          "Không thay HJ-1 bằng HJ-10: khớp xoay, siết hết vẫn tuột trên cột.",
+          "- Độ cứng đáy thùng.",
+          "- Thử: làn đầy, đẩy thùng cuối; đẩy vào chặn 10 lần (thùng đầu không chúi qua viền); vạch dấu lên ống sát mỗi khớp rồi để đầy 4 giờ, vạch không lệch mới đạt."]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 

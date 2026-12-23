@@ -181,7 +181,7 @@ Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10: hình chiếu cạnh, đ�
 │   ├── plastic_joints.py  # Khớp nhựa PJ-xxx, PG-xxx, HG/UG
 │   ├── crates.py          # Thùng nhựa đặc / khay linh kiện
 │   ├── flow_rack.py       # Giá con lăn 2 tầng (tiến / hồi), khung đáy, dẫn hướng dốc
-│   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-10, đỡ giữa nhịp, chặn PM-4010BR)
+│   ├── flow_rack_pr.py    # FR-2200-1L dựng lại bằng vật tư PR (ống inox, HJ-1, đỡ giữa nhịp, chặn PM-4010BR)
 │   ├── rack_loads.py      # Tính tải an toàn 2 giá PR (ray, ống ngang, cột, chân, va đập, lật)
 │   ├── dc_rack.py         # Giá FIFO door closer 4 làn con lăn (vật tư PR)
 │   ├── dc_sheet_rack.py   # Giá door closer 2 làn tấm inox dốc ngược nhau (đẩy nối đuôi)
@@ -273,17 +273,17 @@ PR_RACKS=DC freecadcmd scripts/build_pr_racks.py
 
 Giữ nguyên quy trình, chiều dài 2200, chiều cao mặt con lăn (tầng tiến 700 → 752, OP phẳng 752; tầng hồi 360 → 284), dốc 2°, thùng H150. Thay đổi do thiếu vật tư:
 
-- `HJ-1` → `VMC-HJ-10W`; ống LP-1100 → ống inox 0.8; chân/nắp → chân inox Ø60 + bích ren, nút bịt D28.
-- Không có `PM-4010E` (đỡ giữa) → ray nhịp 1.49 m (cả 2 tầng) là **1 thanh liền**, móc 2 đầu, **giữa nhịp gác lên ống đỡ** ngay dưới đáy máng (hở 0.2 mm) trên hàng cột x = 743.5 (8 cột). Cột giữa kết thúc bằng khớp góc `VMC-HJ-90W` mang ống đỡ tầng tiến, nên ống dẫn hướng tầng tiến chạy liền phía trên; ống đỡ tầng hồi gắn `VMC-HJ-10W`.
+- Khớp T trên cột: `VMC-HJ-1W` ×14, **mua ngoài PR**. Không dùng `VMC-HJ-10W` có trong PR: khớp xoay ôm trên bạc nhựa, siết hết vẫn tuột trên cột. Ống LP-1100 → ống inox 0.8; chân/nắp → chân inox Ø60 + bích ren, nút bịt D28.
+- Không có `PM-4010E` (đỡ giữa) → ray nhịp 1.49 m (cả 2 tầng) là **1 thanh liền**, móc 2 đầu, **giữa nhịp gác lên ống đỡ** ngay dưới đáy máng (hở 0.2 mm) trên hàng cột x = 743.5 (8 cột). Cột giữa kết thúc bằng khớp góc `VMC-HJ-90W` mang ống đỡ tầng tiến, nên ống dẫn hướng tầng tiến chạy liền phía trên; ống đỡ tầng hồi gắn `VMC-HJ-1W`.
 - Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc `PM-4010A` đối đầu (ray ±140 phía trước, ±90 phía sau) như chỗ nối OP.
 - **Chặn bằng đầu đỡ chìm `PM-4010BR`** ở mọi đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi): ray treo dưới ống, ống Ø28 nhô **25 mm** trên mặt con lăn làm chặn. Bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm); giá thấp còn 857 (trước 893).
 - Không có `HJ-12` → mỗi nhịp ống dẫn hướng có `HJ-7` riêng 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ `HJ-7` xếp chồng nên ống dẫn hướng xen kẽ **87 / 48 mm** trên mặt con lăn (tầng tiến: đoạn dốc 87, OP 48; tầng hồi 48 / 87 / 48, chia 3 đoạn vì cột giữa nhịp). `HJ-7` dùng hết 20/20.
 
-![Cột giữa nhịp: HJ-90 mang ống đỡ ray tầng tiến, HJ-10 ống đỡ tầng hồi, 2 HJ-7 xếp chồng](docs/images/FR-2200-1L-PR_mid.png)
+![Cột giữa nhịp: HJ-90 mang ống đỡ ray tầng tiến, HJ-1 ống đỡ tầng hồi, 2 HJ-7 xếp chồng](docs/images/FR-2200-1L-PR_mid.png)
 ![Đầu bơm dầu: ray treo PM-4010BR, ống đỡ làm chặn](docs/images/FR-2200-1L-PR_front_stop.png)
 ![Cuối vị trí OP: PM-4010BR làm chặn](docs/images/FR-2200-1L-PR_rear_stop.png)
 
-![Chỗ nối x = 1487: 2 HJ-7 xếp chồng, HJ-10 đỡ 2 móc PM-4010A](docs/images/FR-2200-1L-PR_junction.png)
+![Chỗ nối x = 1487: 2 HJ-7 xếp chồng, HJ-1 đỡ 2 móc PM-4010A](docs/images/FR-2200-1L-PR_junction.png)
 
 **Bản vẽ 2D + tính tải:** [`docs/drawings/FR-2200-1L-PR_2D.pdf`](docs/drawings/FR-2200-1L-PR_2D.pdf) (tờ 1 bản vẽ A3 1:10, tờ 2 tính tải), bảng tính chi tiết [`docs/FR-2200-1L-PR_tinh_tai.md`](docs/FR-2200-1L-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_pr_rack.py` (tính trong `lib/rack_loads.py`).
 
@@ -317,9 +317,9 @@ Dùng tấm inox có sẵn: 1 khay 840 × 610 viền 15 mm gấp lên (bằng 2 
 - Giá 1013 × 753 × 941 mm; mặt trượt cao 933 ở đầu vào, 860 ở đầu ra; 2 thùng/làn, 5 thân/thùng xếp 1 lớp (10 thân/làn).
 - Thùng A3 thuôn: đáy (~257 rộng theo model, **chưa đo thùng thật**) chạy trong lòng làn 302, miệng 305 nằm trên thành làn. 2 làn cách nhau 54 mm để miệng thùng không va nhau khi thùng lệch hoặc xoay hết cỡ.
 - Mỗi đầu giá có 3 cột (ngoài – giữa – ngoài). Mỗi đầu làn chỉ có **1 thanh ngang ngắn nửa bề rộng giá**: G (đầu cao, 2 khớp góc `HJ-90` trên đỉnh cột) hoặc P (đầu thấp). Trước đầu vào và đầu ra không có thanh nào cao hơn mép viền tấm.
-- Mỗi dải gác trên 2 ống Ø28 dọc làn, khớp `HJ-10` xoay theo dốc trên G / P.
+- Mỗi dải gác trên 2 ống Ø28 dọc làn, khớp `HJ-1` xoay theo dốc rồi siết trên G / P.
 - Mép cắt: tán rive nẹp V20×1.5 làm thành trong của làn. Chặn đầu ra: chính viền 15 mm (giữ đáy thùng). Mặt tấm để trần, đầu vít bắt tấm phải chìm; đẩy nặng tay thì lót UHMW-PE 836 × 300 dày 1–2.
-- Vật tư PR: `HJ-10` ×12, `HJ-2` ×6, `HJ-90` ×4, `HJ-4` ×2, 6 chân + 6 bích ren, 2 nút bịt, ống 14.4 m (3 cây 6 m); ngoài PR: 36 bộ bulông M4 xuyên ống, nẹp V, rive.
+- Vật tư PR: `HJ-2` ×6, `HJ-90` ×4, `HJ-4` ×2, 6 chân + 6 bích ren, 2 nút bịt, ống 14.4 m (3 cây 6 m); ngoài PR: `VMC-HJ-1W` ×12 (thay `HJ-10W`, khớp xoay bị tuột), 36 bộ bulông M4 xuyên ống, nẹp V, rive.
 - Giả định chưa đo: tấm dày 1 mm, đáy thùng A3, thân 240 × 50 × 70, 2 kg (thùng đầy ~10.8 kg). Tải: yếu nhất là võng ống đỡ tấm → mỗi thùng đầy tối đa ~21 kg. Lực đẩy làn đầy trên inox trần ~3.5–5.7 kgf. Thùng đầu đã chạm chặn mà đẩy quá ~12 kgf ở miệng thùng thì nó chúi qua viền. Dốc 5° cố định (G − P phải ≥ 83.5 mm để khớp không chạm nhau).
 
 **Bản vẽ 2D + khối lượng + tính tải:** [`docs/drawings/DC-1010-2S-PR_2D.pdf`](docs/drawings/DC-1010-2S-PR_2D.pdf) (tờ 1 bản vẽ A3 1:10 + ghi chú gia công, tờ 2 khối lượng + tải), chi tiết [`docs/DC-1010-2S-PR_tinh_tai.md`](docs/DC-1010-2S-PR_tinh_tai.md). Tạo lại: `freecadcmd scripts/draw_dc_sheet.py`. Bảng tổng vật tư PR (`docs/PR_racks_BOM.md`) vẫn tính theo bản con lăn `DC-1530-4L-PR`.

@@ -61,8 +61,8 @@
  "track_span_mm": 1488,
  "changes_vs_FR-2200-1L": [
   "Ống LP-1100 -> ống inox VMC-SUS-D2808 Ø28x0.8",
-  "HJ-1 -> VMC-HJ-10W (khớp T cổ ôm trên bạc PJ-140A)",
-  "Không có PM-4010E: ray nhịp 1.49 m (2 tầng) là 1 thanh liền, móc 2 đầu, giữa nhịp gác lên ống đỡ ngay dưới đáy máng trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-10W",
+  "Khớp T trên cột: VMC-HJ-1W, mua ngoài PR. Không dùng VMC-HJ-10W trong PR: khớp xoay ôm trên bạc nhựa, siết hết vẫn tuột trên cột",
+  "Không có PM-4010E: ray nhịp 1.49 m (2 tầng) là 1 thanh liền, móc 2 đầu, giữa nhịp gác lên ống đỡ ngay dưới đáy máng trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-1W",
   "Đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi) treo PM-4010BR: ống đỡ nhô 25 mm trên mặt con lăn làm chặn, bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm)",
   "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
   "Không có HJ-12: mỗi nhịp ống dẫn hướng có HJ-7 riêng ở 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ HJ-7 xếp chồng, ống dẫn hướng xen kẽ 87 / 48 mm trên mặt con lăn (tầng tiến: dốc 87, OP 48; tầng hồi: 48 / 87 / 48)",
@@ -187,7 +187,6 @@
   }
  ],
  "parts_in_PR": {
-  "HJ-10": 14,
   "HJ-2": 4,
   "HJ-3": 4,
   "HJ-7": 20,
@@ -200,6 +199,7 @@
   "VMC-LFM-60-12-100S": 8
  },
  "hardware_not_in_PR": {
+  "HJ-1": 14,
   "NU-0400": 38,
   "NU-0600 (PM)": 20,
   "TS-0440": 38,
