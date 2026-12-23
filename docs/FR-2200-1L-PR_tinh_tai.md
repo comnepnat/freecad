@@ -19,8 +19,7 @@ Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, n
 | Vật tư | kg |
 |---|---:|
 | Ống inox Ø28×0.8 | 11.71 |
-| Khớp HJ (thép) | 8.09 |
-| Bạc nhựa PJ-140A | 0.12 |
+| Khớp HJ (thép) | 8.12 |
 | Máng Placon (thép) | 9.11 |
 | Con lăn (nhựa) | 4.46 |
 | Trục con lăn (thép) | 2.06 |
@@ -28,8 +27,8 @@ Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, n
 | Chân inox + bích ren | 3.60 |
 | Bulông, đai ốc | 1.07 |
 | Nút bịt | 0.03 |
-| **Tổng giá (rỗng)** | **42.37** |
-| Đầy tải (3 thùng 30 kg + 3 thùng rỗng) | 138.4 |
+| **Tổng giá (rỗng)** | **42.29** |
+| Đầy tải (3 thùng 30 kg + 3 thùng rỗng) | 138.3 |
 
 ## Kết quả (thùng 30 kg)
 
@@ -54,8 +53,8 @@ Tính từ thể tích model × khối lượng riêng (inox 7.93, thép 7.85, n
 | Ống đỡ đầu ray tầng hồi x = 1487 | 63.3 MPa | 164.7 | 0.38 | 78 kg |
 | Ống đỡ đầu ray tầng hồi x = 2167 | 39.3 MPa | 164.7 | 0.24 | 126 kg |
 | Cột: nén (ứng suất) | 10.6 MPa | 164.7 | 0.06 | 467 kg |
-| Cột: mất ổn định (lực tới hạn Euler, hệ số 3) (chiều dài tính toán 1714 mm (K = 2)) | 723.5 N | 1366.9 | 0.53 | 57 kg |
-| Chân M12: tải 1 chân (giới hạn 300 kg/chân giả định, chưa có số của hãng) | 73.8 kg | 300.0 | 0.25 | 122 kg |
+| Cột: mất ổn định (lực tới hạn Euler, hệ số 3) (chiều dài tính toán 1714 mm (K = 2)) | 723.4 N | 1366.9 | 0.53 | 57 kg |
+| Chân M12: tải 1 chân (giới hạn 300 kg/chân giả định, chưa có số của hãng) | 73.7 kg | 300.0 | 0.25 | 122 kg |
 
 **Quyết định:** Ray tầng tiến 0→1487 nếu ống giữa không chạm: ứng suất → thùng tối đa **35 kg**. Khi ống đỡ giữa chạm ray đúng, cấu kiện yếu nhất còn lại cho phép tới 57 kg.
 
@@ -74,7 +73,8 @@ Khối lượng khung ≈ 42 kg. Lực đẩy ngang làn ở độ cao 752 mm l�
 
 ## Chưa tính (không có số của hãng)
 
-- Sức kẹp khớp HJ (cổ ôm trượt trên ống), tải định mức đầu đỡ PM-4010A/BR, tải con lăn.
+- Sức kẹp khớp HJ, kể cả HJ-1, trên ống inox trơn (cổ ôm trượt trên ống): thử theo mục dưới trước khi lắp hết. Không thay HJ-1 bằng HJ-10: khớp xoay, siết hết vẫn tuột trên cột.
+- Tải định mức đầu đỡ PM-4010A/BR, tải con lăn.
 - Bóp méo ống inox 0.8 mm tại chỗ kẹp nếu siết quá tay.
 
 ## Thử tải trước khi dùng
