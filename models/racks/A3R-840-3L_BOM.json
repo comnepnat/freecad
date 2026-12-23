@@ -1,0 +1,273 @@
+{
+ "code": "A3R-840-3L",
+ "description": "Giá con lăn 3 làn, 2 tầng ngược chiều, mỗi làn 2 thùng A3 (370 dọc làn), 4 cột, ống + khớp nhôm Ø28 tồn kho, Placon PL-401F + PM-4010BR còn dư PR 20260822",
+ "based_on": "DC-1530-4L-PR (lib/dc_rack.py): 4 cột, ray treo PM-4010BR trên thanh ngang 2 đầu; ống ngăn giữa 2 làn cao ngang miệng thùng trên khớp T + ống đứng ngắn + cút L; mỗi tầng 1 ống dọc bên trên 2 cột = giằng khung + dẫn hướng mép ngoài làn biên",
+ "overall_mm": {
+  "length": 840,
+  "width": 1065,
+  "height": 936
+ },
+ "post_axis_mm": {
+  "along_x": 807.0,
+  "across_y": 1032.0
+ },
+ "post_top_mm": {
+  "trước (x = 0)": 933.5,
+  "sau (x = lp)": 933.5
+ },
+ "posts": 4,
+ "side_pipe_z": {
+  "top": 912.0,
+  "bottom": 532.0
+ },
+ "bin": {
+  "code": "A3",
+  "size_mm": [
+   370,
+   305,
+   160.0
+  ],
+  "kg_max": 5.0,
+  "per_lane": 2,
+  "per_level": 6
+ },
+ "lanes": {
+  "count": 3,
+  "pitch_mm": 349.0,
+  "guides_y_mm": [
+   0.0,
+   341.5,
+   690.5,
+   1032.0
+  ],
+  "clear_between_guides_mm": 321.0,
+  "rail_centres_from_lane_centre_mm": 85.0,
+  "rails_y_mm": [
+   [
+    90.0,
+    260.0
+   ],
+   [
+    431.0,
+    601.0
+   ],
+   [
+    772.0,
+    942.0
+   ]
+  ],
+  "usable_length_along_rollers_mm": 780.1,
+  "needed_for_bins_mm": 742.0
+ },
+ "slope_deg": 3.0,
+ "levels": {
+  "tầng trên (cấp ở sau, lấy ở trước)": {
+   "roller_top_low (lấy)": 800.0,
+   "roller_top_high (cấp)": 842.3,
+   "low_end": "trước (x = 0)",
+   "beam_z_low": 811.4,
+   "beam_z_high": 853.7,
+   "stop_pipe_top_above_roller_mm": 25.4,
+   "divider_axis_above_roller_mm": 146.4,
+   "divider_top_above_roller_mm": 160.4,
+   "side_pipe_z (giằng + dẫn hướng mép ngoài)": 912.0,
+   "side_pipe_axis_above_roller_mm": [
+    112.0,
+    69.7
+   ],
+   "bin_top_max": 1002.3
+  },
+  "tầng dưới (cấp ở trước, lấy ở sau)": {
+   "roller_top_low (lấy)": 420.0,
+   "roller_top_high (cấp)": 462.3,
+   "low_end": "sau (x = lp)",
+   "beam_z_low": 431.4,
+   "beam_z_high": 473.7,
+   "stop_pipe_top_above_roller_mm": 25.4,
+   "divider_axis_above_roller_mm": 146.4,
+   "divider_top_above_roller_mm": 160.4,
+   "side_pipe_z (giằng + dẫn hướng mép ngoài)": 532.0,
+   "side_pipe_axis_above_roller_mm": [
+    69.7,
+    112.0
+   ],
+   "bin_top_max": 622.3
+  }
+ },
+ "cross_beam_check": {
+  "span_mm": 962,
+  "load_N": 147,
+  "sag_mm": 2.7,
+  "stress_MPa": 27.3,
+  "pipe_wall_mm": 1.2,
+  "note": "tải rải đều, nhôm E = 70 GPa, ống tròn trơn"
+ },
+ "assumptions": [
+  "Ống nhôm Ø28 dày 1.2 mm (giả định, cần đo); khớp nhôm vẽ theo hình bộ khớp inox HJ tương ứng",
+  "Thùng A3 370 x 305 x 160 (Nhựa Bình Thuận), đáy côn ~292 x 255 (mô hình)",
+  "Mỗi thùng dưới 5 kg: mỗi tầng 6 thùng ≤ 30 kg",
+  "Bích ren M12: loại cho ống inox 0.8 (VMC-BS-2808S) có thể không vừa lòng ống nhôm, đo lại trước khi lắp"
+ ],
+ "cut_list_pipe": [
+  {
+   "length_mm": 962.0,
+   "qty": 6,
+   "use": [
+    "thanh giằng dưới ngang",
+    "thanh đỡ Placon tầng dưới sau (PM-4010BR + chặn + dẫn hướng)",
+    "thanh đỡ Placon tầng dưới trước (PM-4010BR + vách sau + dẫn hướng)",
+    "thanh đỡ Placon tầng trên sau (PM-4010BR + vách sau + dẫn hướng)",
+    "thanh đỡ Placon tầng trên trước (PM-4010BR + chặn + dẫn hướng)"
+   ]
+  },
+  {
+   "length_mm": 852.0,
+   "qty": 4,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 738.1,
+   "qty": 4,
+   "use": [
+    "ống ngăn làn tầng dưới",
+    "ống ngăn làn tầng trên"
+   ]
+  },
+  {
+   "length_mm": 737.0,
+   "qty": 6,
+   "use": [
+    "thanh giằng dưới dọc",
+    "ống dọc bên tầng dưới (giằng + dẫn hướng mép ngoài)",
+    "ống dọc bên tầng trên (giằng + dẫn hướng mép ngoài)"
+   ]
+  },
+  {
+   "length_mm": 65.0,
+   "qty": 8,
+   "use": [
+    "ống đứng ngắn ống ngăn làn tầng dưới",
+    "ống đứng ngắn ống ngăn làn tầng trên"
+   ]
+  }
+ ],
+ "cut_list_placon": [
+  {
+   "length_mm": 776.5,
+   "qty": 12,
+   "use": [
+    "Placon PL-401F_WM tầng dưới",
+    "Placon PL-401F_WM tầng trên"
+   ]
+  }
+ ],
+ "pipe_bars_6m": [
+  [
+   962.0,
+   962.0,
+   962.0,
+   962.0,
+   962.0,
+   962.0,
+   65.0,
+   65.0,
+   65.0
+  ],
+  [
+   852.0,
+   852.0,
+   852.0,
+   852.0,
+   738.1,
+   738.1,
+   738.1,
+   65.0,
+   65.0,
+   65.0,
+   65.0,
+   65.0
+  ],
+  [
+   738.1,
+   737.0,
+   737.0,
+   737.0,
+   737.0,
+   737.0,
+   737.0
+  ]
+ ],
+ "placon_bars_4m": [
+  [
+   776.5,
+   776.5,
+   776.5,
+   776.5,
+   776.5
+  ],
+  [
+   776.5,
+   776.5,
+   776.5,
+   776.5,
+   776.5
+  ],
+  [
+   776.5,
+   776.5
+  ]
+ ],
+ "parts": {
+  "HJ-10": {
+   "qty": 24,
+   "name": "Khớp chữ T cổ ôm (nhôm, tương đương VMC-HJ-10W)"
+  },
+  "HJ-2": {
+   "qty": 4,
+   "name": "Khớp góc 3 chiều (nhôm, tương đương VMC-HJ-2W)"
+  },
+  "NU-0400": {
+   "qty": 48,
+   "name": "Đai ốc M4"
+  },
+  "NU-0600": {
+   "qty": 48,
+   "name": "Đai ốc M6 (đi kèm bộ khớp)"
+  },
+  "PL-401F_WM": {
+   "qty": 12,
+   "name": "Placon 40 PL-401F_WM (còn dư PR 20260822)"
+  },
+  "PM-4010BR": {
+   "qty": 24,
+   "name": "Đầu đỡ Placon PM-4010BR (còn dư PR 20260822)"
+  },
+  "TS-0440": {
+   "qty": 48,
+   "name": "Bulông M4x40 xuyên ống (chống trượt)"
+  },
+  "VMC-BS-2808S-M12": {
+   "qty": 4,
+   "name": "Bích ren M12 lồng trong ống (chọn loại vừa lòng ống nhôm)"
+  },
+  "VMC-EC-D28": {
+   "qty": 4,
+   "name": "Nút bịt đầu ống D28"
+  },
+  "VMC-HJ-90W": {
+   "qty": 8,
+   "name": "Cút L 90° (nhôm, tương đương VMC-HJ-90W)"
+  },
+  "VMC-LFM-60-12-100S": {
+   "qty": 4,
+   "name": "Chân Ø60 M12 L100"
+  },
+  "WB-0625": {
+   "qty": 48,
+   "name": "Bulông M6x25 (đi kèm bộ khớp)"
+  }
+ },
+ "through_bolt_holes_in_pipes": 48
+}

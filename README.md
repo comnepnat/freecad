@@ -329,3 +329,26 @@ Dùng tấm inox có sẵn: 1 khay 840 × 610 viền 15 mm gấp lên (bằng 2 
 ![Bản vẽ 2D DC tấm](docs/drawings/DC-1010-2S-PR_2D.png)
 
 Ốc vít ngoài PR (mua lẻ): bulông M4×40 xuyên ống chống trượt (74 bộ) và bulông M6 bắt đầu đỡ PM-4010A ở FR (20 bộ) — chi tiết trong `docs/PR_racks_BOM.md`.
+
+## 14. `A3R-840-3L` — giá con lăn 3 làn × 2 tầng ngược chiều cho thùng A3 (4 cột, ống + khớp nhôm tồn kho)
+
+![A3R-840-3L](docs/images/A3R-840-3L_iso.png)
+
+Bản vẽ 2D có kích thước (A3, tỉ lệ 1:10, hình chiếu cạnh / đứng / bằng + bảng cắt, vật tư): [docs/drawings/A3R-840-3L_2D.pdf](docs/drawings/A3R-840-3L_2D.pdf). File lắp `models/racks/A3R-840-3L.step` / `.FCStd`, vật tư + bảng cắt trong `A3R-840-3L_BOM.json`. Tham số trong `lib/a3_rack.py` (`A3RackSpec`).
+
+```bash
+freecadcmd scripts/build_a3_rack.py                       # dựng + kiểm tra va chạm + xuất + bản vẽ (~20 phút)
+A3_DRAW_ONLY=1 A3_PROJ_CACHE=/tmp/a3.pkl freecadcmd scripts/build_a3_rack.py   # chỉ vẽ lại 2D (dùng lại hình chiếu)
+```
+
+- **Vật tư:** ống nhôm Ø28 và khớp nhôm còn thừa, cùng chức năng / hình dạng với bộ inox Vimetco: `HJ-2` (4 góc khung đáy), `HJ-10` (khớp T: thanh ngang, ống dọc bên, chân ống ngăn làn) và 8 cút L 90° kiểu `VMC-HJ-90W` (đầu ống ngăn giữa 2 làn). Mô hình vẽ khớp theo hình bộ inox. Placon `PL-401F_WM` và `PM-4010BR` lấy phần còn dư của PR 20260822: cần 12 đoạn ray (3 thanh 4 m) và 24 cái `PM-4010BR`, trong khi PR còn dư 6 thanh và 26 cái.
+- **Kích thước:** dài 840 × rộng 1065 × cao 936. **Chỉ 4 cột ở 4 góc**, khoảng cột 807 × 1032: khung đáy kín z = 150. Mỗi tầng, mỗi bên có **1 ống dọc nằm ngang nối 2 cột** (z 532 tầng dưới, 912 tầng trên), cao ngang hông thùng: vừa là giằng dọc của khung bên, vừa là dẫn hướng mép ngoài của làn biên (cách hông thùng ≥ 8). Vì vậy cột đứng sát thùng và giá hẹp lại.
+- **Làn tách biệt:** 3 làn bước 349. Giữa 2 làn có 1 ống ngăn Ø28 (2 ống mỗi tầng) cao ngang miệng thùng: tâm ống 146, đỉnh 160 trên mặt con lăn; lòng giữa 2 ống ngăn 321 (thùng 305 + 8 mỗi bên). Mép ngoài 2 làn biên dùng luôn ống dọc bên trên cột (không có làn bên cạnh nên không cần ống ngăn cao). Ray Placon của 2 làn biên xích vào 8 mm để đầu đỡ `PM-4010BR` tránh khớp `HJ-10` trên cột. 2 ray Placon mỗi làn, tâm cách 170 (đáy thùng côn ~255). Mỗi làn 2 thùng A3 370 × 305 × 160 (cạnh 370 dọc làn).
+- **2 tầng ngược chiều, dốc 3°**, cả 2 tầng chứa thùng đầy (dưới 5 kg/thùng):
+  - tầng trên: cấp ở phía sau (mặt con lăn 842), lấy ở phía trước (800);
+  - tầng dưới: cấp ở phía trước (462), lấy ở phía sau (420). Khe cấp thùng phía trước: miệng thùng tầng dưới 620 → đáy ray tầng trên 757, hở ~137 mm.
+- **Mỗi đầu mỗi tầng 1 thanh ngang** suốt bề ngang (HJ-10 trên 2 cột), ray treo `PM-4010BR`: thanh Ø28 nhô 25 mm trên mặt con lăn, là chặn ở đầu thấp và vách sau ở đầu cao. Mỗi đầu ống ngăn: khớp T `HJ-10` trên thanh ngang, xoay vuông góc mặt con lăn → ống đứng ngắn (65) → cút L 90° → ống ngăn chạy song song mặt con lăn. Ống lồng của khớp T và của cút L mỗi bên dài 65 mm, nên ống ngăn không hạ thấp hơn ~141 mm được (khe hở giữa 2 ống lồng đang để 5 mm, `riser_gap`).
+- **Kiểm tra thanh ngang nhôm** (nhịp 962, 6 thùng × 5 kg / 2 đầu ≈ 147 N, ống dày 1.2): võng ~2.7 mm, ứng suất ~27 MPa. Nếu thùng nặng hơn hoặc ống mỏng hơn thì thêm cột giữa.
+- **Giả định cần kiểm tra:** ống nhôm dày 1.2 mm (đo lại); bích ren M12 dưới chân là loại cho ống inox 0.8, có thể không vừa lòng ống nhôm; thùng A3 côn theo mô hình (đáy ~292 × 255).
+
+![Góc trước: thanh ngang 2 tầng, PM-4010BR, khớp T + ống đứng + cút L của ống ngăn làn, ống dọc bên trên cột](docs/images/A3R-840-3L_front_detail.png)
