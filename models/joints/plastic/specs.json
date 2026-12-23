@@ -1,0 +1,386 @@
+{
+ "parts": [
+  {
+   "code": "PJ-104C",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 48.4,
+   "catalogue_g": 47.0,
+   "bbox": [
+    72.0,
+    72.0,
+    66.0
+   ],
+   "note": "Plastic joint top flat type: 3 sockets (X, Y, -Z), h 66, depth 30",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-104D",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 42.0,
+   "catalogue_g": 45.51,
+   "bbox": [
+    66.0,
+    66.0,
+    66.0
+   ],
+   "note": "Plastic joint 3-way type: 4 sockets (X, Y, ±Z), h 66, depth 30",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-104S",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 12.6,
+   "catalogue_g": 11.39,
+   "bbox": [
+    64.0,
+    32.0,
+    33.5
+   ],
+   "note": "Sleeve for HJ-10/11/20, Ø28 x 64",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-105",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 35.5,
+   "catalogue_g": 33.1,
+   "bbox": [
+    67.0,
+    34.0,
+    67.0
+   ],
+   "note": "Plastic joint L type: 2 sockets, h 67, depth 30",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-109",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 19.6,
+   "catalogue_g": 22.43,
+   "bbox": [
+    50.0,
+    32.9,
+    59.2
+   ],
+   "note": "Double clip for 2 parallel pipes, 50 long, pitch 34",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-110C",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 3.4,
+   "catalogue_g": 3.08,
+   "bbox": [
+    27.6,
+    27.6,
+    19.0
+   ],
+   "note": "Pipe inner cap for Logiform pipe, head Ø27.6, h 19",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định; vây Ø26.3 (lòng ống LP-1100)",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-110S",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 3.4,
+   "catalogue_g": 3.61,
+   "bbox": [
+    28.5,
+    28.5,
+    19.0
+   ],
+   "note": "Pipe inner cap for stainless pipe, head Ø28.5, h 19",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định; vây Ø25.9",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-113",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 12.0,
+   "catalogue_g": 12.7,
+   "bbox": [
+    34.0,
+    66.4,
+    31.6
+   ],
+   "note": "Pipe clamp with top tab (66 x 34), hole Ø4.5",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-113B",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 10.8,
+   "catalogue_g": 12.7,
+   "bbox": [
+    34.0,
+    65.5,
+    33.1
+   ],
+   "note": "Plate support bracket: clip + side tab at pipe centre (66 x 34)",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định; tai ngang tâm ống",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-118",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 31.0,
+   "catalogue_g": 28.92,
+   "bbox": [
+    64.0,
+    34.0,
+    66.0
+   ],
+   "note": "Plastic joint 2-way: through collar h 66 + 1 socket depth 30",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-138B",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 3.4,
+   "catalogue_g": 4.36,
+   "bbox": [
+    20.0,
+    31.3,
+    39.6
+   ],
+   "note": "Name plate hanger, width 20, h 38",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-138C",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 2.7,
+   "catalogue_g": 3.29,
+   "bbox": [
+    33.1,
+    33.2,
+    17.0
+   ],
+   "note": "Tapered edge ring Ø28, h 17, split",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-138S",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 4.2,
+   "catalogue_g": 4.25,
+   "bbox": [
+    20.0,
+    32.0,
+    29.1
+   ],
+   "note": "Horizontal holder 32 x 20 x 29",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-140A",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 5.9,
+   "catalogue_g": 5.98,
+   "bbox": [
+    36.0,
+    31.4,
+    32.9
+   ],
+   "note": "Sleeve for HJ-10/11/20, Ø28 x 36, split",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-141",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 2.9,
+   "catalogue_g": 3.75,
+   "bbox": [
+    12.0,
+    40.2,
+    32.1
+   ],
+   "note": "Plastic sleeve ring for HJ-10/11/20, h 12, bolt ears",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-146",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 9.9,
+   "catalogue_g": 11.05,
+   "bbox": [
+    34.0,
+    56.2,
+    26.0
+   ],
+   "note": "Plastic hinge / cradle, width 34, h 26, 2 feet",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-149",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 4.7,
+   "catalogue_g": 5.09,
+   "bbox": [
+    31.6,
+    31.6,
+    20.0
+   ],
+   "note": "Pipe outer cap Ø28, h 20",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-159",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 22.5,
+   "catalogue_g": 19.32,
+   "bbox": [
+    33.2,
+    33.2,
+    66.0
+   ],
+   "note": "Plastic joint hook: socket on a clip, h 66, depth 30",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PJ-180",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 11.5,
+   "catalogue_g": 12.69,
+   "bbox": [
+    49.0,
+    8.0,
+    72.0
+   ],
+   "note": "Band hook 49 x 69",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định; không gắn trên ống",
+   "site_codes": []
+  },
+  {
+   "code": "PG-199",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 6.7,
+   "catalogue_g": 6.11,
+   "bbox": [
+    15.0,
+    31.3,
+    72.0
+   ],
+   "note": "Plastic divider: clip width 15 + blade, h 72",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định; bản vẽ ghi PJ-199",
+   "site_codes": [
+    "PJ-199"
+   ]
+  },
+  {
+   "code": "PG-202",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 14.8,
+   "catalogue_g": 18.25,
+   "bbox": [
+    15.0,
+    33.1,
+    142.0
+   ],
+   "note": "Plastic divider: ring clamp + blade, h 142",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định; bản vẽ ghi PJ-202",
+   "site_codes": [
+    "PJ-202"
+   ]
+  },
+  {
+   "code": "PG-2870A",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 21.3,
+   "catalogue_g": 23.39,
+   "bbox": [
+    70.0,
+    42.0,
+    84.0
+   ],
+   "note": "Panel guide U type 70 x 36 x 84, 2 rivets Ø5.1",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "PG-2870B",
+   "group": "plastic",
+   "material": "abs",
+   "mass_g": 15.5,
+   "catalogue_g": 17.5,
+   "bbox": [
+    70.0,
+    36.0,
+    75.0
+   ],
+   "note": "Panel guide L type 70 x 36 x 75, 2 rivets Ø5.1",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "HG-0165A",
+   "group": "plastic",
+   "material": "elastomer",
+   "mass_g": 28.7,
+   "catalogue_g": 30.33,
+   "bbox": [
+    22.0,
+    172.0,
+    38.0
+   ],
+   "note": "Handle guide (elastomer): ring width 22, length 165, eye Ø6.2",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  },
+  {
+   "code": "UG-0165",
+   "group": "plastic",
+   "material": "urethane",
+   "mass_g": 41.0,
+   "catalogue_g": 43.83,
+   "bbox": [
+    25.0,
+    173.0,
+    40.0
+   ],
+   "note": "Urethane handle guide: ring width 25, length 165, eye Ø6.2",
+   "assumed": "giữ kích thước ghi trên bản vẽ; thành nhựa ~2-3 mm và chi tiết nhỏ là giả định",
+   "site_codes": []
+  }
+ ],
+ "skipped": {
+  "AJ-01C": "chi tiết nhôm đúc cho nhôm định hình (ảnh catalogue), không phải khớp nhựa cho ống Ø28"
+ }
+}

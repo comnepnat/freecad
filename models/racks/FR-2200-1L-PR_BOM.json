@@ -1,0 +1,240 @@
+{
+ "code": "FR-2200-1L-PR",
+ "based_on": "FR-2200-1L (models/racks/FR-2200-1L*): cùng quy trình, chiều cao, độ dốc, thùng H150",
+ "overall_mm": {
+  "length": 2200,
+  "width": 505,
+  "height": 857
+ },
+ "post_top_mm": {
+  "0": 807.7,
+  "743.5": 632.7,
+  "1487": 857.2,
+  "2167": 819.4
+ },
+ "post_lines_x_mm": [
+  0.0,
+  743.5,
+  1487.0,
+  2167.0
+ ],
+ "mid_support_lines_x_mm": [
+  743.5
+ ],
+ "levels": {
+  "feed (tầng trên, tiến)": {
+   "roller_top_front": 700.0,
+   "roller_top_rear": 751.9,
+   "guide_above_roller_mm": [
+    48.0,
+    87.0
+   ],
+   "stopper_z": 711.4,
+   "stopper": "ống đỡ ray PM-4010BR (đầu thấp)",
+   "stopper_pipe_top_above_roller_mm": 25.4,
+   "mid_support_z": [
+    667.7
+   ]
+  },
+  "return (tầng dưới, hồi)": {
+   "roller_top_front": 360.0,
+   "roller_top_rear": 284.3,
+   "guide_above_roller_mm": [
+    48.0,
+    87.0
+   ],
+   "stopper_z": 295.7,
+   "stopper": "ống đỡ ray PM-4010BR (đầu thấp)",
+   "stopper_pipe_top_above_roller_mm": 25.4,
+   "mid_support_z": [
+    275.8
+   ]
+  }
+ },
+ "op_station": {
+  "flat_from_x": 1487.0,
+  "roller_top": 751.9,
+  "rear_stopper_z": 763.3,
+  "rear_stopper_pipe_top_above_roller_mm": 25.4
+ },
+ "slope_deg": 2.0,
+ "track_span_mm": 1488,
+ "changes_vs_FR-2200-1L": [
+  "Ống LP-1100 -> ống inox VMC-SUS-D2808 Ø28x0.8",
+  "Khớp T trên cột: VMC-HJ-1W, mua ngoài PR. Không dùng VMC-HJ-10W trong PR: khớp xoay ôm trên bạc nhựa, siết hết vẫn tuột trên cột",
+  "Không có PM-4010E: ray nhịp 1.49 m (2 tầng) là 1 thanh liền, móc 2 đầu, giữa nhịp gác lên ống đỡ ngay dưới đáy máng trên hàng cột x = 743.5; cột giữa kết thúc bằng VMC-HJ-90W mang ống đỡ tầng tiến, ống đỡ tầng hồi trên VMC-HJ-1W",
+  "Đầu thấp của ray (vị trí bơm dầu, cuối vị trí OP, cuối tầng hồi) treo PM-4010BR: ống đỡ nhô 25 mm trên mặt con lăn làm chặn, bỏ 3 thanh chặn riêng (trước cao 117 / 124 / 77 mm)",
+  "Ray tầng hồi chia 2 đoạn, nối trên thanh đỡ x = 1487 bằng 2 móc PM-4010A đối đầu (ray ±140 phía trước, ±90 phía sau)",
+  "Không có HJ-12: mỗi nhịp ống dẫn hướng có HJ-7 riêng ở 2 đầu; chỗ 2 nhịp gặp nhau trên 1 cột, 2 cổ HJ-7 xếp chồng, ống dẫn hướng xen kẽ 87 / 48 mm trên mặt con lăn (tầng tiến: dốc 87, OP 48; tầng hồi: 48 / 87 / 48)",
+  "Chân AD-3012SS + CN-3010MS -> chân inox VMC-LFM-60-12-100S + bích ren VMC-BS-2808S-M12",
+  "Nắp PJ-110C -> nút bịt VMC-EC-D28"
+ ],
+ "cut_list_pipe": [
+  {
+   "length_mm": 1349.9,
+   "qty": 2,
+   "use": [
+    "thanh dẫn hướng tầng tiến"
+   ]
+  },
+  {
+   "length_mm": 775.7,
+   "qty": 2,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 737.9,
+   "qty": 2,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 726.2,
+   "qty": 2,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 673.5,
+   "qty": 4,
+   "use": [
+    "thanh giằng dưới dọc"
+   ]
+  },
+  {
+   "length_mm": 610.0,
+   "qty": 2,
+   "use": [
+    "thanh giằng dưới dọc"
+   ]
+  },
+  {
+   "length_mm": 605.9,
+   "qty": 4,
+   "use": [
+    "thanh dẫn hướng tầng hồi"
+   ]
+  },
+  {
+   "length_mm": 551.2,
+   "qty": 2,
+   "use": [
+    "cột"
+   ]
+  },
+  {
+   "length_mm": 542.4,
+   "qty": 2,
+   "use": [
+    "thanh dẫn hướng tầng hồi"
+   ]
+  },
+  {
+   "length_mm": 542.0,
+   "qty": 2,
+   "use": [
+    "thanh dẫn hướng tầng tiến"
+   ]
+  },
+  {
+   "length_mm": 402.0,
+   "qty": 12,
+   "use": [
+    "thanh giằng dưới ngang",
+    "thanh đỡ Placon tầng hồi nối 2 đoạn ray",
+    "thanh đỡ Placon tầng hồi sau + chặn (PM-4010BR)",
+    "thanh đỡ Placon tầng hồi trước",
+    "thanh đỡ Placon tầng tiến nối OP",
+    "thanh đỡ Placon tầng tiến sau + chặn (PM-4010BR)",
+    "thanh đỡ Placon tầng tiến trước + chặn (PM-4010BR)",
+    "thanh đỡ giữa nhịp tầng hồi",
+    "thanh đỡ giữa nhịp tầng tiến (đỉnh cột, HJ-90)"
+   ]
+  }
+ ],
+ "cut_list_placon": [
+  {
+   "length_mm": 1455.9,
+   "qty": 2,
+   "use": [
+    "Placon PL-401F_WM tầng hồi (đoạn 1)"
+   ]
+  },
+  {
+   "length_mm": 1454.5,
+   "qty": 2,
+   "use": [
+    "Placon PL-401F_WM tầng tiến (đoạn dốc)"
+   ]
+  },
+  {
+   "length_mm": 648.2,
+   "qty": 2,
+   "use": [
+    "Placon PL-401F_WM tầng tiến (đoạn phẳng OP)"
+   ]
+  },
+  {
+   "length_mm": 647.0,
+   "qty": 2,
+   "use": [
+    "Placon PL-401F_WM tầng hồi (đoạn 2)"
+   ]
+  }
+ ],
+ "parts_in_PR": {
+  "HJ-2": 4,
+  "HJ-3": 4,
+  "HJ-7": 20,
+  "PL-401F_WM": 8,
+  "PM-4010A": 10,
+  "PM-4010BR": 6,
+  "VMC-BS-2808S-M12": 8,
+  "VMC-EC-D28": 6,
+  "VMC-HJ-90W": 2,
+  "VMC-LFM-60-12-100S": 8
+ },
+ "hardware_not_in_PR": {
+  "HJ-1": 14,
+  "NU-0400": 38,
+  "NU-0600 (PM)": 20,
+  "TS-0440": 38,
+  "WB-0612": 10,
+  "WB-0640": 10
+ },
+ "hardware_with_joint_sets": {
+  "NU-0600": 78,
+  "WB-0625": 78
+ },
+ "pm_fasteners": [
+  {
+   "mount": "PM-4010A",
+   "fastener": "NU-0600",
+   "use": "bắt máng Placon",
+   "qty": 10
+  },
+  {
+   "mount": "PM-4010A",
+   "fastener": "NU-0600",
+   "use": "kẹp ống",
+   "qty": 10
+  },
+  {
+   "mount": "PM-4010A",
+   "fastener": "WB-0612",
+   "use": "bắt máng Placon",
+   "qty": 10
+  },
+  {
+   "mount": "PM-4010A",
+   "fastener": "WB-0640",
+   "use": "kẹp ống",
+   "qty": 10
+  }
+ ],
+ "through_bolt_holes_in_pipes": 38
+}
