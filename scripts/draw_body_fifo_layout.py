@@ -1,4 +1,5 @@
-"""Layout of the FIFO roller rack for H150 body crates: 2 lanes side by side, 8 crates per lane.
+"""Layout of the FIFO roller rack for H150 body crates: 2 lanes side by side,
+2 levels, 8 crates per lane and level, all in the same direction.
 
 Crate 610 x 420 x 150 (25 kg) turned across the lane: 420 along the travel, 610 across.
 Boltless slotted posts + beams, roller track with its own beam hooks. Writes an A3 sheet 1:20
@@ -17,9 +18,10 @@ GUIDE = 25       # guide pipe diameter
 PITCH = 740      # lane pitch (130 mm between crates: room for a hand on the handles)
 OUTER = 75       # crate <-> post
 SLOPE = 0.03
-Z_OUT = 700      # roller top at the exit
+LEVELS = (350, 850)  # roller top at the exit, lower / upper level
+Z_OUT = LEVELS[-1]
 # ---- frame (envelope sizes, the supplier's own profiles apply)
-PW, PD, PH = 70, 60, 1000   # post: across, along, height
+PW, PD, PH = 70, 60, 1200   # post: across, along, height
 BH, BD = 80, 40             # beam
 LINES = [30, 1190, 2350, 3510]
 DEPTH = 3540
@@ -34,10 +36,11 @@ CLEAR = 2 * OUTER + CW + PITCH         # between the posts
 WIDTH = CLEAR + 2 * PW
 LANE_Y = [PW + OUTER + CW / 2 + i * PITCH for i in range(LANES)]
 FREE = RAIL1 - X0 - N * CL
+GAP = LEVELS[1] - 12 - BH - (LEVELS[0] + CH)  # lower crate rim <-> upper beam at the exit
 
 
-def zr(x):
-    return Z_OUT + SLOPE * (x - X0)
+def zr(x, z_out=Z_OUT):
+    return z_out + SLOPE * (x - X0)
 
 
 # ---- load numbers (Placon PL-401F section as reference: I 19858 mm4, c 21.34 mm, fy 205)
@@ -48,7 +51,7 @@ def loads():
     sag = 5 * w * span ** 4 / (384 * 200e3 * 19858)
     v = math.sqrt(2 * 9.81 * (SLOPE - 0.015) * (N - 1) * CL / 1000)
     beam = LANES * KG * span / CL
-    return dict(span=span, sig=sig, sag=sag, v=v, beam=beam, total=LANES * N * KG)
+    return dict(span=span, sig=sig, sag=sag, v=v, beam=beam, level=LANES * N * KG, total=len(LEVELS) * LANES * N * KG)
 
 
 BLUE, ORANGE, GREY, CRATE, RED, INK = "#1f3f9a", "#e2571e", "#8a9099", "#5b8fd6", "#c0392b", "#1b1f24"
@@ -163,41 +166,43 @@ def side(s, ox, oz, k):
     X, Z = (lambda x: ox + x * k), (lambda z: oz - z * k)
     s.line(X(-AISLE), Z(0), X(DEPTH + AISLE), Z(0), INK, 0.35)
     for a, b in zip(LINES[:-1], LINES[1:]):  # side bracing under the lanes
-        for z in (120, 560):
+        for z in (120, 1150):
             s.rect(X(a), Z(z + 15), (b - a) * k, 30 * k, "#7f93cc", BLUE, 0.1)
     for i, (a, b) in enumerate(zip(LINES[:-1], LINES[1:])):
-        z0, z1 = (135, 545) if i % 2 == 0 else (545, 135)
+        z0, z1 = (135, 1135) if i % 2 == 0 else (1135, 135)
         s.line(X(a), Z(z0), X(b), Z(z1), BLUE, 0.9)
-    for i, x in enumerate(LINES):
-        end = i in (0, len(LINES) - 1)
-        top = zr(x) - (12 if end else TRACK_H)
-        s.rect(X(x - BD / 2), Z(top), BD * k, BH * k, ORANGE, "#8c3410", 0.12)
-        if end:
-            s.rect(X(x - BD / 2), Z(120 + BH / 2), BD * k, BH * k, ORANGE, "#8c3410", 0.12)
-    s.poly([(X(RAIL0), Z(zr(RAIL0) - 6)), (X(RAIL1), Z(zr(RAIL1) - 6)), (X(RAIL1), Z(zr(RAIL1) - TRACK_H)), (X(RAIL0), Z(zr(RAIL0) - TRACK_H))],
-           "#d8dce1", GREY, 0.12)
-    for j in range(int((RAIL1 - RAIL0) / 60)):
-        x = RAIL0 + 30 + j * 60
-        s.circ(X(x), Z(zr(x) - 14), 14 * k, "#fff", "#6b727b", 0.12)
-    a = math.atan(SLOPE)
-    for n in range(N):
-        def P(u, v, x0=X0 + 4 + n * CL):
-            return X(x0 + u * math.cos(a) - v * math.sin(a)), Z(zr(x0) + u * math.sin(a) + v * math.cos(a))
-        s.poly([P(11, 0), P(CL - 11, 0), P(CL - 6, CH - 10), P(6, CH - 10)], CRATE, "#27548f", 0.2, 'fill-opacity="0.35"')
-        s.poly([P(0, CH - 10), P(CL, CH - 10), P(CL, CH), P(0, CH)], CRATE, "#27548f", 0.2, 'fill-opacity="0.6"')
-        s.poly([P(155, 88), P(265, 88), P(265, 118), P(155, 118)], "#fff", "#27548f", 0.12)
-    s.poly([(X(RAIL0), Z(zr(RAIL0) + GUIDE_Z + 12)), (X(RAIL1), Z(zr(RAIL1) + GUIDE_Z + 12)),
-            (X(RAIL1), Z(zr(RAIL1) + GUIDE_Z - 13)), (X(RAIL0), Z(zr(RAIL0) + GUIDE_Z - 13))], ORANGE, "#8c3410", 0.12)
-    s.rect(X(X0 - 8), Z(zr(X0) + STOP_H), 8 * k, (STOP_H + 40) * k, INK, INK, 0.1)
+    for zo in LEVELS:
+        for i, x in enumerate(LINES):
+            end = i in (0, len(LINES) - 1)
+            top = zr(x, zo) - (12 if end else TRACK_H)
+            s.rect(X(x - BD / 2), Z(top), BD * k, BH * k, ORANGE, "#8c3410", 0.12)
+        s.poly([(X(RAIL0), Z(zr(RAIL0, zo) - 6)), (X(RAIL1), Z(zr(RAIL1, zo) - 6)), (X(RAIL1), Z(zr(RAIL1, zo) - TRACK_H)), (X(RAIL0), Z(zr(RAIL0, zo) - TRACK_H))],
+               "#d8dce1", GREY, 0.12)
+        for j in range(int((RAIL1 - RAIL0) / 60)):
+            x = RAIL0 + 30 + j * 60
+            s.circ(X(x), Z(zr(x, zo) - 14), 14 * k, "#fff", "#6b727b", 0.12)
+        a = math.atan(SLOPE)
+        for n in range(N):
+            def P(u, v, x0=X0 + 4 + n * CL):
+                return X(x0 + u * math.cos(a) - v * math.sin(a)), Z(zr(x0, zo) + u * math.sin(a) + v * math.cos(a))
+            s.poly([P(11, 0), P(CL - 11, 0), P(CL - 6, CH - 10), P(6, CH - 10)], CRATE, "#27548f", 0.2, 'fill-opacity="0.35"')
+            s.poly([P(0, CH - 10), P(CL, CH - 10), P(CL, CH), P(0, CH)], CRATE, "#27548f", 0.2, 'fill-opacity="0.6"')
+            s.poly([P(155, 88), P(265, 88), P(265, 118), P(155, 118)], "#fff", "#27548f", 0.12)
+        s.poly([(X(RAIL0), Z(zr(RAIL0, zo) + GUIDE_Z + 12)), (X(RAIL1), Z(zr(RAIL1, zo) + GUIDE_Z + 12)),
+                (X(RAIL1), Z(zr(RAIL1, zo) + GUIDE_Z - 13)), (X(RAIL0), Z(zr(RAIL0, zo) + GUIDE_Z - 13))], ORANGE, "#8c3410", 0.12)
+        s.rect(X(X0 - 8), Z(zr(X0, zo) + STOP_H), 8 * k, (STOP_H + 40) * k, INK, INK, 0.1)
     for x in LINES:
         s.rect(X(x - PD / 2), Z(PH), PD * k, PH * k, BLUE, "#0f2358", 0.12, 'fill-opacity="0.85"')
         s.rect(X(x - 60), Z(6), 120 * k, 6 * k, BLUE, "#0f2358", 0.12)
-    s.arrow(X(2150), Z(1090), X(1400), Z(1090), "#1f7a3a", 0.6, 2.4)
-    s.text(X(1775), Z(1130), f"dốc {SLOPE * 100:g}% (chỉnh 2–4%)", 2.8, "middle", "#1f7a3a", True)
-    z_in = zr(X0 + N * CL)
-    s.dim_v(Z(0), Z(Z_OUT), X(-120), f"{Z_OUT} mặt con lăn", X(30))
-    s.dim_v(Z(0), Z(Z_OUT + CH), X(-330), f"{Z_OUT + CH} miệng thùng", X(0))
-    s.dim_v(Z(0), Z(z_in), X(DEPTH + 180), f"{z_in:.0f} mặt con lăn", X(DEPTH - 30))
+    s.arrow(X(2150), Z(1290), X(1400), Z(1290), "#1f7a3a", 0.6, 2.4)
+    s.text(X(1775), Z(1330), f"dốc {SLOPE * 100:g}% (chỉnh 2–4%)", 2.8, "middle", "#1f7a3a", True)
+    lo, hi = LEVELS
+    zi = [zr(X0 + N * CL, z) for z in LEVELS]
+    s.dim_v(Z(0), Z(lo), X(-120), f"{lo}", X(30))
+    s.dim_v(Z(lo), Z(hi), X(-120), f"{hi - lo}", X(30))
+    s.dim_v(Z(0), Z(hi + CH), X(-330), f"{hi + CH} miệng thùng tầng trên", X(0))
+    s.dim_v(Z(0), Z(zi[0]), X(DEPTH + 180), f"{zi[0]:.0f}", X(DEPTH - 30))
+    s.dim_v(Z(zi[0]), Z(zi[1]), X(DEPTH + 180), f"{zi[1] - zi[0]:.0f}", X(DEPTH - 30))
     s.dim_v(Z(0), Z(PH), X(DEPTH + 390), f"{PH} cột", X(DEPTH))
     y = Z(0)
     for a_, b_ in zip(LINES[:-1], LINES[1:]):
@@ -209,28 +214,34 @@ def front(s, ox, oz, k, z_min=0, dims=True, detail=False):
     X, Z = (lambda y: ox + y * k), (lambda z: oz - (z - z_min) * k)
     if not detail:
         s.line(X(-150), Z(0), X(WIDTH + 150), Z(0), INK, 0.35)
-        s.rect(X(PW), Z(120 + BH / 2), CLEAR * k, BH * k, ORANGE, "#8c3410", 0.12)
-    for yc in LANE_Y:
-        crate_end(s, yc, Z_OUT, k, X, Z)
-        for e in (-1, 1):
-            y = yc + e * (CW / 2 + SIDE + GUIDE / 2)
-            s.line(X(y), Z(Z_OUT + GUIDE_Z), X(y), Z(Z_OUT - 12), "#8c3410", 0.5)
-            s.circ(X(y), Z(Z_OUT + GUIDE_Z), GUIDE / 2 * k, ORANGE, "#8c3410", 0.15)
-        for d in RAIL_Y:
-            s.rect(X(yc + d - 20), Z(Z_OUT - 6), 40 * k, (TRACK_H - 6) * k, "#d8dce1", GREY, 0.12)
-            s.rect(X(yc + d - 14), Z(Z_OUT), 28 * k, 20 * k, "#fff", "#6b727b", 0.12)
-    s.rect(X(PW), Z(Z_OUT - 12), CLEAR * k, BH * k, ORANGE, "#8c3410", 0.12, 'fill-opacity="0.75"')
+    top_z = Z_OUT + 300 if detail else PH
+    for zo in ((Z_OUT,) if detail else LEVELS):
+        for yc in LANE_Y:
+            crate_end(s, yc, zo, k, X, Z)
+            for e in (-1, 1):
+                y = yc + e * (CW / 2 + SIDE + GUIDE / 2)
+                s.line(X(y), Z(zo + GUIDE_Z), X(y), Z(zo - 12), "#8c3410", 0.5)
+                s.circ(X(y), Z(zo + GUIDE_Z), GUIDE / 2 * k, ORANGE, "#8c3410", 0.15)
+            for d in RAIL_Y:
+                s.rect(X(yc + d - 20), Z(zo - 6), 40 * k, (TRACK_H - 6) * k, "#d8dce1", GREY, 0.12)
+                s.rect(X(yc + d - 14), Z(zo), 28 * k, 20 * k, "#fff", "#6b727b", 0.12)
+        s.rect(X(PW), Z(zo - 12), CLEAR * k, BH * k, ORANGE, "#8c3410", 0.12, 'fill-opacity="0.75"')
+        for yc in LANE_Y:
+            s.rect(X(yc - 250), Z(zo + STOP_H), 500 * k, (STOP_H + 12) * k, INK, INK, 0.12, 'fill-opacity="0.55"')
+            if detail:
+                s.text(X(yc), Z(zo + STOP_H / 2) + 1, f"chặn cao {STOP_H}", 2.5, "middle", "#fff", True)
     for y in (0, WIDTH - PW):
-        s.rect(X(y), Z(PH), PW * k, (PH - max(z_min, 0)) * k, BLUE, "#0f2358", 0.12)
+        s.rect(X(y), Z(top_z), PW * k, (top_z - max(z_min, 0)) * k, BLUE, "#0f2358", 0.12)
         if not detail:
             s.rect(X(y - 20), Z(6), (PW + 40) * k, 6 * k, BLUE, "#0f2358", 0.12)
-    for yc in LANE_Y:
-        s.rect(X(yc - 250), Z(Z_OUT + STOP_H), 500 * k, (STOP_H + 12) * k, INK, INK, 0.12, 'fill-opacity="0.55"')
-        if detail:
-            s.text(X(yc), Z(Z_OUT + STOP_H / 2) + 1, f"chặn cao {STOP_H}", 2.5, "middle", "#fff", True)
     if not detail:
         s.dim_h(X(0), X(WIDTH), Z(PH) - 5, f"{WIDTH}", Z(PH))
         s.dim_h(X(PW), X(WIDTH - PW), Z(0) + 6, f"{CLEAR:.0f} lọt lòng (beam)", Z(0))
+        lo, hi = LEVELS
+        m = (LANE_Y[0] + LANE_Y[1]) / 2
+        s.dim_v(Z(lo + CH), Z(hi - 12 - BH), X(m + 20), f"{GAP}", X(LANE_Y[0] + CW / 2))
+        s.dim_v(Z(0), Z(lo), X(-110), f"{lo}", X(PW))
+        s.dim_v(Z(lo), Z(hi), X(-110), f"{hi - lo}", X(PW))
         return
     a, b = LANE_Y
     top, bot = Z(Z_OUT + CH), Z(z_min)
@@ -248,12 +259,12 @@ def main(out):
     s.rect(7, 7, 406, 283, "none", INK, 0.5)
     k = 1 / 20
     ox = 72
-    s.text(16, 17, "MẶT BẰNG", 3.6, bold=True)
+    s.text(16, 17, "MẶT BẰNG  (2 tầng trùng nhau)", 3.6, bold=True)
     plan(s, ox, 36, k)
     s.text(16, 140, "HÌNH CHIẾU CẠNH", 3.6, bold=True)
     side(s, ox, 200, k)
-    s.text(16, 217, "CHI TIẾT ĐẦU LẤY THÙNG  (1:10)", 3.6, bold=True)
-    front(s, 22, 272, 1 / 10, 590, detail=True)
+    s.text(16, 217, "CHI TIẾT ĐẦU LẤY THÙNG  (1:10, 2 tầng giống nhau)", 3.6, bold=True)
+    front(s, 22, 272, 1 / 10, Z_OUT - 110, detail=True)
     s.text(196, 238, "Tay nắm ở 2 cạnh 420, quay ngang", 2.7)
     s.text(196, 242.2, "thì nằm 2 bên trái/phải người lấy.", 2.7)
     s.text(196, 248, f"Dẫn hướng thấp (đỉnh ~{GUIDE_Z + 12} mm trên con lăn),", 2.7)
@@ -264,8 +275,8 @@ def main(out):
     # right column
     rx = 308
     s.text(rx, 17, "NHÌN TỪ ĐẦU LẤY THÙNG", 3.6, bold=True)
-    front(s, rx + 9, 82, k)
-    y = 100
+    front(s, rx + 12, 90, k)
+    y = 107
 
     def table(title, rows, y):
         s.text(rx, y, title, 3.4, bold=True)
@@ -279,8 +290,11 @@ def main(out):
 
     y = table("THÔNG SỐ", [
         ("Thùng (dọc làn × ngang × cao)", f"{CL} × {CW} × {CH}"),
-        ("Sức chứa", f"{LANES} làn × {N} = {LANES * N} thùng"),
-        ("Tải thùng (25 kg/thùng)", f"{N * KG} kg/làn, {L['total']} kg/giá"),
+        ("Sức chứa", f"{LANES} làn × {len(LEVELS)} tầng × {N} = {LANES * len(LEVELS) * N} thùng"),
+        ("Tải thùng (25 kg/thùng)", f"{L['level']} kg/tầng, {L['total']} kg/giá"),
+        ("Mặt con lăn đầu lấy", f"{LEVELS[0]} / {LEVELS[1]}"),
+        ("Mặt con lăn đầu cấp", " / ".join(f"{zr(X0 + N * CL, z):.0f}" for z in LEVELS)),
+        ("Khe trên miệng thùng tầng dưới", f"{GAP} mm"),
         ("Tải lớn nhất trên 1 beam", f"~{L['beam']:.0f} kg"),
         ("Tải đặt hàng đề nghị", "≥ 300 kg/beam"),
         ("Chênh cao 2 đầu làn", f"{SLOPE * N * CL:.0f} mm"),
@@ -288,11 +302,10 @@ def main(out):
     ], y)
     y = table("VẬT TƯ CHÍNH", [
         (f"Cột đột lỗ H{PH}, chân đế", f"{2 * len(LINES)}"),
-        (f"Beam đỡ ray, lọt lòng {CLEAR:.0f}", f"{len(LINES)}"),
-        (f"Beam giằng dưới, lọt lòng {CLEAR:.0f}", "2"),
-        (f"Ray con lăn L ≈ {RAIL1 - RAIL0} + móc cài beam", f"{LANES * len(RAIL_Y)}"),
-        (f"Ống dẫn hướng Ø{GUIDE} L ≈ {RAIL1 - RAIL0}", f"{LANES * 2}"),
-        (f"Chặn đầu ra, cao {STOP_H} trên con lăn", f"{LANES}"),
+        (f"Beam đỡ ray, lọt lòng {CLEAR:.0f}", f"{len(LINES) * len(LEVELS)}"),
+        (f"Ray con lăn L ≈ {RAIL1 - RAIL0} + móc cài beam", f"{LANES * len(RAIL_Y) * len(LEVELS)}"),
+        (f"Ống dẫn hướng Ø{GUIDE} L ≈ {RAIL1 - RAIL0}", f"{LANES * 2 * len(LEVELS)}"),
+        (f"Chặn đầu ra, cao {STOP_H} trên con lăn", f"{LANES * len(LEVELS)}"),
         ("Bộ giằng hông (ngang + chéo)", "2 bên"),
         ("Bulông nở bắt sàn", "theo chân đế NCC"),
     ], y)
@@ -307,7 +320,7 @@ def main(out):
     s.line(rx - 4, 262, 413, 262, INK, 0.3)
     s.line(rx - 4, 7, rx - 4, 290, INK, 0.3)
     s.text(rx, 270, "GIÁ FIFO THÙNG BODY H150", 4.6, bold=True)
-    s.text(rx, 276.5, f"{LANES} làn song song × {N} thùng, thùng quay ngang", 3)
+    s.text(rx, 276.5, f"{LANES} làn cạnh nhau × {len(LEVELS)} tầng × {N} thùng, cùng chiều", 3)
     s.text(rx, 284, "Đơn vị mm   Tỉ lệ 1:20 (A3)   LAYOUT SƠ BỘ", 3)
     body = "\n".join(s.o)
     with open(out, "w", encoding="utf-8") as f:
