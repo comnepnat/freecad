@@ -18,10 +18,10 @@ GUIDE = 25       # guide pipe diameter
 PITCH = 740      # lane pitch (130 mm between crates: room for a hand on the handles)
 OUTER = 75       # crate <-> post
 SLOPE = 0.03
-LEVELS = (350, 850)  # roller top at the exit, lower / upper level
+LEVELS = (500, 900)  # roller top at the exit, lower / upper level
 Z_OUT = LEVELS[-1]
 # ---- frame (envelope sizes, the supplier's own profiles apply)
-PW, PD, PH = 70, 60, 1200   # post: across, along, height
+PW, PD, PH = 70, 60, 1250   # post: across, along, height
 BH, BD = 80, 40             # beam
 LINES = [30, 1190, 2350, 3510]
 DEPTH = 3540
@@ -166,10 +166,10 @@ def side(s, ox, oz, k):
     X, Z = (lambda x: ox + x * k), (lambda z: oz - z * k)
     s.line(X(-AISLE), Z(0), X(DEPTH + AISLE), Z(0), INK, 0.35)
     for a, b in zip(LINES[:-1], LINES[1:]):  # side bracing under the lanes
-        for z in (120, 1150):
+        for z in (120, PH - 50):
             s.rect(X(a), Z(z + 15), (b - a) * k, 30 * k, "#7f93cc", BLUE, 0.1)
     for i, (a, b) in enumerate(zip(LINES[:-1], LINES[1:])):
-        z0, z1 = (135, 1135) if i % 2 == 0 else (1135, 135)
+        z0, z1 = (135, PH - 65) if i % 2 == 0 else (PH - 65, 135)
         s.line(X(a), Z(z0), X(b), Z(z1), BLUE, 0.9)
     for zo in LEVELS:
         for i, x in enumerate(LINES):
@@ -194,8 +194,8 @@ def side(s, ox, oz, k):
     for x in LINES:
         s.rect(X(x - PD / 2), Z(PH), PD * k, PH * k, BLUE, "#0f2358", 0.12, 'fill-opacity="0.85"')
         s.rect(X(x - 60), Z(6), 120 * k, 6 * k, BLUE, "#0f2358", 0.12)
-    s.arrow(X(2150), Z(1290), X(1400), Z(1290), "#1f7a3a", 0.6, 2.4)
-    s.text(X(1775), Z(1330), f"dốc {SLOPE * 100:g}% (chỉnh 2–4%)", 2.8, "middle", "#1f7a3a", True)
+    s.arrow(X(2150), Z(PH + 90), X(1400), Z(PH + 90), "#1f7a3a", 0.6, 2.4)
+    s.text(X(1775), Z(PH + 130), f"dốc {SLOPE * 100:g}% (chỉnh 2–4%)", 2.8, "middle", "#1f7a3a", True)
     lo, hi = LEVELS
     zi = [zr(X0 + N * CL, z) for z in LEVELS]
     s.dim_v(Z(0), Z(lo), X(-120), f"{lo}", X(30))
