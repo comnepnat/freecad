@@ -21,14 +21,15 @@ SLOPE = 0.03
 SLOPE_END = 0.02  # flatter last section, from the second post line to the exit
 LEVELS = (500, 900)  # roller top at the exit, lower / upper level
 Z_OUT = LEVELS[-1]
-# ---- frame (envelope sizes, the supplier's own profiles apply)
-PW, PD, PH = 70, 60, 1250   # post: across, along, height
-BH, BD = 80, 40             # beam
+# ---- frame: VietPos Rack medium-duty sizes, 500 kg/level type (post 50 x 60, beam 35 x 75, bracing 20 x 40)
+PW, PD, PH = 50, 60, 1250   # post: across, along, height
+BH, BD = 75, 35             # beam
 LINES = [30, 1190, 2350, 3510]
 DEPTH = 3540
 RAIL0, RAIL1 = 50, 3490     # roller track between the end beams
 X0 = 60                     # stop face
 TRACK_H = 40
+SLOT = 50  # slot pitch of the posts
 RAIL_Y = (-220, 0, 220)
 GUIDE_Z = 40                # guide axis above the rollers
 STOP_H = 25
@@ -43,6 +44,17 @@ GAP = LEVELS[1] - 12 - BH - (LEVELS[0] + CH)  # lower crate rim <-> upper beam a
 def zr(x, z_out=Z_OUT):
     k = LINES[1]
     return z_out + SLOPE_END * (min(x, k) - X0) + SLOPE * max(x - k, 0)
+
+
+def beam_top(i, z_out):
+    """Top of the beam on post line i: on the 50 mm slot grid through the exit beam, at or below
+    what the track needs; the adjustable track bracket takes up the rest."""
+    need = zr(LINES[i], z_out) - (12 if i in (0, len(LINES) - 1) else TRACK_H)
+    z0 = z_out - 12
+    return z0 + SLOT * math.floor((need - z0) / SLOT + 1e-6) if i else z0
+
+
+GAP_MIN = min(beam_top(i, LEVELS[1]) - BH - zr(x, LEVELS[0]) - CH for i, x in enumerate(LINES))
 
 
 # ---- load numbers (Placon PL-401F section as reference: I 19858 mm4, c 21.34 mm, fy 205)
@@ -171,14 +183,16 @@ def side(s, ox, oz, k):
     s.line(X(-AISLE), Z(0), X(DEPTH + AISLE), Z(0), INK, 0.35)
     for a, b in zip(LINES[:-1], LINES[1:]):  # side bracing under the lanes
         for z in (120, PH - 50):
-            s.rect(X(a), Z(z + 15), (b - a) * k, 30 * k, "#7f93cc", BLUE, 0.1)
+            s.rect(X(a), Z(z + 20), (b - a) * k, 40 * k, "#7f93cc", BLUE, 0.1)
     for i, (a, b) in enumerate(zip(LINES[:-1], LINES[1:])):
         z0, z1 = (135, PH - 65) if i % 2 == 0 else (PH - 65, 135)
         s.line(X(a), Z(z0), X(b), Z(z1), BLUE, 0.9)
     for zo in LEVELS:
         for i, x in enumerate(LINES):
-            end = i in (0, len(LINES) - 1)
-            top = zr(x, zo) - (12 if end else TRACK_H)
+            top = beam_top(i, zo)
+            hang = zr(x, zo) - TRACK_H  # track underside
+            if hang > top:
+                s.rect(X(x - 12), Z(hang), 24 * k, (hang - top) * k, "#b9bfc7", "#5b626b", 0.12)
             s.rect(X(x - BD / 2), Z(top), BD * k, BH * k, ORANGE, "#8c3410", 0.12)
         xk = (RAIL0, LINES[1], RAIL1)
 
@@ -305,27 +319,28 @@ def main(out):
         ("Tải thùng (25 kg/thùng)", f"{L['level']} kg/tầng, {L['total']} kg/giá"),
         ("Mặt con lăn đầu lấy", f"{LEVELS[0]} / {LEVELS[1]}"),
         ("Mặt con lăn đầu cấp", " / ".join(f"{zr(X0 + N * CL, z):.0f}" for z in LEVELS)),
-        ("Khe trên miệng thùng tầng dưới", f"{GAP} mm"),
+        ("Khe miệng thùng tầng dưới ↔ beam trên", f"{GAP} đầu lấy, nhỏ nhất {GAP_MIN:.0f}"),
         ("Tải lớn nhất trên 1 beam", f"~{L['beam']:.0f} kg"),
         ("Tải đặt hàng đề nghị", "≥ 300 kg/beam"),
         ("Chênh cao 2 đầu làn", f"{zr(X0 + N * CL) - Z_OUT:.0f} mm"),
         ("Tốc độ thùng cuối làn trống (ước tính)", f"~{L['v']:.1f} m/s"),
     ], y)
     y = table("VẬT TƯ CHÍNH", [
-        (f"Cột đột lỗ H{PH}, chân đế", f"{2 * len(LINES)}"),
-        (f"Beam đỡ ray, lọt lòng {CLEAR:.0f}", f"{len(LINES) * len(LEVELS)}"),
+        (f"Cột omega {PW}×{PD} H{PH}, chân đế", f"{2 * len(LINES)}"),
+        (f"Beam {BD}×{BH}, lọt lòng {CLEAR:.0f}", f"{len(LINES) * len(LEVELS)}"),
         (f"Ray con lăn {LINES[1] - RAIL0} + {RAIL1 - LINES[1]}, móc cài beam", f"{LANES * len(RAIL_Y) * len(LEVELS)} bộ"),
         (f"Ống dẫn hướng Ø{GUIDE} L ≈ {RAIL1 - RAIL0}", f"{LANES * 2 * len(LEVELS)}"),
         (f"Gờ chặn đầu ra, cao {STOP_H} trên con lăn", f"{LANES * len(LEVELS)}"),
-        ("Bộ giằng hông (ngang + chéo)", "2 bên"),
+        ("Bộ giằng hông 20×40 (ngang + chéo)", "2 bên"),
         ("Bulông nở bắt sàn", "theo chân đế NCC"),
     ], y)
     s.text(rx, y, "GHI CHÚ", 3.4, bold=True)
-    for t in ("Cột, beam, ray vẽ kích thước bao giả định;",
-              "NCC thay bằng profile của họ, giữ các số lọt lòng.",
+    for t in ("Cột 50×60, beam 35×75, giằng 20×40 theo cỡ",
+              "VietPos loại 500 kg/tầng. Ray vẽ giả định.",
+              f"Beam đặt theo nấc lỗ {SLOT} mm; móc ray bù 0–{SLOT} mm.",
               "Chưa có số chịu tải của ray NCC: yêu cầu họ ghi",
               f"tải cho nhịp {L['span']} mm.",
-              "Bát đỡ ray chỉnh cao thấp được 10–15 mm/nấc.",
+              "Móc ray chỉnh cao thấp được 10–15 mm/nấc.",
               "Chạy thử thùng thật 25 kg trước khi chốt dốc."):
         y += 4.4
         s.text(rx, y, t, 2.7)
